@@ -40,9 +40,18 @@ function StackCard({ item, i, total, progress }) {
   const theme = THEME[item.id]
 
   // as the next cards arrive, this one settles back and dims — the stack effect
+  // NOTE: useTransform's input breakpoints must stay within [0, 1] — progress
+  // (scrollYProgress) never exceeds that range, and on some browsers Framer
+  // Motion hands these breakpoints straight to the native Web Animations API
+  // as keyframe offsets, which throws "Offsets must be in the range [0,1]"
+  // if a breakpoint goes past 1 (it did here for the last card).
   const targetScale = 1 - (total - 1 - i) * 0.045
   const scale = useTransform(progress, [i / total, 1], [1, targetScale])
-  const veil = useTransform(progress, [(i + 0.55) / total, (i + 1.15) / total], [0, 0.55])
+  const veil = useTransform(
+    progress,
+    [Math.min(1, (i + 0.55) / total), Math.min(1, (i + 1.15) / total)],
+    [0, 0.55]
+  )
 
   return (
     <div className="sticky top-0 flex h-screen items-center justify-center px-3 sm:px-6">
