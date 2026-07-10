@@ -1,0 +1,227 @@
+export default {
+  id: 'html',
+  name: 'HTML',
+  color: 'html',
+  emoji: '🧱',
+  tagline: 'The skeleton of every web page — structure and meaning.',
+  level: 'Absolute Beginner → Intermediate',
+  modules: [
+    {
+      title: 'Foundations',
+      lessons: [
+        {
+          id: 'first-page',
+          title: 'Your first web page',
+          minutes: 10,
+          blocks: [
+            { t: 'p', text: 'HTML (HyperText Markup Language) is not a programming language — it is a labeling system. You wrap content in tags that tell the browser what each thing IS: a heading, a paragraph, a link, an image.' },
+            { t: 'code', file: 'index.html', code: `<!DOCTYPE html>\n<html lang="en">\n  <head>\n    <meta charset="UTF-8" />\n    <title>My First Page</title>\n  </head>\n  <body>\n    <h1>Hello, world!</h1>\n    <p>I am learning HTML.</p>\n  </body>\n</html>`, explain: [
+              '<!DOCTYPE html> — the very first line, always: "browser, use modern HTML rules"',
+              '<html lang="en"> — wraps the entire page; lang helps screen readers & translators',
+              '<head> — the invisible settings box: title, character set, links to CSS',
+              '<meta charset="UTF-8" /> — lets the page display any character (emoji, ₹, ü…) correctly',
+              '<title> — the text on the browser tab and in Google results',
+              '<body> — everything visible lives inside here',
+              '<h1> / <p> — a top-level heading and a paragraph — your first real content',
+            ]},
+            { t: 'list', items: [
+              '<!DOCTYPE html> — tells the browser this is modern HTML',
+              '<head> — invisible metadata (title, charset, CSS links)',
+              '<body> — everything the user actually sees',
+              'Most tags open <p> and close </p>; some self-close like <img />',
+            ]},
+            { t: 'tip', text: 'Save the file as index.html and double-click it — the browser opens it. That is a real website with zero tools installed.' },
+          ],
+          exercise: {
+            task: 'Create index.html with a title, one h1, and two paragraphs about yourself. Open it in a browser.',
+            hint: 'Copy the skeleton above and edit the body.',
+            solution: `<!DOCTYPE html>\n<html lang="en">\n  <head><meta charset="UTF-8" /><title>About Me</title></head>\n  <body>\n    <h1>Hi, I'm Alex</h1>\n    <p>I'm learning web development.</p>\n    <p>My goal is to build my own app.</p>\n  </body>\n</html>`,
+          },
+        },
+        {
+          id: 'text-links-images',
+          title: 'Text, links & images',
+          minutes: 12,
+          blocks: [
+            { t: 'h', text: 'The six heading levels' },
+            { t: 'p', text: 'HTML gives you exactly six heading elements, h1 through h6. They are not "big text" — they are an outline of your document, like chapters, sections, and sub-sections in a book. Browsers, search engines, and screen readers all read this outline to understand your page.' },
+            { t: 'code', lang: 'html', code: `<h1>The largest & most important — the page's ONE main title</h1>\n<h2>Major section (you can have several)</h2>\n<h3>Sub-section inside an h2</h3>\n<h4>Sub-sub-section (rarely needed)</h4>\n<h5>Very deep nesting (almost never needed)</h5>\n<h6>The smallest — you may never use it</h6>` },
+            { t: 'list', items: [
+              'Exactly ONE h1 per page — it answers "what is this page about?"',
+              'Never skip levels going down: h1 → h2 → h3, not h1 → h4',
+              'Pick by MEANING, not size — CSS can make any heading any size later',
+              'A blog post: h1 = article title, h2 = its sections, h3 = points inside a section',
+            ]},
+            { t: 'h', text: 'Paragraphs, emphasis & lists' },
+            { t: 'code', lang: 'html', code: `<p>A paragraph with <strong>important</strong> and <em>emphasized</em> text.</p>\n<ul>\n  <li>Unordered (bulleted) list item</li>\n</ul>\n<ol>\n  <li>Ordered (numbered) item — use when sequence matters</li>\n</ol>\n<blockquote>A quote pulled from somewhere else.</blockquote>` },
+            { t: 'h', text: 'Links & images' },
+            { t: 'code', lang: 'html', code: `<a href="https://developer.mozilla.org">MDN — the web dev bible</a>\n<a href="about.html">Relative link to another page</a>\n\n<img src="cat.jpg" alt="A grey cat sleeping on a keyboard" />`, explain: [
+              '<a> — anchor: the clickable text lives between the opening and closing tag',
+              'href="https://…" — the destination; a full URL goes anywhere on the web',
+              'href="about.html" — a relative link: a file sitting next to this one in your folder',
+              '<img src="cat.jpg" — image: src points to the picture file (no closing tag needed)',
+              'alt="…" — the description read aloud by screen readers and shown if the image breaks',
+            ]},
+            { t: 'tip', text: 'alt text is required: screen readers speak it and it shows when the image fails to load. Describe the image, don\'t just name it.' },
+          ],
+          exercise: {
+            task: 'Build a "favorite things" page: an h1, a list of 3 favorite sites as links, and one image with proper alt text.',
+            hint: 'Combine ul/li with a inside each li.',
+            solution: `<h1>My favorite corners of the internet</h1>\n<ul>\n  <li><a href="https://developer.mozilla.org">MDN</a></li>\n  <li><a href="https://github.com">GitHub</a></li>\n  <li><a href="https://css-tricks.com">CSS-Tricks</a></li>\n</ul>\n<img src="setup.jpg" alt="My desk with a laptop and coffee mug" />`,
+          },
+        },
+        {
+          id: 'attributes-divs',
+          title: 'Attributes, div & span',
+          minutes: 12,
+          blocks: [
+            { t: 'p', text: 'Attributes are extra settings written inside the opening tag as name="value" pairs. You have already used some: href on links, src and alt on images. A few are universal — they work on every element.' },
+            { t: 'code', lang: 'html', code: `<p id="intro">           id — a UNIQUE name for one element</p>\n<p class="note big">      class — reusable labels (many per element, space-separated)</p>\n<p title="tooltip text">  title — shows on hover</p>\n<a href="https://mdn.dev" target="_blank" rel="noopener">\n  target="_blank" opens in a new tab\n</a>\n<img src="cat.jpg" alt="Sleeping cat" width="300" />` },
+            { t: 'list', items: [
+              'id must be unique on the page — used once, great for linking (#section) and JS',
+              'class is your workhorse — CSS and JS select elements by class',
+              'Boolean attributes stand alone: <input required disabled />',
+              'data-* attributes store custom data: <li data-price="49">',
+            ]},
+            { t: 'h', text: 'The ID vs Class hierarchy' },
+            { t: 'p', text: 'Think of it as a strictness ladder. An element can have ONE id but MANY classes — and when CSS rules disagree, the id always wins, because it is the more specific label.' },
+            { t: 'code', lang: 'html', code: `<!-- one element can carry both — they do different jobs -->\n<p id="intro" class="note highlighted">Welcome!</p>\n\n<style>\n  p          { color: gray;  }   /* weakest: element  */\n  .note      { color: blue;  }   /* stronger: class   */\n  #intro     { color: green; }   /* strongest: id — WINS */\n</style>`, explain: [
+              'id="intro" — the element\'s unique name: exactly one per element, and each id used only once per page',
+              'class="note highlighted" — TWO reusable labels on the same element, separated by spaces',
+              'p { } — styles every paragraph; the weakest voice in the room',
+              '.note { } — styles anything with that class; overrides element rules',
+              '#intro { } — styles the one element with that id; overrides classes AND elements',
+            ]},
+            { t: 'list', items: [
+              'Hierarchy (weak → strong): element → class → id — the more specific, the more it wins',
+              'Rule of thumb: style with classes, reserve ids for JavaScript hooks and jump-links (#section)',
+              'Multiple classes stack: class="card featured dark" wears three hats at once',
+              'This same ladder is called "specificity" in the CSS course — you\'ll meet it again there',
+            ]},
+            { t: 'h', text: 'div and span: the generic containers' },
+            { t: 'p', text: 'When no semantic tag fits, div is a generic BLOCK container (starts on a new line, fills the width) and span is a generic INLINE container (flows inside text). You will use them constantly as styling hooks with classes.' },
+            { t: 'code', lang: 'html', code: `<div class="card">\n  <p>Price: <span class="price">₹499</span> only today!</p>\n</div>\n\n<!-- also handy: -->\n<hr />   <!-- horizontal divider line -->\n<br />   <!-- line break inside text (use sparingly) -->\n<!-- this is a comment — invisible to visitors -->` },
+            { t: 'tip', text: 'Block vs inline matters everywhere in CSS later: block elements stack vertically (div, p, h1, ul), inline elements sit in the text flow (span, a, strong, img).' },
+          ],
+          exercise: {
+            task: 'Make a "product card": a div with class card containing an h2, a p with the price wrapped in a span with class price, and a link that opens in a new tab.',
+            hint: 'target="_blank" on the a tag; classes on div and span.',
+            solution: `<div class="card">\n  <h2>Mechanical Keyboard</h2>\n  <p>Price: <span class="price">₹4,999</span></p>\n  <a href="https://example.com" target="_blank" rel="noopener">View product</a>\n</div>`,
+          },
+        },
+        {
+          id: 'semantic-html',
+          title: 'Semantic HTML: divs are a last resort',
+          minutes: 12,
+          blocks: [
+            { t: 'p', text: 'A <div> means "generic box with no meaning". HTML offers tags that carry meaning — search engines, screen readers, and other developers all benefit when you use them.' },
+            { t: 'code', lang: 'html', code: `<header>Logo + navigation</header>\n<nav>Links to sections</nav>\n<main>\n  <article>A self-contained piece (blog post, card)</article>\n  <section>A thematic grouping</section>\n  <aside>Related but secondary (sidebar)</aside>\n</main>\n<footer>Copyright, contact</footer>` },
+            { t: 'p', text: 'Ask: "what IS this content?" If a semantic tag answers it, use that. Reach for div only when no meaning applies and you just need a styling hook.' },
+          ],
+          exercise: {
+            task: 'Refactor your favorite-things page to use header, main, and footer, with the list inside a nav.',
+            hint: 'Wrap, don\'t rewrite — the content stays the same.',
+            solution: `<header><h1>My favorite corners of the internet</h1></header>\n<main>\n  <nav>\n    <ul>\n      <li><a href="https://developer.mozilla.org">MDN</a></li>\n    </ul>\n  </nav>\n</main>\n<footer><p>Made while learning HTML</p></footer>`,
+          },
+        },
+      ],
+    },
+    {
+      title: 'Forms & tables',
+      lessons: [
+        {
+          id: 'forms',
+          title: 'Forms: talking back to the web',
+          minutes: 15,
+          blocks: [
+            { t: 'p', text: 'Forms collect input — every login box, search bar, and checkout page is a form. The two essentials: every input needs a label, and inputs have types that change keyboard + validation behavior.' },
+            { t: 'code', lang: 'html', code: `<form>\n  <label for="email">Email</label>\n  <input id="email" type="email" required />\n\n  <label for="pw">Password</label>\n  <input id="pw" type="password" minlength="8" required />\n\n  <label for="level">Experience</label>\n  <select id="level">\n    <option>Beginner</option>\n    <option>Intermediate</option>\n  </select>\n\n  <button type="submit">Sign up</button>\n</form>`, explain: [
+              '<form> — the container; pressing Enter or the submit button "sends" everything inside',
+              '<label for="email"> — the caption; for must equal the input\'s id so clicking it focuses the field',
+              'type="email" — the browser auto-checks for a valid email shape and shows the @ keyboard on phones',
+              'required — the form refuses to submit while this field is empty — free validation',
+              'type="password" + minlength="8" — hides the typing AND enforces a minimum length',
+              '<select> + <option> — a dropdown; each option is one choice',
+              '<button type="submit"> — triggers the form; type matters (plain buttons use type="button")',
+            ]},
+            { t: 'list', items: [
+              'label\'s for must match the input\'s id — clicking the label focuses the input',
+              'type="email|number|date|checkbox|radio" gives free validation & better mobile keyboards',
+              'required, minlength, min/max = built-in validation with zero JavaScript',
+            ]},
+          ],
+          exercise: {
+            task: 'Build a "course signup" form: name (text, required), email, a radio pair for beginner/intermediate, and a submit button.',
+            hint: 'Radio buttons share the same name attribute so only one can be picked.',
+            solution: `<form>\n  <label for="name">Name</label>\n  <input id="name" type="text" required />\n  <label for="mail">Email</label>\n  <input id="mail" type="email" required />\n  <fieldset>\n    <legend>Level</legend>\n    <label><input type="radio" name="level" value="beginner" checked /> Beginner</label>\n    <label><input type="radio" name="level" value="intermediate" /> Intermediate</label>\n  </fieldset>\n  <button type="submit">Join</button>\n</form>`,
+          },
+        },
+        {
+          id: 'tables-media',
+          title: 'Tables, audio & video',
+          minutes: 10,
+          blocks: [
+            { t: 'p', text: 'Tables are for tabular data — schedules, scores, pricing. (Never for page layout; CSS does that.)' },
+            { t: 'code', lang: 'html', code: `<table>\n  <thead>\n    <tr><th>Course</th><th>Hours</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>HTML</td><td>6</td></tr>\n    <tr><td>CSS</td><td>10</td></tr>\n  </tbody>\n</table>` },
+            { t: 'h', text: 'Media' },
+            { t: 'code', lang: 'html', code: `<video src="demo.mp4" controls width="480"></video>\n<audio src="podcast.mp3" controls></audio>` },
+          ],
+          exercise: {
+            task: 'Make a weekly study-plan table: days as rows, columns for topic and minutes.',
+            hint: 'thead for the header row, tbody for the days.',
+            solution: `<table>\n  <thead><tr><th>Day</th><th>Topic</th><th>Minutes</th></tr></thead>\n  <tbody>\n    <tr><td>Mon</td><td>HTML forms</td><td>45</td></tr>\n    <tr><td>Tue</td><td>CSS basics</td><td>45</td></tr>\n  </tbody>\n</table>`,
+          },
+        },
+      ],
+    },
+    {
+      title: 'Going deeper',
+      lessons: [
+        {
+          id: 'accessibility',
+          title: 'Accessibility fundamentals',
+          minutes: 12,
+          blocks: [
+            { t: 'p', text: 'Accessibility (a11y) means people using screen readers, keyboards, or zoom can use your site. Most of it is free if you write good HTML.' },
+            { t: 'list', items: [
+              'Use real <button> and <a> — they are keyboard-focusable for free; a clickable div is not',
+              'One h1 per page; never skip heading levels',
+              'Every img gets alt; decorative images get alt=""',
+              'Sufficient color contrast (check with browser DevTools)',
+              'Label every form control',
+            ]},
+            { t: 'code', lang: 'html', code: `<!-- bad: invisible to keyboards & screen readers -->\n<div onclick="save()">Save</div>\n\n<!-- good: focusable, announces as a button, Enter/Space work -->\n<button onclick="save()">Save</button>` },
+            { t: 'tip', text: 'Test drive: unplug your mouse and Tab through your page. Can you reach and use everything?' },
+          ],
+          exercise: {
+            task: 'Audit your signup form: tab through it with the keyboard and confirm every field is reachable and labeled.',
+            hint: 'If clicking a label focuses its input, the pairing works.',
+            solution: `Checklist:\n- Tab reaches every input and the button in order\n- Each label click focuses its input (for/id match)\n- Submit works with Enter\n- Radio group is wrapped in fieldset + legend`,
+          },
+        },
+        {
+          id: 'head-meta',
+          title: 'The <head>, SEO & sharing',
+          minutes: 10,
+          blocks: [
+            { t: 'p', text: 'The head configures the page: what tab shows, how search results describe you, and what the card looks like when the link is shared.' },
+            { t: 'code', lang: 'html', code: `<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1" />\n  <title>Immersive Learning — learn web dev</title>\n  <meta name="description" content="Free interactive courses for Git, HTML, CSS, JS and more." />\n\n  <!-- link preview cards (Open Graph) -->\n  <meta property="og:title" content="Immersive Learning" />\n  <meta property="og:image" content="/preview.png" />\n\n  <link rel="stylesheet" href="styles.css" />\n</head>`, explain: [
+              'meta charset — character encoding; UTF-8 handles every language and emoji',
+              'meta viewport — "phone, don\'t pretend to be a desktop" — THE line that makes sites mobile-friendly',
+              'title — browser tab text + the blue link in Google results',
+              'meta description — the grey text under that Google link; write it like a 1-line ad',
+              'og:title / og:image — what WhatsApp/X/Discord show when someone shares your link',
+              'link rel="stylesheet" — attaches your CSS file to this page',
+            ]},
+            { t: 'tip', text: 'The viewport meta tag is what makes your page usable on phones. Never omit it.' },
+          ],
+          exercise: {
+            task: 'Give your page a proper head: title, description, viewport, and link a (currently empty) styles.css.',
+            hint: 'Copy the block above and personalize the text.',
+            solution: `<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1" />\n  <title>Alex learns the web</title>\n  <meta name="description" content="My journey learning HTML from scratch." />\n  <link rel="stylesheet" href="styles.css" />\n</head>`,
+          },
+        },
+      ],
+    },
+  ],
+}

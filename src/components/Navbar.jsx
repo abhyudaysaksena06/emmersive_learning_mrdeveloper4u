@@ -1,0 +1,78 @@
+import { Link, NavLink } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { loadProgress } from '../lib/progress.js'
+
+const links = [
+  { to: '/', label: 'Top', end: true },
+  { to: '/learn/git', label: 'Courses' },
+  { to: '/playground', label: 'Playground' },
+  { to: '/practice', label: 'Practice' },
+  { to: '/ai', label: 'AI' },
+]
+
+export default function Navbar() {
+  const [xp, setXp] = useState(0)
+  const [scrolled, setScrolled] = useState(false)
+  const [bump, setBump] = useState(false)
+
+  useEffect(() => {
+    const sync = () => {
+      setXp(prev => {
+        const next = loadProgress().xp
+        if (next !== prev) { setBump(true); setTimeout(() => setBump(false), 500) }
+        return next
+      })
+    }
+    sync()
+    window.addEventListener('progress-change', sync)
+    return () => window.removeEventListener('progress-change', sync)
+  }, [])
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  return (
+    <header className={`sticky top-0 z-40 border-b bg-ink/90 backdrop-blur transition-all duration-300 ${scrolled ? 'border-line' : 'border-transparent'}`}>
+      <nav className={`mx-auto flex max-w-7xl items-center justify-between px-4 transition-all duration-300 sm:px-6 ${scrolled ? 'py-2.5' : 'py-4'}`}>
+        <Link to="/" className="group flex items-baseline gap-2">
+          <span className="font-display text-lg font-700 tracking-tight text-accent">Immersive</span>
+          <span className="hidden font-mono text-[10px] uppercase tracking-[0.25em] text-fog sm:inline">Learning · V4</span>
+        </Link>
+        <div className="flex items-center gap-3 font-mono text-xs sm:gap-5 sm:text-[13px]">
+          {links.map((l, i) => (
+            <NavLink
+              key={l.to}
+              to={l.to}
+              end={l.end}
+              className={({ isActive }) =>
+                `link-underline hidden items-baseline gap-1.5 py-1 transition-colors hover:text-accent sm:inline-flex ${isActive ? 'is-active text-accent' : 'text-paper/70'}`
+              }
+            >
+              <span className="text-[10px] text-fog">0{i + 1}</span>{l.label}
+            </NavLink>
+          ))}
+          {/* mobile: compact links */}
+          {links.map(l => (
+            <NavLink
+              key={`m-${l.to}`}
+              to={l.to}
+              end={l.end}
+              className={({ isActive }) =>
+                `sm:hidden ${isActive ? 'text-accent' : 'text-paper/70'}`
+              }
+            >
+              {l.label}
+            </NavLink>
+          ))}
+          <span className={`ml-1 hidden rounded-full border border-line bg-panel px-3 py-1 text-accent transition-transform duration-300 sm:inline-block ${bump ? 'scale-125 border-accent/60' : ''}`}>
+            {xp} XP
+          </span>
+        </div>
+      </nav>
+    </header>
+  )
+}
