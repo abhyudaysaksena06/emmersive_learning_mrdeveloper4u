@@ -1,6 +1,7 @@
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { loadProgress } from '../lib/progress.js'
+import { reviewQueue } from '../lib/review.js'
 
 const links = [
   { to: '/', label: 'Top', end: true },
@@ -11,7 +12,9 @@ const links = [
 ]
 
 export default function Navbar() {
+  const { pathname } = useLocation()
   const [xp, setXp] = useState(0)
+  const [dueCount, setDueCount] = useState(0)
   const [scrolled, setScrolled] = useState(false)
   const [bump, setBump] = useState(false)
 
@@ -22,11 +25,12 @@ export default function Navbar() {
         if (next !== prev) { setBump(true); setTimeout(() => setBump(false), 500) }
         return next
       })
+      setDueCount(reviewQueue().due.length)
     }
     sync()
     window.addEventListener('progress-change', sync)
     return () => window.removeEventListener('progress-change', sync)
-  }, [])
+  }, [pathname]) // questions also become due as time passes, so look again on each page
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -68,6 +72,11 @@ export default function Navbar() {
               {l.label}
             </NavLink>
           ))}
+          {dueCount > 0 && (
+            <Link to="/review" className="hidden rounded-full border border-accent/60 px-3 py-1 text-accent transition-colors hover:bg-panel sm:inline-block">
+              {dueCount} to review
+            </Link>
+          )}
           <span className={`ml-1 hidden rounded-full border border-line bg-panel px-3 py-1 text-accent transition-transform duration-300 sm:inline-block ${bump ? 'scale-125 border-accent/60' : ''}`}>
             {xp} XP
           </span>
