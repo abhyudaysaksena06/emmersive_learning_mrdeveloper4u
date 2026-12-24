@@ -22,7 +22,20 @@ npm test         # progress, XP and review rules
 | `/practice` | **Phase 3**: clone-the-repo exercise templates guide |
 | `/ai` | AI × development workflow with copy-paste prompts |
 
-Progress lives in `localStorage` — no account needed. `src/lib/progress.js` describes its shape.
+Progress lives in `localStorage`, so no account is needed. `src/lib/progress.js` describes its shape.
+
+## Accounts
+
+Learners who sign in at `/account` get their progress and code drafts on every device.
+Accounts use Supabase; `src/lib/sync.js` merges this browser's copy with the account's.
+
+- The project URL and public key are in `src/lib/supabase.js`. To use another project, set
+  `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY`, and run the files in `supabase/migrations`.
+- In Supabase, set the Site URL to the live address and allow `<address>/account` as a redirect.
+- Supabase's built-in email only reaches members of your Supabase team. Connect an email
+  service (custom SMTP) before other people can sign up with an email address.
+- GitHub and Google buttons appear once that provider is switched on in Supabase.
+- Learners can edit their own saved progress, so don't rely on it alone for certificates.
 XP comes only from checked work: 25 for each lesson whose quiz is passed and 10 for each
 playground step or lesson exercise whose tests pass, once each.
 

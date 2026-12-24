@@ -27,6 +27,23 @@ function save({ done, quiz, steps, review }) {
   return loadProgress()
 }
 
+const mergeMaps = (a = {}, b = {}, pick) => {
+  const out = { ...a }
+  for (const [k, v] of Object.entries(b)) out[k] = k in out ? pick(out[k], v) : v
+  return out
+}
+
+// Combines the progress of two devices without losing anything from either.
+export const mergeProgress = (a, b) => ({
+  done: mergeMaps(a.done, b.done, Math.min),
+  quiz: mergeMaps(a.quiz, b.quiz, Math.max),
+  steps: mergeMaps(a.steps, b.steps, Math.min),
+  review: mergeMaps(a.review, b.review, (x, y) => (y.at > x.at ? y : x)),
+})
+
+// For account sync, which works out the merged progress itself.
+export const replaceProgress = (p) => save(p)
+
 // How many answers must be right to pass: two thirds, so 2 of 3.
 export const passMark = (questionCount) => Math.ceil(questionCount * 2 / 3)
 

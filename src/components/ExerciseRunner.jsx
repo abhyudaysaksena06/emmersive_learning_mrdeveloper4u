@@ -6,13 +6,16 @@ import { trackClasses } from '../lib/colors.js'
 
 const LANGS = { 'index.html': 'html', 'styles.css': 'css', 'main.js': 'javascript', 'app.jsx': 'javascript' }
 const storeKey = (lessonKey) => `exercise-${lessonKey}`
+const loadDraft = (lessonKey) => {
+  try { return JSON.parse(localStorage.getItem(storeKey(lessonKey)))?.code } catch { return undefined }
+}
 
 // Editor and automatic checks for a lesson exercise that has `tests`.
 // The code only runs when the learner asks, so saved code that hangs the page
 // can't hang it again on the next visit.
 export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass }) {
   const file = ex.file ?? 'main.js'
-  const [code, setCode] = useState(() => localStorage.getItem(storeKey(lessonKey)) ?? ex.starter)
+  const [code, setCode] = useState(() => loadDraft(lessonKey) ?? ex.starter)
   const [srcDoc, setSrcDoc] = useState('')
   const [results, setResults] = useState(null)
   const [logs, setLogs] = useState([])
@@ -36,8 +39,17 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
 
   const edit = (value = '') => {
     setCode(value)
-    localStorage.setItem(storeKey(lessonKey), value)
+    // savedAt lets account sync tell which device has the newer copy
+    localStorage.setItem(storeKey(lessonKey), JSON.stringify({ code: value, savedAt: Date.now() }))
+    window.dispatchEvent(new Event('draft-change'))
   }
+
+  // a newer draft arrived from the learner's account
+  useEffect(() => {
+    const onSynced = () => setCode(loadDraft(lessonKey) ?? ex.starter)
+    window.addEventListener('drafts-synced', onSynced)
+    return () => window.removeEventListener('drafts-synced', onSynced)
+  }, [lessonKey, ex.starter])
 
   const run = () => {
     runId.current += 1

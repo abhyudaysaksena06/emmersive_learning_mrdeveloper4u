@@ -2,7 +2,7 @@ import { beforeEach, mock, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { courses, flatLessons } from '../data/index.js'
 import { missions, stepKey } from '../playground/missions.js'
-import { loadProgress, nextReviewDate, recordQuiz, recordReview, recordSteps, reviewKey } from './progress.js'
+import { loadProgress, mergeProgress, nextReviewDate, recordQuiz, recordReview, recordSteps, replaceProgress, reviewKey } from './progress.js'
 import { reviewQueue } from './review.js'
 
 const store = new Map()
@@ -78,4 +78,15 @@ test('every lesson has a usable quiz, since that is the only way to complete it'
 test('every playground step has its own key', () => {
   const keys = missions.flatMap(m => m.steps.map(s => stepKey(m, s)))
   assert.equal(new Set(keys).size, keys.length)
+})
+
+test('merging two devices keeps the best of both and gives the same answer either way round', () => {
+  const laptop = { done: { 'css/a': 5, 'css/b': 9 }, quiz: { 'css/a': 2 }, steps: { 'm/x': 4 }, review: { q: { due: 50, at: 1 } } }
+  const phone = { done: { 'css/a': 3 }, quiz: { 'css/a': 3, 'css/c': 1 }, steps: {}, review: { q: { due: null, at: 2 } } }
+  const merged = mergeProgress(laptop, phone)
+  assert.deepEqual(merged, {
+    done: { 'css/a': 3, 'css/b': 9 }, quiz: { 'css/a': 3, 'css/c': 1 }, steps: { 'm/x': 4 }, review: { q: { due: null, at: 2 } },
+  })
+  assert.deepEqual(mergeProgress(phone, laptop), merged)
+  assert.equal(replaceProgress(merged).xp, 60)
 })

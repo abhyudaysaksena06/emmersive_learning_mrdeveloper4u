@@ -94,6 +94,12 @@ export default function CoursePage() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   useEffect(() => { setProgress(loadProgress()) }, [courseId])
+  // progress can also arrive from the learner's account
+  useEffect(() => {
+    const refresh = () => setProgress(loadProgress())
+    window.addEventListener('progress-change', refresh)
+    return () => window.removeEventListener('progress-change', refresh)
+  }, [])
 
   if (!course) return <div className="p-20 text-center font-mono">404 — course not found. <Link className="text-css underline" to="/">go home</Link></div>
 
