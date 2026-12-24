@@ -8,6 +8,7 @@ An interactive web-development learning platform: **Git, HTML, CSS, JavaScript, 
 npm install
 npm run dev      # → http://localhost:5173
 npm run build    # production build in dist/
+npm test         # progress, XP and review rules
 ```
 
 ## What's inside
@@ -15,12 +16,36 @@ npm run build    # production build in dist/
 | Route | What it is |
 |---|---|
 | `/` | 3D landing page (drag the floating course cubes) |
-| `/learn/:courseId` | 7 course tracks, 50+ lessons with theory, code, exercises, XP |
+| `/learn/:courseId` | 7 course tracks, 50+ lessons with theory, code, exercises, and a quiz that completes the lesson and earns XP |
 | `/playground` | **Phase 1 sandbox**: 3-pane workspace — mission steps · Monaco editor · live sandboxed preview with console, DOM-tree and event-loop visualizers. Steps unlock only when auto-checked tests pass. |
+| `/review` | Quiz questions you missed, brought back three days later until you get them right |
 | `/practice` | **Phase 3**: guide to keeping exercise solutions in your own Git repo, with links to every exercise |
 | `/ai` | AI × development workflow with copy-paste prompts |
 
-Progress and XP live in `localStorage` — no account needed.
+Progress lives in `localStorage`, so no account is needed. `src/lib/progress.js` describes its shape.
+
+## Accounts
+
+Learners who sign in at `/account` get their progress and code drafts on every device.
+Accounts use Supabase; `src/lib/sync.js` merges this browser's copy with the account's.
+
+- The project URL and public key are in `src/lib/supabase.js`. To use another project, set
+  `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY`, and run the files in `supabase/migrations`.
+- In Supabase, set the Site URL to the live address and allow `<address>/account` as a redirect.
+- Supabase's built-in email only reaches members of your Supabase team. Connect an email
+  service (custom SMTP) before other people can sign up with an email address.
+- GitHub and Google buttons appear once that provider is switched on in Supabase.
+- Learners can edit their own saved progress, so don't rely on it alone for certificates.
+XP comes only from checked work: 25 for each lesson whose quiz is passed and 10 for each
+playground step or lesson exercise whose tests pass, once each.
+
+Quiz questions live in `src/data/quizzes/<course>.js`, keyed by lesson id. The first
+answer in each list is the correct one; the page shuffles them. Every lesson
+needs a quiz, because passing it is the only way to complete the lesson (`npm test` checks this).
+
+An exercise with `starter` and `tests` gets an editor and automatic checks on the lesson page.
+For HTML and CSS these live in `src/data/checks/<course>.js`; the test format is the one
+`src/playground/missions.js` uses. Exercises without `tests` pay no XP.
 
 ## The three learning phases
 

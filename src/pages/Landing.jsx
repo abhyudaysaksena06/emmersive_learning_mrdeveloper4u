@@ -137,7 +137,7 @@ export default function Landing() {
             <p className="hero-word mt-4 text-lg leading-relaxed text-paper/90" style={{ '--d': '520ms' }}>
               Seven hands-on tracks from absolute zero to intermediate — Git, HTML, CSS,
               JavaScript, React, Tailwind and Three.js. An exercise in every
-              lesson, and a live playground that checks your code.
+              lesson, a live playground that checks your code, and XP for the work you pass.
             </p>
             <div className="hero-word mt-8 flex flex-wrap items-center gap-5" style={{ '--d': '640ms' }}>
               <Link to="/playground" className="group inline-flex items-center gap-3 rounded-full bg-accent px-7 py-3.5 font-display text-ink transition-transform hover:scale-105">
@@ -253,7 +253,7 @@ export default function Landing() {
             <Reveal delay={200}>
               <p className="mt-6 max-w-md leading-relaxed text-fog">
                 No installs. No signup. The playground opens, the first mission takes your hand,
-                and your code is checked as you type. That's it — that's the whole barrier.
+                and the XP counter moves as soon as your first step passes its checks. That's it — that's the whole barrier.
               </p>
               <Link to="/playground" className="group mt-8 inline-flex items-center gap-3 rounded-full bg-accent px-7 py-3.5 font-display text-ink transition-transform hover:scale-105">
                 Start mission 01

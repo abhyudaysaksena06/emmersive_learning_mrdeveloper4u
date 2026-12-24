@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import Editor from '@monaco-editor/react'
-import { missions } from '../playground/missions.js'
+import { missions, stepKey } from '../playground/missions.js'
+import { STEP_XP, loadProgress, recordSteps } from '../lib/progress.js'
 import { buildSrcDoc } from '../playground/sandbox.js'
 import { initialRepo, upgradeRepo } from '../playground/gitEngine.js'
 import DomTreeViz from '../components/DomTreeViz.jsx'
 import EventLoopViz from '../components/EventLoopViz.jsx'
+import { useAccount } from '../lib/account.js'
 import { Terminal, RepoStateViz } from '../components/GitTerminal.jsx'
 
 const LANGS = { html: 'html', css: 'css', js: 'javascript', jsx: 'javascript' }
@@ -21,8 +23,9 @@ function loadMissionState(mission) {
 
 // Set while a run is in progress. If it is still there when a mission opens, the
 // last run never finished (it froze the tab), so the saved code must not start
-// again by itself.
-const runningKey = (id) => `playground-running-${id}`
+// again by itself. The name must not start with "playground-": account sync
+// copies those keys, and this one is only about this browser.
+const runningKey = (id) => `running-playground-${id}`
 const lastRunFroze = (id) => localStorage.getItem(runningKey(id)) !== null
 
 export default function PlaygroundPage() {
@@ -35,6 +38,7 @@ export default function PlaygroundPage() {
   const [vizTab, setVizTab] = useState('console')
   const [celebrate, setCelebrate] = useState(false)
   const [paused, setPaused] = useState(() => lastRunFroze(missions[0].id))
+  const [paidSteps, setPaidSteps] = useState(() => loadProgress().steps)
   const runIdRef = useRef(0)
   const runningRef = useRef(null)   // mission id of the run in progress
 
@@ -47,9 +51,14 @@ export default function PlaygroundPage() {
   const files = state.files
   const isTerminal = mission.type === 'terminal'
 
-  const persist = useCallback((next) => {
+  const { user } = useAccount()
+
+  // savedAt lets account sync tell which device has the newer copy
+  const persist = useCallback((change) => {
+    const next = { ...change, savedAt: Date.now() }
     setState(next)
     localStorage.setItem(storeKey(mission.id), JSON.stringify(next))
+    window.dispatchEvent(new Event('draft-change'))
   }, [mission.id])
 
   const endRun = useCallback(() => {
@@ -72,6 +81,13 @@ export default function PlaygroundPage() {
     setActiveFile(Object.keys(m.files)[0])
     setResults({}); setLogs([]); setSrcDoc(''); setVizTab('console')
   }
+
+  // a newer copy of this mission arrived from the learner's account
+  useEffect(() => {
+    const onSynced = () => { setState(loadMissionState(mission)); setResults({}) }
+    window.addEventListener('drafts-synced', onSynced)
+    return () => window.removeEventListener('drafts-synced', onSynced)
+  }, [mission])
 
   const run = useCallback(() => {
     const runId = ++runIdRef.current
@@ -131,6 +147,13 @@ export default function PlaygroundPage() {
   const allPass = step.tests.length > 0 && step.tests.every(t => results[t.id]?.pass)
   const isLastStep = state.step === mission.steps.length - 1
 
+  // Pay each checked step once. Earlier steps are included because they only
+  // unlock by passing, so work saved before steps paid XP is credited too.
+  useEffect(() => {
+    const passed = mission.steps.slice(0, allPass ? state.step + 1 : state.step)
+    setPaidSteps(recordSteps(passed.map(s => stepKey(mission, s))).steps)
+  }, [mission, state.step, allPass])
+
   const nextStep = () => {
     if (!allPass || isLastStep) return
     persist({ ...state, step: state.step + 1 })
@@ -156,8 +179,9 @@ export default function PlaygroundPage() {
   }
 
   const resetMission = () => {
-    localStorage.removeItem(storeKey(mission.id))
     localStorage.removeItem(runningKey(mission.id))
+    // saved rather than removed, so the reset reaches the learner's other devices
+    persist({ files: { ...mission.files }, step: 0, repo: initialRepo() })
     switchMission(mission)
   }
 
@@ -210,7 +234,7 @@ export default function PlaygroundPage() {
               return (
                 <li key={i} className={`mb-2 rounded-lg border p-3 ${active ? 'border-js/40 bg-js/5' : 'border-line'} ${locked ? 'opacity-45' : ''}`}>
                   <p className="font-mono text-[11px] text-fog">
-                    {done ? '✓' : locked ? '🔒' : '▶'} step {i + 1}/{mission.steps.length}
+                    {done ? '✓' : locked ? '🔒' : '▶'} step {i + 1}/{mission.steps.length} · {paidSteps[stepKey(mission, s)] ? `${STEP_XP} XP earned` : `+${STEP_XP} XP`}
                   </p>
                   <p className={`mt-1 font-display text-sm font-bold ${active ? 'text-js' : ''}`}>{s.title}</p>
                   {active && (
@@ -359,7 +383,7 @@ export default function PlaygroundPage() {
       </div>
 
       <p className="mt-3 text-center font-mono text-[11px] text-fog">
-        phase 1 of 3 · sandbox mode — no installs needed · your work autosaves in this browser · drag the dividers to resize
+        phase 1 of 3 · sandbox mode — no installs needed · your work autosaves {user ? 'to your account' : 'in this browser'} · drag the dividers to resize
         {(mission.mode === 'tailwind' || mission.mode === 'react' || mission.mode === 'module') && ' · this mission loads libraries from a CDN (internet required)'}
       </p>
     </div>

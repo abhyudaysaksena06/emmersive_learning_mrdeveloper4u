@@ -8,6 +8,9 @@ import CoursePage from './pages/CoursePage.jsx'
 import AIPage from './pages/AIPage.jsx'
 import PracticePage from './pages/PracticePage.jsx'
 import PlaygroundPage from './pages/PlaygroundPage.jsx'
+import ReviewPage from './pages/ReviewPage.jsx'
+import AccountPage from './pages/AccountPage.jsx'
+import { startAccount } from './lib/account.js'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -16,6 +19,7 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  useEffect(startAccount, [])
   return (
     <div className="min-h-screen flex flex-col">
       <ScrollToTop />
@@ -29,6 +33,8 @@ export default function App() {
           <Route path="/ai" element={<AIPage />} />
           <Route path="/practice" element={<PracticePage />} />
           <Route path="/playground" element={<PlaygroundPage />} />
+          <Route path="/review" element={<ReviewPage />} />
+          <Route path="/account" element={<AccountPage />} />
         </Routes>
       </main>
       <Footer />

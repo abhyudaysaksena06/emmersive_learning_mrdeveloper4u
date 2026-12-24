@@ -315,4 +315,8 @@ export const missions = [
   },
 ]
 
+// Names a step in saved progress. It uses the step's first test id, so steps can be
+// reordered or added, but renaming that id would let the step pay its XP again.
+export const stepKey = (mission, step) => `${mission.id}/${step.tests[0].id}`
+
 export const missionMap = Object.fromEntries(missions.map(m => [m.id, m]))

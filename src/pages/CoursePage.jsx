@@ -2,8 +2,11 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import { courses, courseMap, flatLessons, lessonCount } from '../data/index.js'
 import { trackClasses } from '../lib/colors.js'
-import { loadProgress, toggleLesson, courseCompletion } from '../lib/progress.js'
+import { LESSON_XP, loadProgress, recordQuiz, recordSteps, courseCompletion } from '../lib/progress.js'
+import { reviewQueue } from '../lib/review.js'
 import CodeBlock from '../components/CodeBlock.jsx'
+import ExerciseRunner from '../components/ExerciseRunner.jsx'
+import Quiz from '../components/Quiz.jsx'
 import { TrackLogo } from '../lib/logos.jsx'
 
 function Explain({ items }) {
@@ -60,7 +63,7 @@ function Block({ b }) {
   }
 }
 
-function Exercise({ ex, color }) {
+function Exercise({ ex, color, lessonKey, isPassed, onPass }) {
   const [showHint, setShowHint] = useState(false)
   const [showSolution, setShowSolution] = useState(false)
   const tc = trackClasses[color]
@@ -68,6 +71,7 @@ function Exercise({ ex, color }) {
     <div className={`mt-10 rounded-xl border ${tc.border} ${tc.bg} p-6`}>
       <p className={`font-mono text-xs font-bold uppercase tracking-widest ${tc.text}`}>⌨️ Exercise</p>
       <p className="mt-3 leading-relaxed">{ex.task}</p>
+      {ex.tests && <ExerciseRunner ex={ex} lessonKey={lessonKey} color={color} isPassed={isPassed} onPass={onPass} />}
       <div className="mt-5 flex flex-wrap gap-3">
         <button onClick={() => setShowHint(v => !v)} className="rounded-lg border border-line bg-panel px-4 py-2 font-mono text-xs transition hover:bg-panel2">
           {showHint ? 'hide hint' : 'need a hint?'}
@@ -90,6 +94,12 @@ export default function CoursePage() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   useEffect(() => { setProgress(loadProgress()) }, [courseId])
+  // progress can also arrive from the learner's account
+  useEffect(() => {
+    const refresh = () => setProgress(loadProgress())
+    window.addEventListener('progress-change', refresh)
+    return () => window.removeEventListener('progress-change', refresh)
+  }, [])
 
   if (!course) return <div className="p-20 text-center font-mono">404 — course not found. <Link className="text-css underline" to="/">go home</Link></div>
 
@@ -99,13 +109,13 @@ export default function CoursePage() {
   const tc = trackClasses[course.color]
   const total = lessonCount(course)
   const pct = courseCompletion(course.id, total)
-  const isDone = !!progress.done[`${course.id}/${current.id}`]
+  const lessonKey = `${course.id}/${current.id}`
+  const isDone = !!progress.done[lessonKey]
+  const exerciseKey = `lesson/${lessonKey}`
 
-  const markDone = () => {
-    const p = toggleLesson(course.id, current.id)
-    setProgress({ ...p })
-    window.dispatchEvent(new Event('progress-change'))
-  }
+  const dueCount = reviewQueue(progress).due.length
+
+  const onQuizResult = (missed) => setProgress(recordQuiz(lessonKey, current.quiz, missed))
 
   const go = (l) => { navigate(`/learn/${course.id}/${l.id}`); setSidebarOpen(false) }
 
@@ -160,6 +170,11 @@ export default function CoursePage() {
 
       {/* ── lesson ── */}
       <article key={current.id} className="lesson-enter min-w-0 flex-1 px-6 py-10 lg:px-12">
+        {dueCount > 0 && (
+          <Link to="/review" className="mb-6 block rounded-lg border border-js/30 bg-js/5 p-4 text-sm leading-relaxed transition hover:bg-js/10">
+            🧠 {dueCount === 1 ? '1 question you missed is' : `${dueCount} questions you missed are`} ready to review <span className="text-accent">→</span>
+          </Link>
+        )}
         <p className="font-mono text-xs text-fog">
           {course.name} / {current.moduleTitle} · ⏱ ~{current.minutes} min
         </p>
@@ -169,7 +184,15 @@ export default function CoursePage() {
           {current.blocks.map((b, i) => <Block key={i} b={b} />)}
         </div>
 
-        {current.exercise && <Exercise ex={current.exercise} color={course.color} />}
+        {current.exercise && (
+          <Exercise ex={current.exercise} color={course.color} lessonKey={lessonKey}
+            isPassed={!!progress.steps[exerciseKey]} onPass={() => setProgress(recordSteps([exerciseKey]))} />
+        )}
+
+        {current.quiz && (
+          <Quiz key={lessonKey} questions={current.quiz} color={course.color}
+            best={progress.quiz?.[lessonKey]} isDone={isDone} onResult={onQuizResult} />
+        )}
 
         {/* ── footer nav ── */}
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
@@ -179,10 +202,9 @@ export default function CoursePage() {
             className="rounded-lg border border-line px-4 py-2 font-mono text-sm transition hover:bg-panel2 disabled:opacity-30">
             ← prev
           </button>
-          <button onClick={markDone}
-            className={`rounded-lg px-5 py-2.5 font-display font-semibold transition ${isDone ? 'border border-line text-fog hover:bg-panel2' : `${tc.bar} text-ink hover:scale-105`}`}>
-            {isDone ? '✓ completed — undo' : 'Mark complete · +25 XP'}
-          </button>
+          <span className="font-display font-semibold">
+            {isDone ? '✓ completed' : `Pass the quiz to complete · +${LESSON_XP} XP`}
+          </span>
           {idx < lessons.length - 1 ? (
             <button onClick={() => go(lessons[idx + 1])}
               className="rounded-lg border border-line px-4 py-2 font-mono text-sm transition hover:bg-panel2">
