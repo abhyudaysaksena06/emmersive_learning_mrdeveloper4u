@@ -15,12 +15,16 @@ npm run build    # production build in dist/
 | Route | What it is |
 |---|---|
 | `/` | 3D landing page (drag the floating course cubes) |
-| `/learn/:courseId` | 7 course tracks, 50+ lessons with theory, code, exercises, XP |
+| `/learn/:courseId` | 7 course tracks, 50+ lessons with theory, code, exercises, and a quiz that completes the lesson and earns XP |
 | `/playground` | **Phase 1 sandbox**: 3-pane workspace — mission steps · Monaco editor · live sandboxed preview with console, DOM-tree and event-loop visualizers. Steps unlock only when auto-checked tests pass. |
 | `/practice` | **Phase 3**: clone-the-repo exercise templates guide |
 | `/ai` | AI × development workflow with copy-paste prompts |
 
 Progress and XP live in `localStorage` — no account needed.
+
+Quiz questions live in `src/data/quizzes/<course>.js`, keyed by lesson id. The first
+answer in each list is the correct one; the page shuffles them. A lesson without a
+quiz falls back to a "Mark complete" button.
 
 ## The three learning phases
 

@@ -5,8 +5,21 @@ import javascript from './javascript.js'
 import react from './react.js'
 import tailwind from './tailwind.js'
 import threejs from './threejs.js'
+import gitQuiz from './quizzes/git.js'
+import htmlQuiz from './quizzes/html.js'
+import cssQuiz from './quizzes/css.js'
+import javascriptQuiz from './quizzes/javascript.js'
+import reactQuiz from './quizzes/react.js'
+import tailwindQuiz from './quizzes/tailwind.js'
+import threejsQuiz from './quizzes/threejs.js'
 
 export const courses = [git, html, css, javascript, react, tailwind, threejs]
+
+// quizzes[course.id][lesson.id] → [{ q, a: [correct, wrong, wrong, wrong], why }]
+const quizzes = {
+  git: gitQuiz, html: htmlQuiz, css: cssQuiz, javascript: javascriptQuiz,
+  react: reactQuiz, tailwind: tailwindQuiz, threejs: threejsQuiz,
+}
 
 export const courseMap = Object.fromEntries(courses.map(c => [c.id, c]))
 
@@ -15,5 +28,5 @@ export function lessonCount(course) {
 }
 
 export function flatLessons(course) {
-  return course.modules.flatMap(m => m.lessons.map(l => ({ ...l, moduleTitle: m.title })))
+  return course.modules.flatMap(m => m.lessons.map(l => ({ ...l, moduleTitle: m.title, quiz: quizzes[course.id]?.[l.id] })))
 }
