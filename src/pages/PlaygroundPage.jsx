@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import Editor from '@monaco-editor/react'
-import { missions } from '../playground/missions.js'
+import { missions, stepKey } from '../playground/missions.js'
+import { STEP_XP, loadProgress, recordSteps } from '../lib/progress.js'
 import { buildSrcDoc } from '../playground/sandbox.js'
 import { initialRepo } from '../playground/gitEngine.js'
 import DomTreeViz from '../components/DomTreeViz.jsx'
@@ -28,6 +29,7 @@ export default function PlaygroundPage() {
   const [srcDoc, setSrcDoc] = useState('')
   const [vizTab, setVizTab] = useState('console')
   const [celebrate, setCelebrate] = useState(false)
+  const [paidSteps, setPaidSteps] = useState(() => loadProgress().steps)
   const runIdRef = useRef(0)
 
   // pane widths (%) — draggable on lg+
@@ -106,6 +108,13 @@ export default function PlaygroundPage() {
   const allPass = step.tests.length > 0 && step.tests.every(t => results[t.id]?.pass)
   const isLastStep = state.step === mission.steps.length - 1
 
+  // Pay each checked step once. Earlier steps are included because they only
+  // unlock by passing, so work saved before steps paid XP is credited too.
+  useEffect(() => {
+    const passed = mission.steps.slice(0, allPass ? state.step + 1 : state.step)
+    setPaidSteps(recordSteps(passed.map(s => stepKey(mission, s))).steps)
+  }, [mission, state.step, allPass])
+
   const nextStep = () => {
     if (!allPass || isLastStep) return
     persist({ ...state, step: state.step + 1 })
@@ -179,7 +188,7 @@ export default function PlaygroundPage() {
               return (
                 <li key={i} className={`mb-2 rounded-lg border p-3 ${active ? 'border-js/40 bg-js/5' : 'border-line'} ${locked ? 'opacity-45' : ''}`}>
                   <p className="font-mono text-[11px] text-fog">
-                    {done ? '✓' : locked ? '🔒' : '▶'} step {i + 1}/{mission.steps.length}
+                    {done ? '✓' : locked ? '🔒' : '▶'} step {i + 1}/{mission.steps.length} · {paidSteps[stepKey(mission, s)] ? `${STEP_XP} XP earned` : `+${STEP_XP} XP`}
                   </p>
                   <p className={`mt-1 font-display text-sm font-bold ${active ? 'text-js' : ''}`}>{s.title}</p>
                   {active && (

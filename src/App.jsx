@@ -8,6 +8,7 @@ import CoursePage from './pages/CoursePage.jsx'
 import AIPage from './pages/AIPage.jsx'
 import PracticePage from './pages/PracticePage.jsx'
 import PlaygroundPage from './pages/PlaygroundPage.jsx'
+import ReviewPage from './pages/ReviewPage.jsx'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -29,6 +30,7 @@ export default function App() {
           <Route path="/ai" element={<AIPage />} />
           <Route path="/practice" element={<PracticePage />} />
           <Route path="/playground" element={<PlaygroundPage />} />
+          <Route path="/review" element={<ReviewPage />} />
         </Routes>
       </main>
       <Footer />

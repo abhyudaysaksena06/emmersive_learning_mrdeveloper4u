@@ -1,28 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { trackClasses } from '../lib/colors.js'
-import { passMark } from '../lib/progress.js'
-
-// In the data the first answer is always the correct one, so shuffle for display.
-function shuffle(items) {
-  const out = [...items]
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]]
-  }
-  return out
-}
-
-const shuffleAll = (questions) => questions.map(q => shuffle(q.a))
-
-// `text in backticks` renders as inline code
-function Rich({ text }) {
-  return text.split('`').map((part, i) => i % 2
-    ? <code key={i} className="rounded bg-panel2 px-1.5 py-0.5 font-mono text-[0.85em]">{part}</code>
-    : part)
-}
+import { LESSON_XP, nextReviewDate, passMark } from '../lib/progress.js'
+import { formatDay } from '../lib/review.js'
+import { shuffleAnswers } from '../lib/shuffle.js'
+import QuestionList from './QuestionList.jsx'
 
 export default function Quiz({ questions, color, best, isDone, onResult }) {
-  const [options, setOptions] = useState(() => shuffleAll(questions))
+  const [options, setOptions] = useState(() => shuffleAnswers(questions))
   const [picked, setPicked] = useState({})
   const [score, setScore] = useState(null)
   const resultRef = useRef(null)
@@ -37,13 +22,13 @@ export default function Quiz({ questions, color, best, isDone, onResult }) {
 
   const check = (e) => {
     e.preventDefault()
-    const right = questions.filter((q, i) => picked[i] === q.a[0]).length
-    setScore(right)
-    onResult(right)
+    const missed = questions.filter((q, i) => picked[i] !== q.a[0])
+    setScore(questions.length - missed.length)
+    onResult(missed)
   }
 
   const retry = () => {
-    setOptions(shuffleAll(questions))
+    setOptions(shuffleAnswers(questions))
     setPicked({})
     setScore(null)
   }
@@ -54,43 +39,12 @@ export default function Quiz({ questions, color, best, isDone, onResult }) {
       <p className="mt-3 leading-relaxed">
         {isDone
           ? <>You've completed this lesson{best !== undefined && <> · best score {best}/{questions.length}</>}. Retake the quiz any time to practise.</>
-          : <>Get {need} of {questions.length} right to complete this lesson and earn 25 XP. You can retry as often as you like.</>}
+          : <>Get {need} of {questions.length} right to complete this lesson and earn {LESSON_XP} XP. You can retry as often as you like.</>}
       </p>
 
-      {questions.map((q, qi) => {
-        const right = picked[qi] === q.a[0]
-        return (
-          <fieldset key={qi} className="mt-6 min-w-0">
-            <legend className="font-semibold leading-relaxed">{qi + 1}. <Rich text={q.q} /></legend>
-            <div className="mt-3 space-y-2">
-              {options[qi].map(option => {
-                const chosen = picked[qi] === option
-                // only give the answer away once the quiz is passed
-                const mark = !checked ? null
-                  : option === q.a[0] && (chosen || passed) ? '✓'
-                  : chosen ? '✗' : null
-                return (
-                  <label key={option}
-                    className={`flex items-start gap-3 rounded-lg border bg-panel px-4 py-3 text-sm leading-relaxed transition has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${chosen || mark ? 'border-paper/60' : 'border-line'} ${checked ? '' : 'cursor-pointer hover:bg-panel2'}`}>
-                    <input type="radio" name={`quiz-${qi}`} checked={chosen} disabled={checked}
-                      onChange={() => setPicked(p => ({ ...p, [qi]: option }))}
-                      className="mt-1 shrink-0 accent-accent" />
-                    <span className="min-w-0 flex-1 break-words"><Rich text={option} /></span>
-                    {mark && (
-                      <span className="shrink-0 font-mono text-xs font-bold">
-                        {mark} {mark === '✓' ? 'correct' : 'not quite'}
-                      </span>
-                    )}
-                  </label>
-                )
-              })}
-            </div>
-            {checked && (right || passed) && (
-              <p className="mt-3 text-sm leading-relaxed text-paper/90">💡 <Rich text={q.why} /></p>
-            )}
-          </fieldset>
-        )
-      })}
+      {/* only give the missed answers away once the quiz is passed */}
+      <QuestionList questions={questions} options={options} picked={picked} checked={checked} reveal={passed}
+        onPick={(qi, option) => setPicked(p => ({ ...p, [qi]: option }))} />
 
       <div className="mt-6 flex flex-wrap items-center gap-4">
         {checked ? (
@@ -114,6 +68,12 @@ export default function Quiz({ questions, color, best, isDone, onResult }) {
           </>
         )}
       </div>
+      {checked && score < questions.length && (
+        <p className="mt-3 text-sm leading-relaxed">
+          {questions.length - score === 1 ? 'The question' : 'The questions'} you missed will come back
+          in <Link to="/review" className="text-accent underline">Review</Link> on {formatDay(nextReviewDate())}.
+        </p>
+      )}
     </form>
   )
 }
