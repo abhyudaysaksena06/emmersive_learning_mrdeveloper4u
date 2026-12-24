@@ -126,7 +126,7 @@ export const missions = [
         cmd: 'echo "learning git" > notes.txt\ngit add notes.txt',
         tests: [
           { id: 'file', label: 'notes.txt exists in the working directory', check: r => 'notes.txt' in r.files },
-          { id: 'staged', label: 'notes.txt is staged', check: r => r.staged.includes('notes.txt') },
+          { id: 'staged', label: 'notes.txt is staged (or already committed)', check: r => r.staged.includes('notes.txt') || (r.branches[r.head] ?? []).some(c => 'notes.txt' in c.tree) },
         ],
       },
       {
@@ -149,8 +149,8 @@ export const missions = [
       },
       {
         title: 'Merge it back',
-        text: 'On feature/ideas: create ideas.txt, add and commit it. Then switch back to main and merge feature/ideas. main should gain the new commit.',
-        cmd: 'echo "app idea" > ideas.txt\ngit add .\ngit commit -m "Add ideas"\ngit switch main\ngit merge feature/ideas',
+        text: 'On feature/ideas: create ideas.txt, add and commit it. Then switch back to main (run ls: ideas.txt is gone, it lives on the branch) and merge feature/ideas. main should gain the new commit, and the file with it.',
+        cmd: 'echo "app idea" > ideas.txt\ngit add .\ngit commit -m "Add ideas"\ngit switch main\nls\ngit merge feature/ideas',
         tests: [
           { id: 'feature-commit', label: 'feature/ideas has 2+ commits', check: r => (r.branches['feature/ideas'] ?? []).length >= 2 },
           { id: 'back-main', label: 'you are back on main', check: r => r.head === 'main' },
@@ -182,7 +182,7 @@ export const missions = [
       {
         title: 'Type utilities',
         text: 'Make the h1 huge and colored using classes only: text-4xl, font-bold and a text color like text-sky-500.',
-        snippet: { file: 'index.html', code: `<!-- replace the h1 with: -->\n<h1 class="text-4xl font-bold text-sky-500">Tailwind speed-run</h1>\n` },
+        snippet: { file: 'index.html', replaces: /<h1[\s\S]*?<\/h1>/, code: `<h1 class="text-4xl font-bold text-sky-500">Tailwind speed-run</h1>\n` },
         tests: [
           { id: 'size', label: 'h1 renders at text-4xl (36px)', expr: `getComputedStyle(document.querySelector('h1')).fontSize === '36px'` },
           { id: 'color', label: 'h1 has a utility color', expr: `getComputedStyle(document.querySelector('h1')).color !== 'rgb(0, 0, 0)'` },
@@ -191,7 +191,7 @@ export const missions = [
       {
         title: 'Build a card',
         text: 'Turn #card into a real card: rounded-xl, p-6, shadow-lg and a light background like bg-slate-100.',
-        snippet: { file: 'index.html', code: `<div id="card" class="rounded-xl p-6 shadow-lg bg-slate-100">\n  <p>A styled box!</p>\n</div>\n` },
+        snippet: { file: 'index.html', replaces: /<div id="card"[\s\S]*?<\/div>/, code: `<div id="card" class="rounded-xl p-6 shadow-lg bg-slate-100">\n  <p>A styled box!</p>\n</div>\n` },
         tests: [
           { id: 'radius', label: 'card has rounded corners', expr: `parseFloat(getComputedStyle(document.querySelector('#card')).borderRadius) > 4` },
           { id: 'pad', label: 'card has p-6 padding (24px)', expr: `getComputedStyle(document.querySelector('#card')).paddingLeft === '24px'` },
@@ -200,9 +200,10 @@ export const missions = [
       {
         title: 'Flex it',
         text: 'Wrap the h1 and card in a <main> with flex flex-col items-center gap-6 p-8 so everything centers with even spacing.',
-        snippet: { file: 'index.html', code: `<main class="flex flex-col items-center gap-6 p-8">\n  <!-- move your h1 and #card inside -->\n</main>\n` },
+        snippet: { file: 'index.html', replaces: /<h1[\s\S]*<\/div>/, code: `<main class="flex flex-col items-center gap-6 p-8">\n  <h1 class="text-4xl font-bold text-sky-500">Tailwind speed-run</h1>\n  <div id="card" class="rounded-xl p-6 shadow-lg bg-slate-100">\n    <p>A styled box!</p>\n  </div>\n</main>\n` },
         tests: [
           { id: 'flex', label: 'main is a flex column', expr: `getComputedStyle(document.querySelector('main')).flexDirection === 'column'` },
+          { id: 'wrapped', label: 'the h1 and #card are inside main', expr: `!!document.querySelector('main h1') && !!document.querySelector('main #card')` },
           { id: 'centered', label: 'items are centered', expr: `getComputedStyle(document.querySelector('main')).alignItems === 'center'` },
         ],
       },
@@ -240,10 +241,10 @@ export const missions = [
       },
       {
         title: 'JSX is JavaScript',
-        text: 'Inside App, create a const name = "yourname" and render it in the h1 with {curly braces}, plus a <p> showing a calculation like {5 * 5}.',
-        snippet: { file: 'app.jsx', code: `function App() {\n  const name = "Ada"\n  return (\n    <div>\n      <h1>Hello, {name}!</h1>\n      <p>XP: {5 * 25}</p>\n    </div>\n  )\n}\n` },
+        text: 'Inside App, create a const name = "yourname" and render it in the h1 with {curly braces}, plus a <p> that calculates {5 * 25}.',
+        snippet: { file: 'app.jsx', replace: true, code: `function App() {\n  const name = "Ada"\n  return (\n    <div>\n      <h1>Hello, {name}!</h1>\n      <p>XP: {5 * 25}</p>\n    </div>\n  )\n}\n\nReactDOM.createRoot(document.getElementById('root')).render(<App />)\n` },
         tests: [
-          { id: 'expr', label: 'the page shows a computed value (125)', expr: `document.querySelector('#root').textContent.includes('125')` },
+          { id: 'expr', label: 'the page shows the result of 5 * 25 (125)', expr: `document.querySelector('#root').textContent.includes('125')` },
         ],
       },
       {
@@ -256,10 +257,10 @@ export const missions = [
       },
       {
         title: 'Boss check: state',
-        text: 'Add a counter with const [count, setCount] = React.useState(0) and a <button> that increments it. The checker will click your button twice.',
+        text: 'Add a counter with const [count, setCount] = React.useState(0) and a <button> that increments it. Then render <Counter /> inside App. The checker will click your button twice.',
         snippet: { file: 'app.jsx', code: `function Counter() {\n  const [count, setCount] = React.useState(0)\n  return <button onClick={() => setCount(count + 1)}>Count: {count}</button>\n}\n// render <Counter /> inside App\n` },
         tests: [
-          { id: 'state', label: 'two clicks make the button show 2', expr: `new Promise(res => { const b = document.querySelector('#root button'); if (!b) return res(false); b.click(); b.click(); setTimeout(() => res(document.querySelector('#root button').textContent.includes('2')), 120) })` },
+          { id: 'state', label: 'two clicks make the button show 2', expr: `new Promise(res => { const b = document.querySelector('#root button'); if (!b) return res(false); b.click(); setTimeout(() => { document.querySelector('#root button')?.click(); setTimeout(() => res(/\\b2\\b/.test(document.querySelector('#root button')?.textContent)), 60) }, 60) })` },
         ],
       },
     ],
@@ -288,7 +289,7 @@ export const missions = [
       {
         title: 'Add a mesh',
         text: 'Give the world an object: a BoxGeometry + MeshBasicMaterial mesh, added to the scene before the render call.',
-        snippet: { file: 'main.js', code: `const cube = new THREE.Mesh(\n  new THREE.BoxGeometry(1, 1, 1),\n  new THREE.MeshBasicMaterial({ color: 0xa78bfa })\n)\nscene.add(cube)\n` },
+        snippet: { file: 'main.js', code: `const cube = new THREE.Mesh(\n  new THREE.BoxGeometry(1, 1, 1),\n  new THREE.MeshBasicMaterial({ color: 0xa78bfa })\n)\nscene.add(cube)\nrenderer.render(scene, camera)\n` },
         tests: [
           { id: 'mesh', label: 'the scene contains a mesh', expr: `new Promise(res => setTimeout(() => res(window.scene?.children.some(c => c.isMesh)), 400))` },
         ],

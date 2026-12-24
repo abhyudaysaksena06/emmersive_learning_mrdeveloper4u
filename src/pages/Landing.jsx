@@ -74,7 +74,7 @@ function CommitGraph() {
         })}
       </ol>
       <p className={`mt-8 pl-9 font-mono text-[13px] text-fog transition-opacity duration-700 ${progress > 0.97 ? 'opacity-100' : 'opacity-0'}`}>
-        HEAD → <span className="text-accent">you, hired</span> <span className="cursor-blink">▊</span>
+        HEAD → <span className="text-accent">you, building for the web</span> <span className="cursor-blink">▊</span>
       </p>
     </div>
   )
@@ -136,8 +136,8 @@ export default function Landing() {
             </p>
             <p className="hero-word mt-4 text-lg leading-relaxed text-paper/90" style={{ '--d': '520ms' }}>
               Seven hands-on tracks from absolute zero to intermediate — Git, HTML, CSS,
-              JavaScript, React, Tailwind and Three.js. A live playground, XP, and
-              exercises that check themselves.
+              JavaScript, React, Tailwind and Three.js. An exercise in every
+              lesson, and a live playground that checks your code.
             </p>
             <div className="hero-word mt-8 flex flex-wrap items-center gap-5" style={{ '--d': '640ms' }}>
               <Link to="/playground" className="group inline-flex items-center gap-3 rounded-full bg-accent px-7 py-3.5 font-display text-ink transition-transform hover:scale-105">
@@ -202,8 +202,8 @@ export default function Landing() {
           </Reveal>
           <Reveal delay={400}>
             <p className="mt-8 max-w-md leading-relaxed text-fog">
-              Nobody became a developer by watching. Every lesson here ends with your
-              hands on the keyboard — and the checks won't let you fake it.
+              Nobody became a developer by watching. Every lesson here ends with an
+              exercise, and every playground mission checks your code before you move on.
             </p>
           </Reveal>
         </div>
@@ -227,8 +227,8 @@ export default function Landing() {
           <div className="mt-14 grid gap-5 md:grid-cols-3">
             {[
               ['The Sandbox', 'Zero setup. Code in the browser playground with micro-steps, auto-checked exercises, and live visualizers for the DOM and the event loop.', '/playground', 'open playground'],
-              ['The Workspace', 'Full courses with multi-file projects: to-do apps, API fetching, 3D scenes — theory and exercises for every concept.', '/learn/git', 'browse courses'],
-              ['The Local Repo', 'Real-world engineering: install Git, clone the exercise templates, push your solutions to your own GitHub.', '/practice', 'see the repo'],
+              ['The Workspace', 'Full courses that build up to small projects: a to-do app, API fetching, a 3D showcase. Every lesson has an exercise with a hint and a solution.', '/learn/git', 'browse courses'],
+              ['The Local Repo', 'Work like a developer: install Git, keep your exercise solutions in your own repository, and push them to your GitHub.', '/practice', 'set up your repo'],
             ].map(([title, body, to, cta], i) => (
               <Reveal key={title} delay={i * 120}>
                 <Link to={to} className="group flex h-full flex-col rounded-2xl border border-line bg-panel p-7 transition-all duration-300 hover:-translate-y-1.5 hover:border-accent/50">
@@ -249,11 +249,11 @@ export default function Landing() {
       <section className="mx-auto max-w-7xl px-6 py-28">
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <div>
-            <SectionHead index="04" eyebrow="no excuses left" title="Your first commit is 10 minutes away." />
+            <SectionHead index="04" eyebrow="no excuses left" title="Your first web page is minutes away." />
             <Reveal delay={200}>
               <p className="mt-6 max-w-md leading-relaxed text-fog">
                 No installs. No signup. The playground opens, the first mission takes your hand,
-                and the XP counter starts moving. That's it — that's the whole barrier.
+                and your code is checked as you type. That's it — that's the whole barrier.
               </p>
               <Link to="/playground" className="group mt-8 inline-flex items-center gap-3 rounded-full bg-accent px-7 py-3.5 font-display text-ink transition-transform hover:scale-105">
                 Start mission 01

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { runCommand } from '../playground/gitEngine.js'
+import { runCommand, fileStates } from '../playground/gitEngine.js'
 
 // Simulated terminal (center pane) — command history, ↑/↓ recall.
 export function Terminal({ repo, onRepo }) {
@@ -71,6 +71,7 @@ export function Terminal({ repo, onRepo }) {
 
 // Live repo state (right pane) — the "what did that command actually do?" X-ray.
 export function RepoStateViz({ repo }) {
+  const { untracked, modified, conflicts } = fileStates(repo)
   return (
     <div className="slim-scroll h-full overflow-y-auto p-3 font-mono text-[11.5px]">
       <p className="text-[10px] uppercase tracking-widest text-fog">repository x-ray</p>
@@ -88,7 +89,13 @@ export function RepoStateViz({ repo }) {
             <p className="text-[10px] uppercase tracking-widest text-css">working directory</p>
             {Object.keys(repo.files).length === 0 && <p className="mt-1 text-fog/60">no files — create one: echo "hi" &gt; notes.txt</p>}
             {Object.keys(repo.files).map(f => (
-              <p key={f} className="mt-1 text-paper/85">📄 {f} {repo.staged.includes(f) && <span className="text-react">· staged ✓</span>}</p>
+              <p key={f} className="mt-1 text-paper/85">
+                📄 {f}{' '}
+                {conflicts.includes(f) && <span className="text-html">· conflict</span>}
+                {untracked.includes(f) && <span className="text-fog">· untracked</span>}
+                {modified.includes(f) && <span className="text-js">· modified</span>}
+                {repo.staged.includes(f) && <span className="text-react"> · staged ✓</span>}
+              </p>
             ))}
           </div>
 

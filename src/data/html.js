@@ -135,9 +135,10 @@ export default {
           minutes: 15,
           blocks: [
             { t: 'p', text: 'Forms collect input — every login box, search bar, and checkout page is a form. The two essentials: every input needs a label, and inputs have types that change keyboard + validation behavior.' },
-            { t: 'code', lang: 'html', code: `<form>\n  <label for="email">Email</label>\n  <input id="email" type="email" required />\n\n  <label for="pw">Password</label>\n  <input id="pw" type="password" minlength="8" required />\n\n  <label for="level">Experience</label>\n  <select id="level">\n    <option>Beginner</option>\n    <option>Intermediate</option>\n  </select>\n\n  <button type="submit">Sign up</button>\n</form>`, explain: [
+            { t: 'code', lang: 'html', code: `<form>\n  <label for="email">Email</label>\n  <input id="email" name="email" type="email" required />\n\n  <label for="pw">Password</label>\n  <input id="pw" name="password" type="password" minlength="8" required />\n\n  <label for="level">Experience</label>\n  <select id="level" name="level">\n    <option>Beginner</option>\n    <option>Intermediate</option>\n  </select>\n\n  <button type="submit">Sign up</button>\n</form>`, explain: [
               '<form> — the container; pressing Enter or the submit button "sends" everything inside',
               '<label for="email"> — the caption; for must equal the input\'s id so clicking it focuses the field',
+              'name="email" — the key this value is sent under; a field without a name is left out when the form submits',
               'type="email" — the browser auto-checks for a valid email shape and shows the @ keyboard on phones',
               'required — the form refuses to submit while this field is empty — free validation',
               'type="password" + minlength="8" — hides the typing AND enforces a minimum length',
@@ -152,8 +153,8 @@ export default {
           ],
           exercise: {
             task: 'Build a "course signup" form: name (text, required), email, a radio pair for beginner/intermediate, and a submit button.',
-            hint: 'Radio buttons share the same name attribute so only one can be picked.',
-            solution: `<form>\n  <label for="name">Name</label>\n  <input id="name" type="text" required />\n  <label for="mail">Email</label>\n  <input id="mail" type="email" required />\n  <fieldset>\n    <legend>Level</legend>\n    <label><input type="radio" name="level" value="beginner" checked /> Beginner</label>\n    <label><input type="radio" name="level" value="intermediate" /> Intermediate</label>\n  </fieldset>\n  <button type="submit">Join</button>\n</form>`,
+            hint: 'Give every field a name, or its value is not sent. Radio buttons share the same name so only one can be picked.',
+            solution: `<form>\n  <label for="name">Name</label>\n  <input id="name" name="name" type="text" required />\n  <label for="mail">Email</label>\n  <input id="mail" name="email" type="email" required />\n  <fieldset>\n    <legend>Level</legend>\n    <label><input type="radio" name="level" value="beginner" checked /> Beginner</label>\n    <label><input type="radio" name="level" value="intermediate" /> Intermediate</label>\n  </fieldset>\n  <button type="submit">Join</button>\n</form>`,
           },
         },
         {

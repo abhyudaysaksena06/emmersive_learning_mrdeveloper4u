@@ -17,7 +17,7 @@ npm run build    # production build in dist/
 | `/` | 3D landing page (drag the floating course cubes) |
 | `/learn/:courseId` | 7 course tracks, 50+ lessons with theory, code, exercises, XP |
 | `/playground` | **Phase 1 sandbox**: 3-pane workspace — mission steps · Monaco editor · live sandboxed preview with console, DOM-tree and event-loop visualizers. Steps unlock only when auto-checked tests pass. |
-| `/practice` | **Phase 3**: clone-the-repo exercise templates guide |
+| `/practice` | **Phase 3**: guide to keeping exercise solutions in your own Git repo, with links to every exercise |
 | `/ai` | AI × development workflow with copy-paste prompts |
 
 Progress and XP live in `localStorage` — no account needed.
@@ -26,14 +26,14 @@ Progress and XP live in `localStorage` — no account needed.
 
 1. **Sandbox** (`/playground`) — zero setup, micro-steps, auto-graded in the browser.
 2. **Workspace** (`/learn/*`) — full courses with multi-file projects.
-3. **Local repo** (`/practice`) — real Git workflow against the companion exercises repo.
+3. **Local repo** (`/practice`) — real Git workflow in the learner's own repo.
 
-## Companion exercises repo (action needed)
+## How the playground stays safe
 
-`src/pages/PracticePage.jsx` points at a placeholder URL. Create a GitHub repo
-(e.g. `immersive-learning-exercises`) with folders `01-git-playground` …
-`07-threejs-scenes` (a `solutions` branch for answers), then replace
-`REPO_URL` at the top of that file.
+Learner code runs in a sandboxed iframe. `src/playground/loopGuard.js` adds a check to
+every loop and function, so code that runs for over a second without finishing is stopped
+with a message instead of freezing the tab. If a run still never finishes, the mission
+opens paused next time.
 
 ## Backend roadmap
 
