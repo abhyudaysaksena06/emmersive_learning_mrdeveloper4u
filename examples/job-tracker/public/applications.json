@@ -1,0 +1,6 @@
+[
+  { "id": "sample-1", "company": "Northwind Studio", "role": "Junior Frontend Developer", "status": "interview", "appliedOn": "2026-11-24", "link": "https://example.com/jobs/1", "notes": "Second call with the team lead." },
+  { "id": "sample-2", "company": "Bluebird Health", "role": "Web Developer", "status": "applied", "appliedOn": "2026-12-02", "link": "https://example.com/jobs/2", "notes": "" },
+  { "id": "sample-3", "company": "Copperline", "role": "JavaScript Developer", "status": "rejected", "appliedOn": "2026-11-10", "link": "", "notes": "Asked for feedback." },
+  { "id": "sample-4", "company": "Tidewater Apps", "role": "Frontend Intern", "status": "offer", "appliedOn": "2026-10-28", "link": "https://example.com/jobs/4", "notes": "Reply by Friday." }
+]

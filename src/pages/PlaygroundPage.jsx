@@ -345,7 +345,7 @@ export default function PlaygroundPage() {
             <>
               <div className="min-h-0 flex-[3] bg-white">
                 {srcDoc
-                  ? <iframe title="sandbox" sandbox="allow-scripts" srcDoc={srcDoc} className="h-full w-full" />
+                  ? <iframe title="sandbox" sandbox="allow-scripts allow-forms" srcDoc={srcDoc} className="h-full w-full" />
                   : <div className="flex h-full items-center justify-center bg-panel2 p-6 text-center font-mono text-xs text-fog">
                       {paused
                         ? 'preview paused: the last run never finished, probably because of a loop that never ends. Fix your code, then press Run & check.'
