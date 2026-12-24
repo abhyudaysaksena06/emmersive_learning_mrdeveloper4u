@@ -6,6 +6,7 @@ import { buildSrcDoc } from '../playground/sandbox.js'
 import { initialRepo } from '../playground/gitEngine.js'
 import DomTreeViz from '../components/DomTreeViz.jsx'
 import EventLoopViz from '../components/EventLoopViz.jsx'
+import { useAccount } from '../lib/account.js'
 import { Terminal, RepoStateViz } from '../components/GitTerminal.jsx'
 
 const LANGS = { html: 'html', css: 'css', js: 'javascript', jsx: 'javascript' }
@@ -41,9 +42,14 @@ export default function PlaygroundPage() {
   const files = state.files
   const isTerminal = mission.type === 'terminal'
 
-  const persist = useCallback((next) => {
+  const { user } = useAccount()
+
+  // savedAt lets account sync tell which device has the newer copy
+  const persist = useCallback((change) => {
+    const next = { ...change, savedAt: Date.now() }
     setState(next)
     localStorage.setItem(storeKey(mission.id), JSON.stringify(next))
+    window.dispatchEvent(new Event('draft-change'))
   }, [mission.id])
 
   const switchMission = (m) => {
@@ -53,6 +59,13 @@ export default function PlaygroundPage() {
     setActiveFile(Object.keys(m.files)[0])
     setResults({}); setLogs([]); setSrcDoc(''); setVizTab('console')
   }
+
+  // a newer copy of this mission arrived from the learner's account
+  useEffect(() => {
+    const onSynced = () => { setState(loadMissionState(mission)); setResults({}) }
+    window.addEventListener('drafts-synced', onSynced)
+    return () => window.removeEventListener('drafts-synced', onSynced)
+  }, [mission])
 
   const run = useCallback(() => {
     const runId = ++runIdRef.current
@@ -135,7 +148,8 @@ export default function PlaygroundPage() {
   }
 
   const resetMission = () => {
-    localStorage.removeItem(storeKey(mission.id))
+    // saved rather than removed, so the reset reaches the learner's other devices
+    persist({ files: { ...mission.files }, step: 0, repo: initialRepo() })
     switchMission(mission)
   }
 
@@ -333,7 +347,7 @@ export default function PlaygroundPage() {
       </div>
 
       <p className="mt-3 text-center font-mono text-[11px] text-fog">
-        phase 1 of 3 · sandbox mode — no installs needed · your work autosaves in this browser · drag the dividers to resize
+        phase 1 of 3 · sandbox mode — no installs needed · your work autosaves {user ? 'to your account' : 'in this browser'} · drag the dividers to resize
         {(mission.mode === 'tailwind' || mission.mode === 'react' || mission.mode === 'module') && ' · this mission loads libraries from a CDN (internet required)'}
       </p>
     </div>

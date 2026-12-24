@@ -1,6 +1,7 @@
 # Platform Architecture — Phase 3 backend blueprint
 
-The site currently runs 100% client-side (Phase 1 & 2). This document is the
+Accounts and cloud-saved progress now exist, built on Supabase (see the README);
+the rest of the site runs client-side (Phase 1 & 2). This document is the original
 build-ready blueprint for the Phase 3 backend: accounts, cloud-saved progress,
 and Git-verified lesson completion.
 
