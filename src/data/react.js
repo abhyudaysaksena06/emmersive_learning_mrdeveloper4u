@@ -129,13 +129,16 @@ export default {
           minutes: 18,
           blocks: [
             { t: 'p', text: 'Rendering should be pure. Anything that reaches OUTSIDE the component — fetching data, timers, localStorage, document.title — is a side effect and belongs in useEffect.' },
-            { t: 'code', lang: 'jsx', code: `import { useState, useEffect } from 'react'\n\nfunction GitHubUser({ username }) {\n  const [user, setUser] = useState(null)\n  const [loading, setLoading] = useState(true)\n\n  useEffect(() => {\n    setLoading(true)\n    fetch(\`https://api.github.com/users/\${username}\`)\n      .then(r => r.json())\n      .then(data => { setUser(data); setLoading(false) })\n  }, [username])   // re-run only when username changes\n\n  if (loading) return <p>Loading…</p>\n  return <h2>{user.name} — {user.public_repos} repos</h2>\n}`, explain: [
+            { t: 'code', lang: 'jsx', code: `import { useState, useEffect } from 'react'\n\nfunction GitHubUser({ username }) {\n  const [user, setUser] = useState(null)\n  const [error, setError] = useState(null)\n\n  useEffect(() => {\n    const controller = new AbortController()\n    setUser(null)\n    setError(null)\n\n    fetch(\`https://api.github.com/users/\${username}\`, { signal: controller.signal })\n      .then(r => {\n        if (!r.ok) throw new Error(\`GitHub answered \${r.status}\`)\n        return r.json()\n      })\n      .then(setUser)\n      .catch(err => {\n        if (err.name !== 'AbortError') setError(err.message)\n      })\n\n    return () => controller.abort()   // cleanup: cancel the old request\n  }, [username])   // re-run only when username changes\n\n  if (error) return <p>Could not load {username}: {error}</p>\n  if (!user) return <p>Loading…</p>\n  return <h2>{user.name ?? user.login} — {user.public_repos} repos</h2>\n}`, explain: [
               '{ username } — destructured prop: the parent passes <GitHubUser username="…" />',
               'useState(null) — no user yet; null is honest about that until the fetch lands',
               'useEffect(() => {…}, [username]) — run this side effect after render; re-run ONLY when username changes',
-              '.then(r => r.json()) — promise chaining version of await (both are fine)',
-              'setUser(data) — landing the data in state triggers the re-render that shows it',
-              'if (loading) return … — an early return is the cleanest loading screen',
+              'if (!r.ok) throw … — fetch does NOT fail on a 404 or 500, so check r.ok yourself',
+              '.then(setUser) — landing the data in state triggers the re-render that shows it',
+              '.catch(err => …) — no connection, or the error thrown above: remember it so the user sees what went wrong',
+              'return () => controller.abort() — cleanup runs before the next effect and on unmount; without it a slow old reply could overwrite a newer user',
+              'user.name ?? user.login — ?? means "if missing, use this instead"; many GitHub users never set a name',
+              'if (!user) return … — an early return is the cleanest loading screen',
             ]},
             { t: 'list', items: [
               'Dependency array: [] = run once on mount; [x] = run when x changes; none = every render (rarely wanted)',
@@ -145,8 +148,8 @@ export default {
           ],
           exercise: {
             task: 'Build a Pokémon viewer: an input for the name and a component that fetches from PokeAPI whenever the (debounced or submitted) name changes, showing name + sprite image.',
-            hint: 'Fetch inside useEffect with [name] as deps; guard against empty input.',
-            solution: `function Pokemon({ name }) {\n  const [p, setP] = useState(null)\n  useEffect(() => {\n    if (!name) return\n    fetch(\`https://pokeapi.co/api/v2/pokemon/\${name.toLowerCase()}\`)\n      .then(r => r.ok ? r.json() : null)\n      .then(setP)\n  }, [name])\n  if (!p) return <p>Type a Pokémon and submit…</p>\n  return <><h2>{p.name}</h2><img src={p.sprites.front_default} alt={p.name} /></>\n}`,
+            hint: 'Fetch inside useEffect with [name] as deps; guard against empty input, check r.ok, and cancel the old request in the cleanup.',
+            solution: `function Pokemon({ name }) {\n  const [p, setP] = useState(null)\n  const [error, setError] = useState(null)\n  useEffect(() => {\n    setP(null)\n    setError(null)\n    if (!name) return\n    const controller = new AbortController()\n    fetch(\`https://pokeapi.co/api/v2/pokemon/\${name.toLowerCase()}\`, { signal: controller.signal })\n      .then(r => {\n        if (!r.ok) throw new Error(r.status === 404 ? 'No Pokémon with that name' : 'Something went wrong')\n        return r.json()\n      })\n      .then(setP)\n      .catch(err => { if (err.name !== 'AbortError') setError(err.message) })\n    return () => controller.abort()\n  }, [name])\n  if (!name) return <p>Type a Pokémon and submit…</p>\n  if (error) return <p>{error}</p>\n  if (!p) return <p>Loading…</p>\n  return <><h2>{p.name}</h2><img src={p.sprites.front_default} alt={p.name} /></>\n}`,
           },
         },
       ],

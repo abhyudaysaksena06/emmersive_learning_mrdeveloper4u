@@ -145,8 +145,8 @@ export default {
           ],
           exercise: {
             task: 'Build a 6-card gallery that shows 3 columns on desktop and reflows automatically on narrow windows, with the first card spanning 2 columns.',
-            hint: 'auto-fit + minmax does the reflow; span 2 on card one.',
-            solution: `.gallery {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));\n  gap: 16px;\n}\n.gallery .card:first-child { grid-column: span 2; }`,
+            hint: 'auto-fit + minmax does the reflow; span 2 on card one, but only on screens wide enough for two columns.',
+            solution: `.gallery {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));\n  gap: 16px;\n  max-width: 900px;   /* room for 3 columns, not 4 */\n  margin: 0 auto;\n}\n\n/* span only when two columns fit: on a phone, span 2 would\n   force a second column and push the page sideways */\n@media (min-width: 520px) {\n  .gallery .card:first-child { grid-column: span 2; }\n}`,
           },
         },
         {

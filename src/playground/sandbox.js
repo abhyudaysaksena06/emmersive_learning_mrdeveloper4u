@@ -8,6 +8,8 @@
 //   react    — injects React + ReactDOM UMD + Babel standalone; app.jsx runs as JSX
 //   module   — main.js runs as an ES module with an import map for three.js
 
+import { guardCode, guardHtml } from './loopGuard.js'
+
 const CDN = {
   tailwind: `<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"><\/script>`,
   react: `<script crossorigin src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.development.js"><\/script>
@@ -17,10 +19,10 @@ const CDN = {
 }
 
 export function buildSrcDoc({ files, tests, runId, mode = 'plain' }) {
-  const html = files['index.html'] ?? ''
+  const html = guardHtml(files['index.html'] ?? '', 'index.html')
   const css = files['styles.css'] ?? ''
-  const js = files['main.js'] ?? ''
-  const jsx = files['app.jsx'] ?? ''
+  const js = guardCode(files['main.js'] ?? '', { file: 'main.js', module: mode === 'module' })
+  const jsx = guardCode(files['app.jsx'] ?? '', { file: 'app.jsx' })
 
   const testPayload = JSON.stringify(tests.map(t => ({ id: t.id, expr: t.expr })))
   // CDN modes need time to fetch/compile before tests can assert anything.
@@ -41,9 +43,19 @@ ${CDN[mode] ?? ''}
   window.__logs = [];
   const RUN_ID = ${JSON.stringify(runId)};
   const send = (m) => parent.postMessage(Object.assign({ __sandbox: true, runId: RUN_ID }, m), '*');
+  // A loop that logs can print thousands of lines a second: pass on 100 per second.
+  let windowStart = 0, sent = 0;
+  const hasRoom = () => {
+    const now = performance.now();
+    if (now - windowStart > 1000) { windowStart = now; sent = 0 }
+    sent++;
+    if (sent === 101) send({ type: 'console', level: 'warn', text: '… too much output, some lines are hidden' });
+    return sent <= 100;
+  };
   ['log','warn','error','info'].forEach(level => {
     const orig = console[level].bind(console);
     console[level] = (...args) => {
+      if (!hasRoom()) return;
       const text = args.map(a => { try { return typeof a === 'object' ? JSON.stringify(a) : String(a) } catch { return String(a) } }).join(' ');
       window.__logs.push(text);
       send({ type: 'console', level, text });
@@ -51,6 +63,23 @@ ${CDN[mode] ?? ''}
     };
   });
   window.addEventListener('error', e => send({ type: 'console', level: 'error', text: e.message }));
+  window.addEventListener('unhandledrejection', e => send({ type: 'console', level: 'error', text: 'Uncaught (in promise) ' + e.reason }));
+
+  // Called by every loop and function in the learner's code (see loopGuard.js).
+  // The clock restarts whenever the browser gets control back, so timers,
+  // animation frames and loops that await something are never cut off.
+  const __guard = (() => {
+    const LIMIT_MS = 1000;
+    let started = 0, calls = 0;
+    const channel = new MessageChannel();
+    channel.port1.onmessage = () => { started = 0 };
+    return (where) => {
+      if (calls++ % 16) return;
+      const now = performance.now();
+      if (!started) { started = now; channel.port2.postMessage(0); return }
+      if (now - started > LIMIT_MS) throw new Error('Stopped at ' + where + ': this code kept running for over a second without finishing. Check that your loop can end.');
+    };
+  })();
 <\/script>
 </head>
 <body>

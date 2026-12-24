@@ -3,7 +3,7 @@ import Editor from '@monaco-editor/react'
 import { missions, stepKey } from '../playground/missions.js'
 import { STEP_XP, loadProgress, recordSteps } from '../lib/progress.js'
 import { buildSrcDoc } from '../playground/sandbox.js'
-import { initialRepo } from '../playground/gitEngine.js'
+import { initialRepo, upgradeRepo } from '../playground/gitEngine.js'
 import DomTreeViz from '../components/DomTreeViz.jsx'
 import EventLoopViz from '../components/EventLoopViz.jsx'
 import { useAccount } from '../lib/account.js'
@@ -16,10 +16,17 @@ const storeKey = (id) => `playground-${id}`
 function loadMissionState(mission) {
   try {
     const saved = JSON.parse(localStorage.getItem(storeKey(mission.id)))
-    if (saved?.files || saved?.repo) return { repo: initialRepo(), ...saved }
+    if (saved?.files || saved?.repo) return { ...saved, repo: upgradeRepo(saved.repo ?? initialRepo()) }
   } catch { /* fresh start */ }
   return { files: { ...mission.files }, step: 0, repo: initialRepo() }
 }
+
+// Set while a run is in progress. If it is still there when a mission opens, the
+// last run never finished (it froze the tab), so the saved code must not start
+// again by itself. The name must not start with "playground-": account sync
+// copies those keys, and this one is only about this browser.
+const runningKey = (id) => `running-playground-${id}`
+const lastRunFroze = (id) => localStorage.getItem(runningKey(id)) !== null
 
 export default function PlaygroundPage() {
   const [mission, setMission] = useState(missions[0])
@@ -30,8 +37,10 @@ export default function PlaygroundPage() {
   const [srcDoc, setSrcDoc] = useState('')
   const [vizTab, setVizTab] = useState('console')
   const [celebrate, setCelebrate] = useState(false)
+  const [paused, setPaused] = useState(() => lastRunFroze(missions[0].id))
   const [paidSteps, setPaidSteps] = useState(() => loadProgress().steps)
   const runIdRef = useRef(0)
+  const runningRef = useRef(null)   // mission id of the run in progress
 
   // pane widths (%) — draggable on lg+
   const [widths, setWidths] = useState({ left: 25, center: 45 })
@@ -52,8 +61,21 @@ export default function PlaygroundPage() {
     window.dispatchEvent(new Event('draft-change'))
   }, [mission.id])
 
+  const endRun = useCallback(() => {
+    if (runningRef.current) localStorage.removeItem(runningKey(runningRef.current))
+    runningRef.current = null
+  }, [])
+
+  // leaving normally is not a freeze
+  useEffect(() => {
+    window.addEventListener('pagehide', endRun)
+    return () => { window.removeEventListener('pagehide', endRun); endRun() }
+  }, [endRun])
+
   const switchMission = (m) => {
+    endRun()
     setMission(m)
+    setPaused(lastRunFroze(m.id))
     const s = loadMissionState(m)
     setState(s)
     setActiveFile(Object.keys(m.files)[0])
@@ -69,10 +91,13 @@ export default function PlaygroundPage() {
 
   const run = useCallback(() => {
     const runId = ++runIdRef.current
+    setPaused(false)
     setLogs([])
     setResults({})
+    runningRef.current = mission.id
+    localStorage.setItem(runningKey(mission.id), '1')
     setSrcDoc(buildSrcDoc({ files, tests: step.tests, runId: String(runId), mode: mission.mode }))
-  }, [files, step, mission.mode])
+  }, [files, step, mission.id, mission.mode])
 
   // sandbox messages (code missions)
   useEffect(() => {
@@ -81,6 +106,7 @@ export default function PlaygroundPage() {
       if (!d?.__sandbox || d.runId !== String(runIdRef.current)) return
       if (d.type === 'console') setLogs(l => [...l.slice(-60), { level: d.level, text: d.text }])
       if (d.type === 'tests') {
+        endRun()
         const map = Object.fromEntries(d.results.map(r => [r.id, r]))
         setResults(map)
         if (step.tests.every(t => map[t.id]?.pass)) {
@@ -91,14 +117,14 @@ export default function PlaygroundPage() {
     }
     window.addEventListener('message', onMsg)
     return () => window.removeEventListener('message', onMsg)
-  }, [step])
+  }, [step, endRun])
 
   // real-time preview: re-run ~1s after the learner stops typing
   useEffect(() => {
-    if (isTerminal) return
+    if (isTerminal || paused) return
     const t = setTimeout(run, 900)
     return () => clearTimeout(t)
-  }, [files, isTerminal, run])
+  }, [files, isTerminal, paused, run])
 
   // terminal missions: check repo state after every command
   const onRepo = (repo) => {
@@ -136,8 +162,13 @@ export default function PlaygroundPage() {
 
   const insertSnippet = () => {
     if (!step.snippet) return
-    const { file, code, replace } = step.snippet
-    const nextContent = replace ? code : files[file] + (files[file].endsWith('\n') ? '' : '\n') + code
+    const { file, code, replace, replaces } = step.snippet
+    const current = files[file]
+    let nextContent
+    if (replace) nextContent = code
+    else if (current.includes(code.trim())) nextContent = current   // already inserted
+    else if (replaces?.test(current)) nextContent = current.replace(replaces, () => code.trim())
+    else nextContent = current + (current.endsWith('\n') ? '' : '\n') + code
     const next = { ...state, files: { ...files, [file]: nextContent } }
     persist(next)
     setActiveFile(file)
@@ -148,6 +179,7 @@ export default function PlaygroundPage() {
   }
 
   const resetMission = () => {
+    localStorage.removeItem(runningKey(mission.id))
     // saved rather than removed, so the reset reaches the learner's other devices
     persist({ files: { ...mission.files }, step: 0, repo: initialRepo() })
     switchMission(mission)
@@ -211,8 +243,8 @@ export default function PlaygroundPage() {
                       {s.snippet && !isTerminal && (
                         <button onClick={insertSnippet}
                           className="mt-3 w-full rounded-lg border border-js/30 bg-ink/40 p-2 text-left font-mono text-[11px] text-paper/80 transition hover:border-js/60 hover:bg-ink/70"
-                          title="Click to insert into the editor">
-                          <span className="text-js">+ click to insert into {s.snippet.file}</span>
+                          title="Click to put this in the editor">
+                          <span className="text-js">+ click to {s.snippet.replace ? 'replace the code in' : 'insert into'} {s.snippet.file}</span>
                           <pre className="code-scroll mt-1 overflow-x-auto whitespace-pre text-[10px] leading-relaxed opacity-80">{s.snippet.code.trim()}</pre>
                         </button>
                       )}
@@ -314,7 +346,11 @@ export default function PlaygroundPage() {
               <div className="min-h-0 flex-[3] bg-white">
                 {srcDoc
                   ? <iframe title="sandbox" sandbox="allow-scripts" srcDoc={srcDoc} className="h-full w-full" />
-                  : <div className="flex h-full items-center justify-center bg-panel2 font-mono text-xs text-fog">live preview loads as you type…</div>}
+                  : <div className="flex h-full items-center justify-center bg-panel2 p-6 text-center font-mono text-xs text-fog">
+                      {paused
+                        ? 'preview paused: the last run never finished, probably because of a loop that never ends. Fix your code, then press Run & check.'
+                        : 'live preview loads as you type…'}
+                    </div>}
               </div>
               <div className="flex border-y border-line bg-panel2">
                 {['console', 'dom tree', 'event loop'].map(tab => (

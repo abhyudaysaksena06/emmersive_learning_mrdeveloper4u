@@ -36,7 +36,7 @@ export default function Footer() {
           <div>
             <p className="font-mono text-[11px] text-fog">[Built with]</p>
             <p className="mt-3 text-[15px] leading-relaxed text-paper/80">
-              the exact stack it teaches —<br />Vite · React · Tailwind · Three.js
+              tools it teaches —<br />Vite · React · Tailwind
             </p>
           </div>
           <div>
