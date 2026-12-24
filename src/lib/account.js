@@ -4,9 +4,13 @@ import { getSupabase, hasSession } from './supabase.js'
 import { clearLocalCopy, syncAccount } from './sync.js'
 
 const SAVE_DELAY = 1500
+const PAID = 'immersive-paid' // id of the learner last seen with full access, so it also works offline
+
+const savedPaid = () => { try { return localStorage.getItem(PAID) } catch { return null } }
 
 // sync: 'idle' | 'saving' | 'saved' | 'error'
-let state = { ready: !hasSession(), user: null, sync: 'idle', recovering: false }
+// paid: whether the learner has full access; null until we know
+let state = { ready: !hasSession(), user: null, sync: 'idle', recovering: false, paid: hasSession() ? (savedPaid() ? true : null) : false }
 const listeners = new Set()
 const set = (patch) => { state = { ...state, ...patch }; listeners.forEach(l => l()) }
 
@@ -51,6 +55,21 @@ function onLocalChange() {
   timer = setTimeout(syncNow, SAVE_DELAY)
 }
 
+export async function loadPaid() {
+  const userId = state.user.id
+  try {
+    const { data, error } = await (await getSupabase()).from('purchases').select('id').eq('status', 'paid').limit(1)
+    if (error) throw error
+    if (state.user?.id !== userId) return
+    if (data.length) localStorage.setItem(PAID, userId)
+    else localStorage.removeItem(PAID)
+    set({ paid: data.length > 0 })
+  } catch (e) {
+    console.warn('Could not check the plan', e)
+    if (state.user?.id === userId) set({ paid: savedPaid() === userId })
+  }
+}
+
 let connecting
 // Connects to the account service. Safe to call more than once.
 export function connect() {
@@ -58,12 +77,14 @@ export function connect() {
     supabase.auth.onAuthStateChange((event, session) => {
       const user = session?.user ?? null
       const changed = user?.id !== state.user?.id
-      set({ ready: true, user, ...(event === 'PASSWORD_RECOVERY' && { recovering: true }), ...(!user && { sync: 'idle', recovering: false }) })
+      // known at once for a learner we saw paying before; loadPaid confirms it
+      const paid = !user ? false : !changed ? state.paid : savedPaid() === user.id ? true : null
+      set({ ready: true, user, paid, ...(event === 'PASSWORD_RECOVERY' && { recovering: true }), ...(!user && { sync: 'idle', recovering: false }) })
       // Supabase holds a lock while this callback runs, so sync after it returns.
-      if (user && changed) setTimeout(syncNow)
+      if (user && changed) setTimeout(() => { syncNow(); loadPaid() })
     })
     return supabase
-  }).catch((e) => { connecting = undefined; set({ ready: true }); throw e })
+  }).catch((e) => { connecting = undefined; set({ ready: true, paid: state.paid ?? false }); throw e })
   return connecting
 }
 

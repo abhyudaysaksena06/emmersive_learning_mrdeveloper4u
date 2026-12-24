@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom'
 import { Marquee } from './fx.jsx'
+import { businessReady } from '../../supabase/functions/_shared/plan.js'
 
 const cols = [
   { label: 'Menu', items: [['Top', '/'], ['Courses', '/learn/git'], ['Playground', '/playground'], ['Practice', '/practice'], ['Review', '/review'], ['AI', '/ai'], ['Account', '/account']] },
   { label: 'Tracks', items: [['Git', '/learn/git'], ['HTML', '/learn/html'], ['CSS', '/learn/css'], ['JavaScript', '/learn/javascript'], ['React', '/learn/react']] },
+  // hidden until the seller's details are filled in, because these pages show them
+  ...(businessReady ? [{ label: 'Help', items: [['Pricing', '/pricing'], ['Support', '/support'], ['Privacy', '/privacy'], ['Terms', '/terms'], ['Refunds and delivery', '/refunds']] }] : []),
 ]
 
 export default function Footer() {
@@ -20,7 +23,7 @@ export default function Footer() {
       </div>
 
       <div className="mx-auto max-w-7xl px-6 pb-8 pt-16">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className={`grid gap-10 sm:grid-cols-2 ${businessReady ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
           {cols.map(col => (
             <div key={col.label}>
               <p className="font-mono text-[11px] text-fog">[{col.label}]</p>

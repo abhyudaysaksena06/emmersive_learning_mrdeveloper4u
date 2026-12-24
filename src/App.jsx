@@ -10,6 +10,10 @@ import PracticePage from './pages/PracticePage.jsx'
 import PlaygroundPage from './pages/PlaygroundPage.jsx'
 import ReviewPage from './pages/ReviewPage.jsx'
 import AccountPage from './pages/AccountPage.jsx'
+import PricingPage from './pages/PricingPage.jsx'
+import SupportPage from './pages/SupportPage.jsx'
+import PolicyPage from './pages/PolicyPage.jsx'
+import CertificatePage from './pages/CertificatePage.jsx'
 import { startAccount } from './lib/account.js'
 
 function ScrollToTop() {
@@ -35,6 +39,12 @@ export default function App() {
           <Route path="/playground" element={<PlaygroundPage />} />
           <Route path="/review" element={<ReviewPage />} />
           <Route path="/account" element={<AccountPage />} />
+          <Route path="/pricing" element={<PricingPage />} />
+          <Route path="/support" element={<SupportPage />} />
+          <Route path="/privacy" element={<PolicyPage key="privacy" id="privacy" />} />
+          <Route path="/terms" element={<PolicyPage key="terms" id="terms" />} />
+          <Route path="/refunds" element={<PolicyPage key="refunds" id="refunds" />} />
+          <Route path="/certificate/:id" element={<CertificatePage />} />
         </Routes>
       </main>
       <Footer />
