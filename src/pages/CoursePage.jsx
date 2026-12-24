@@ -71,6 +71,10 @@ function Exercise({ ex, color, lessonKey, isPassed, onPass }) {
   const [showHint, setShowHint] = useState(false)
   const [showSolution, setShowSolution] = useState(false)
   const tc = trackClasses[color]
+  const toggleSolution = () => {
+    if (!showSolution) countOnce('solution_opened', lessonKey)
+    setShowSolution(!showSolution)
+  }
   return (
     <div className={`mt-10 rounded-xl border ${tc.border} ${tc.bg} p-6`}>
       <p className={`font-mono text-xs font-bold uppercase tracking-widest ${tc.text}`}>⌨️ Exercise</p>
@@ -80,7 +84,7 @@ function Exercise({ ex, color, lessonKey, isPassed, onPass }) {
         <button onClick={() => setShowHint(v => !v)} className="rounded-lg border border-line bg-panel px-4 py-2 font-mono text-xs transition hover:bg-panel2">
           {showHint ? 'hide hint' : 'need a hint?'}
         </button>
-        <button onClick={() => setShowSolution(v => !v)} className="rounded-lg border border-line bg-panel px-4 py-2 font-mono text-xs transition hover:bg-panel2">
+        <button onClick={toggleSolution} className="rounded-lg border border-line bg-panel px-4 py-2 font-mono text-xs transition hover:bg-panel2">
           {showSolution ? 'hide solution' : 'reveal solution'}
         </button>
       </div>
@@ -127,7 +131,12 @@ export default function CoursePage() {
   const onQuizResult = (missed) => {
     const next = recordQuiz(lessonKey, current.quiz, missed)
     setProgress(next)
-    if (next.done[lessonKey]) countOnce('lesson_completed', lessonKey)
+    countOnce(next.done[lessonKey] ? 'lesson_completed' : 'quiz_failed', lessonKey)
+  }
+
+  const onExercisePass = () => {
+    setProgress(recordSteps([exerciseKey]))
+    countOnce('exercise_passed', lessonKey)
   }
 
   const go = (l) => { navigate(`/learn/${course.id}/${l.id}`); setSidebarOpen(false) }
@@ -201,7 +210,7 @@ export default function CoursePage() {
 
         {current.exercise && (
           <Exercise ex={current.exercise} color={course.color} lessonKey={lessonKey}
-            isPassed={!!progress.steps[exerciseKey]} onPass={() => setProgress(recordSteps([exerciseKey]))} />
+            isPassed={!!progress.steps[exerciseKey]} onPass={onExercisePass} />
         )}
 
         {current.quiz && (
