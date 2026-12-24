@@ -3,6 +3,7 @@ import Editor from '@monaco-editor/react'
 import { buildSrcDoc } from '../playground/sandbox.js'
 import { STEP_XP } from '../lib/progress.js'
 import { trackClasses } from '../lib/colors.js'
+import TutorHint from './TutorHint.jsx'
 
 const LANGS = { 'index.html': 'html', 'styles.css': 'css', 'main.js': 'javascript', 'app.jsx': 'javascript' }
 const storeKey = (lessonKey) => `exercise-${lessonKey}`
@@ -61,6 +62,13 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
     }))
   }
 
+  const getWork = () => ({
+    task: ex.task,
+    files: [...(ex.html && file !== 'index.html' ? [{ name: 'index.html (given, read only)', code: ex.html }] : []), { name: file, code }],
+    checks: ex.tests.map(t => ({ label: t.label, pass: results?.[t.id] })),
+    logs: logs.slice(-10).map(l => l.text),
+  })
+
   const passedNow = results && ex.tests.every(t => results[t.id])
   // plain JavaScript exercises have nothing to look at, only console output
   const hasPreview = file !== 'main.js' || !!ex.html
@@ -114,6 +122,8 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
           </li>
         ))}
       </ul>
+
+      <TutorHint key={lessonKey} getWork={getWork} passed={!!passedNow} />
 
       {srcDoc && (
         // the frame always exists while running, since the checks happen inside it

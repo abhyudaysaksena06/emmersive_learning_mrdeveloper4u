@@ -47,6 +47,21 @@ An exercise with `starter` and `tests` gets an editor and automatic checks on th
 For HTML and CSS these live in `src/data/checks/<course>.js`; the test format is the one
 `src/playground/missions.js` uses. Exercises without `tests` pay no XP.
 
+## AI tutor
+
+Signed-in learners can ask for a hint on their own code, in playground missions (not Git) and in
+lesson exercises that have automatic checks. Hints get more direct each time but never contain the answer.
+
+- `supabase/functions/tutor` asks Claude for the hint. `hint.js` holds the instructions and the
+  check that throws away any hint containing code the learner has not written.
+- It stays off until `ANTHROPIC_API_KEY` is set in Supabase under Edge Functions > Secrets.
+  Never put the key in this repository or in a `VITE_` variable.
+- Optional secrets: `TUTOR_MODEL` (default `claude-opus-5-6`), `TUTOR_DAILY_HINTS` per learner
+  (default 10) and `TUTOR_MONTHLY_HINTS` for the whole site (default 1000).
+- The learner's code, the task and console output go to Anthropic; their name and email do not.
+  We store only when each hint was given.
+- After changing the function, deploy it with `supabase functions deploy tutor`.
+
 ## The three learning phases
 
 1. **Sandbox** (`/playground`) — zero setup, micro-steps, auto-graded in the browser.
