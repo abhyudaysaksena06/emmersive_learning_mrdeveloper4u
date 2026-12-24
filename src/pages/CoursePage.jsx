@@ -2,8 +2,9 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import { courses, courseMap, flatLessons, lessonCount } from '../data/index.js'
 import { trackClasses } from '../lib/colors.js'
-import { loadProgress, toggleLesson, courseCompletion } from '../lib/progress.js'
+import { loadProgress, toggleLesson, recordQuiz, courseCompletion } from '../lib/progress.js'
 import CodeBlock from '../components/CodeBlock.jsx'
+import Quiz from '../components/Quiz.jsx'
 import { TrackLogo } from '../lib/logos.jsx'
 
 function Explain({ items }) {
@@ -99,13 +100,15 @@ export default function CoursePage() {
   const tc = trackClasses[course.color]
   const total = lessonCount(course)
   const pct = courseCompletion(course.id, total)
-  const isDone = !!progress.done[`${course.id}/${current.id}`]
+  const lessonKey = `${course.id}/${current.id}`
+  const isDone = !!progress.done[lessonKey]
 
-  const markDone = () => {
-    const p = toggleLesson(course.id, current.id)
+  const saveProgress = (p) => {
     setProgress({ ...p })
     window.dispatchEvent(new Event('progress-change'))
   }
+  const markDone = () => saveProgress(toggleLesson(course.id, current.id))
+  const onQuizResult = (score) => saveProgress(recordQuiz(course.id, current.id, score, current.quiz.length))
 
   const go = (l) => { navigate(`/learn/${course.id}/${l.id}`); setSidebarOpen(false) }
 
@@ -171,6 +174,11 @@ export default function CoursePage() {
 
         {current.exercise && <Exercise ex={current.exercise} color={course.color} />}
 
+        {current.quiz && (
+          <Quiz key={lessonKey} questions={current.quiz} color={course.color}
+            best={progress.quiz?.[lessonKey]} isDone={isDone} onResult={onQuizResult} />
+        )}
+
         {/* ── footer nav ── */}
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
           <button
@@ -179,10 +187,16 @@ export default function CoursePage() {
             className="rounded-lg border border-line px-4 py-2 font-mono text-sm transition hover:bg-panel2 disabled:opacity-30">
             ← prev
           </button>
-          <button onClick={markDone}
-            className={`rounded-lg px-5 py-2.5 font-display font-semibold transition ${isDone ? 'border border-line text-fog hover:bg-panel2' : `${tc.bar} text-ink hover:scale-105`}`}>
-            {isDone ? '✓ completed — undo' : 'Mark complete · +25 XP'}
-          </button>
+          {current.quiz ? (
+            <span className="font-display font-semibold">
+              {isDone ? '✓ completed' : 'Pass the quiz to complete · +25 XP'}
+            </span>
+          ) : (
+            <button onClick={markDone}
+              className={`rounded-lg px-5 py-2.5 font-display font-semibold transition ${isDone ? 'border border-line text-fog hover:bg-panel2' : `${tc.bar} text-ink hover:scale-105`}`}>
+              {isDone ? '✓ completed — undo' : 'Mark complete · +25 XP'}
+            </button>
+          )}
           {idx < lessons.length - 1 ? (
             <button onClick={() => go(lessons[idx + 1])}
               className="rounded-lg border border-line px-4 py-2 font-mono text-sm transition hover:bg-panel2">
