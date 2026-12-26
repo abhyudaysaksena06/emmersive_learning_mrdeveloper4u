@@ -1,10 +1,11 @@
 import { useParams, Link } from 'react-router-dom'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { courses, courseMap, flatLessons } from '../data/index.js'
+import { use, useCallback, useEffect, useRef, useState } from 'react'
+import { courses, courseMap } from '../data/outline.js'
+import { loadLessons } from '../data/load.js'
 import { trackClasses } from '../lib/colors.js'
 import { LESSON_XP, STEP_XP, recordQuiz, recordSteps } from '../lib/progress.js'
 import { doneCount, lessonPath, rememberPlace, resumeLesson } from '../lib/next.js'
-import { reviewQueue } from '../lib/review.js'
+import { useDueCount } from '../lib/useDueCount.js'
 import { usePageTitle, useProgress } from '../lib/usePage.js'
 import CodeBlock from '../components/CodeBlock.jsx'
 import Demo from '../components/Demo.jsx'
@@ -188,9 +189,10 @@ export default function CoursePage() {
   const { courseId, lessonId } = useParams()
   const course = courseMap[courseId]
   const progress = useProgress()
+  const dueCount = useDueCount(progress)
   const dialogRef = useRef(null)
 
-  const lessons = course ? flatLessons(course) : []
+  const lessons = course ? use(loadLessons(course.id)) : []
   const current = lessons.find(l => l.id === lessonId) ?? lessons[0]
   const lessonKey = course && `${course.id}/${current.id}`
   const exerciseKey = `lesson/${lessonKey}`
@@ -212,7 +214,6 @@ export default function CoursePage() {
   const isDone = !!progress.done[lessonKey]
   const exercisePassed = !!progress.steps[exerciseKey]
   const finished = doneCount(course, progress) === lessons.length
-  const dueCount = reviewQueue(progress).due.length
   const next = nextStep(course, lessons, idx, progress)
   const onQuizResult = (missed) => {
     const after = recordQuiz(lessonKey, current.quiz, missed)

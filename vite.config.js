@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { courses, flatLessons } from './src/data/index.js'
+import { courses, flatLessons } from './src/data/outline.js'
 
 // Publishes /tracks.json, which the certificate function reads to know which
 // lessons a track has.
@@ -17,8 +17,17 @@ const trackList = {
 // when the server allows every origin. vercel.json does the same for the live site.
 const headers = { 'Access-Control-Allow-Origin': '*' }
 
+// The list of courses goes into every page, so it is worked out here and shipped without the lessons.
+const courseOutline = {
+  name: 'course-outline',
+  apply: 'build',
+  load(id) {
+    if (id.endsWith('/src/data/outlineData.js')) return `export default ${JSON.stringify(courses)}`
+  },
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), trackList],
+  plugins: [react(), tailwindcss(), trackList, courseOutline],
   server: { headers },
   preview: { headers },
 })

@@ -248,7 +248,7 @@ export const threeMissions = [
       {
         title: 'Send the earth around it',
         text: 'Make a group called orbit in the middle, and a sphere called earth, 4 units away inside it. Turn the group in the loop. The earth flies in a circle.',
-        hint: 'orbit.add(earth) and earth.position.x = 4. In the loop, only orbit.rotation.y changes.',
+        hint: 'Add the earth to the group instead of the scene, and move it away from the middle of that group. In the loop, turn only the group: whatever is inside comes along.',
         snippet: snippet(`const orbit = new THREE.Group()\nscene.add(orbit)\n\n// earth, inside the orbit, 4 units from the middle\n`),
         solution: main(SPACE + SUN + EARTH + loop('orbit.rotation.y += 0.5 * delta')),
         tests: [
@@ -387,7 +387,7 @@ export const threeMissions = [
       {
         title: 'Boss check: shake it',
         text: 'Pressing the globe starts a storm: the snow flies up. Within a few seconds it calms down and falls gently again.',
-        hint: 'Keep the speed in a variable. The press makes it negative, for example -4. In the loop, damp brings it back: speed = THREE.MathUtils.damp(speed, 0.4, 1.5, delta).',
+        hint: 'Keep the speed in a variable that the loop uses for falling. A press makes it negative, so the snow goes up. In the loop, `THREE.MathUtils.damp()` can bring it back to the calm speed a little on every frame.',
         snippet: snippet(`let speed = 0.4\nrenderer.domElement.addEventListener('pointerdown', () => {\n  // storm!\n})\n`),
         solution: main(NIGHT + GLOBE + TREE + SNOW + SHAKE + loop('speed = THREE.MathUtils.damp(speed, 0.4, 1.5, delta)', FALL('speed'))),
         tests: [
@@ -443,7 +443,7 @@ export const threeMissions = [
       {
         title: 'Boss check: waves',
         text: 'Bring the water to life. Set uTime from the loop and use it in the sine. The sky and the sun must stand still.',
-        hint: 'In the loop: material.uniforms.uTime.value = timer.getElapsed(). In the shader, add uTime * 2.0 inside the sine.',
+        hint: 'The loop has to hand the time to the shader: the uniform has a `value`, and the timer knows how long it has been running. Then let the time shift what goes into the sine. Which part of the picture may move?',
         snippet: snippet(`// inside the loop:\n// material.uniforms.uTime.value = ?\n`),
         solution: main(EASEL + shader(SKY, SUNSPOT + SEA(' + uTime * 2.0')) + loop('material.uniforms.uTime.value = timer.getElapsed()')),
         tests: [

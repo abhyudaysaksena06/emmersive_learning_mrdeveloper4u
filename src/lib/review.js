@@ -20,6 +20,3 @@ export function reviewQueue(progress = loadProgress(), now = Date.now()) {
     next: waiting.find(([, r]) => r.due > now)?.[1].due ?? null,
   }
 }
-
-export const formatDay = (time) =>
-  new Date(time).toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' })

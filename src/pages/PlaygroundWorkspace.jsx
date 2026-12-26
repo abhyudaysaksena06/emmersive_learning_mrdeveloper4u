@@ -6,7 +6,7 @@ import { deleteProject, freshState, loadState, saveState } from '../playground/s
 import { buildSrcDoc } from '../playground/sandbox.js'
 import { downloadPage } from '../playground/download.js'
 import { useSandbox } from '../playground/useSandbox.js'
-import { courseMap } from '../data/index.js'
+import { courseMap } from '../data/outline.js'
 import { STEP_XP, loadProgress, recordSteps } from '../lib/progress.js'
 import { usePageTitle } from '../lib/usePage.js'
 import { countOnce } from '../lib/usage.js'
@@ -266,7 +266,7 @@ function Workspace({ item }) {
                   {item.steps.map((s, i) => {
                     const paid = progress.steps[stepKey(item, s)]
                     if (i !== state.step) return (
-                      <li key={i} className={`rounded-lg border border-line px-3 py-2 text-sm ${i > state.step ? 'opacity-60' : ''}`}>
+                      <li key={i} className={`rounded-lg border border-line px-3 py-2 text-sm ${i > state.step ? 'opacity-75' : ''}`}>
                         {i < state.step
                           ? <button type="button" onClick={() => goToStep(i)} className="w-full text-left hover:text-accent"><span aria-hidden="true">✓ </span>{s.title}<span className="sr-only"> (done, open it again)</span></button>
                           : paid

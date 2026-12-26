@@ -33,13 +33,14 @@ test('hints that contain new code are caught', () => {
 
 test('pasting the real answer to any task is caught', () => {
   for (const m of missions.filter(m => m.type === 'code')) {
-    for (const s of m.steps.filter(s => s.snippet)) {
+    for (const s of m.steps) {
       const w = readWork({ task: s.text, files: Object.entries(m.files).map(([name, code]) => ({ name, code })) })
-      assert.equal(givesAnswer(`Use this: ${s.snippet.code}`, w), true, `${m.id}: ${s.title}`)
-      assert.equal(givesAnswer(`Use this: \`${s.snippet.code}\``, w), true, `${m.id}: ${s.title}`)
+      const answer = Object.values(s.solution).join('\n')
+      assert.equal(givesAnswer(`Use this: ${answer}`, w), true, `${m.id}: ${s.title}`)
+      assert.equal(givesAnswer(`Use this: \`${answer}\``, w), true, `${m.id}: ${s.title}`)
     }
   }
-  for (const c of courses) for (const l of flatLessons(c).filter(l => l.exercise?.tests)) {
+  for (const c of courses) for (const l of flatLessons(c).filter(l => l.exercise?.tests && !l.exercise.sim)) {
     const w = readWork({ task: l.exercise.task, files: [{ name: 'code', code: l.exercise.starter }] })
     assert.equal(givesAnswer(l.exercise.solution, w), true, l.id)
   }

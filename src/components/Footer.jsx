@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import { Marquee } from './fx.jsx'
-import { courses } from '../data/index.js'
+import { courses } from '../data/outline.js'
 import { businessReady } from '../../supabase/functions/_shared/plan.js'
 
 const cols = [

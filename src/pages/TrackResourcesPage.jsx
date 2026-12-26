@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import { CheatRows, Fix, LinkRow } from '../components/ResourceParts.jsx'
-import { courseMap, courses } from '../data/index.js'
+import { courseMap, courses } from '../data/outline.js'
 import { resources } from '../data/resources/index.js'
 import { TrackLogo } from '../lib/logos.jsx'
 import { usePageTitle } from '../lib/usePage.js'

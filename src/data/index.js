@@ -1,3 +1,5 @@
+// Every course with all its content. Pages that only list lessons use outline.js instead.
+import { flatten } from './flat.js'
 import git from './git.js'
 import html from './html.js'
 import css from './css.js'
@@ -17,14 +19,11 @@ import cssChecks from './checks/css.js'
 
 export const courses = [git, html, css, javascript, react, tailwind, threejs]
 
-// quizzes[course.id][lesson.id] → [{ q, a: [correct, wrong, wrong, wrong], why }]
 const quizzes = {
   git: gitQuiz, html: htmlQuiz, css: cssQuiz, javascript: javascriptQuiz,
   react: reactQuiz, tailwind: tailwindQuiz, threejs: threejsQuiz,
 }
 
-// checks[course.id][lesson.id] → { file, starter, html, tests }, which turns the lesson's
-// exercise into a checked one. A lesson can also put these fields on its own exercise.
 const checks = { html: htmlChecks, css: cssChecks }
 
 export const courseMap = Object.fromEntries(courses.map(c => [c.id, c]))
@@ -33,11 +32,4 @@ export function lessonCount(course) {
   return course.modules.reduce((n, m) => n + m.lessons.length, 0)
 }
 
-export function flatLessons(course) {
-  return course.modules.flatMap(m => m.lessons.map(l => ({
-    ...l,
-    moduleTitle: m.title,
-    quiz: quizzes[course.id]?.[l.id],
-    exercise: l.exercise && { ...l.exercise, ...checks[course.id]?.[l.id] },
-  })))
-}
+export const flatLessons = (course) => flatten(course, quizzes[course.id], checks[course.id])

@@ -1,5 +1,5 @@
 // Works out where a learner should carry on.
-import { courses, flatLessons } from '../data/index.js'
+import { courses, flatLessons } from '../data/outline.js'
 
 // The lesson last opened in this browser, as { key: "course/lesson", at: ms }.
 const KEY = 'last-lesson'

@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom'
-import { courses, flatLessons } from '../data/index.js'
+import { courses, flatLessons } from '../data/outline.js'
 import { trackClasses } from '../lib/colors.js'
 import { TrackLogo } from '../lib/logos.jsx'
 import { carryOn, doneCount, lessonPath } from '../lib/next.js'
-import { reviewQueue } from '../lib/review.js'
 import { primary } from '../lib/styles.js'
+import { useDueCount } from '../lib/useDueCount.js'
 import { usePageTitle, useProgress } from '../lib/usePage.js'
 
 const hours = (lessons) => {
@@ -59,7 +59,7 @@ export default function CoursesPage() {
   usePageTitle('Courses')
   const progress = useProgress()
   const next = carryOn(progress)
-  const due = reviewQueue(progress).due.length
+  const due = useDueCount(progress)
   const completed = courses.reduce((n, c) => n + doneCount(c, progress), 0)
   const total = courses.reduce((n, c) => n + flatLessons(c).length, 0)
 

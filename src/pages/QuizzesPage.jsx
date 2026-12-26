@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Reveal } from '../components/fx.jsx'
-import { courseMap, courses } from '../data/index.js'
+import { courseMap, courses } from '../data/outline.js'
 import { funQuizzes, ROUND_SIZE, surprise } from '../data/fun/index.js'
 import { TrackLogo } from '../lib/logos.jsx'
 import { loadProgress } from '../lib/progress.js'

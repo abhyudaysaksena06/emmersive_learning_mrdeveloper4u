@@ -199,18 +199,18 @@ const upTo = (html, css, n) => ({ 'index.html': html, 'styles.css': css.slice(0,
 export const htmlCssMissions = [
   {
     id: 'html-event-page',
-    title: '11 · HTML page',
+    title: '19 · HTML page',
     track: 'html',
     type: 'code',
     mode: 'plain',
-    heading: 'Mission 11 · A page with a purpose',
+    heading: 'Mission 19 · A page with a purpose',
     blurb: 'A film club needs a page for its summer programme. Build it with tags that mean something, and no divs at all.',
     files: { 'index.html': `<!-- Riverside Film Club, summer programme -->\n` },
     steps: [
       {
         title: 'The frame',
         text: 'Add a header with the name of the club and a navigation named "Main" with two links: one to #programme and one to #questions. Below it, add a main with an h1, and a paragraph that mentions July 2027 in a time element.',
-        hint: 'aria-label="Main" names the navigation. The datetime of a month is written as 2027-07.',
+        hint: 'A navigation gets a name with `aria-label`. The time element needs a `datetime` that a computer can read: the year first, then the month as two digits, with a hyphen between them.',
         snippet: { file: 'index.html', code: `<header>\n  <!-- name and nav -->\n</header>\n<main>\n  <!-- h1 and intro -->\n</main>\n` },
         solution: eventPage(eventIntro),
         tests: [
@@ -222,7 +222,7 @@ export const htmlCssMissions = [
       {
         title: 'The programme',
         text: 'Add an h2 with the id programme, and a table with a caption, three columns (film, day, start time) and at least two films. Each film name is the header of its row.',
-        hint: 'th with scope="col" in the first row, and th with scope="row" for each film.',
+        hint: 'A header cell is a `th`, both at the top of a column and at the start of a row. Its `scope` tells a screen reader which of the two it is.',
         snippet: { file: 'index.html', code: `<h2 id="programme">Programme</h2>\n<table>\n  <!-- caption, thead, tbody -->\n</table>\n` },
         solution: eventPage(eventIntro + eventTable),
         tests: [
@@ -260,18 +260,18 @@ export const htmlCssMissions = [
   },
   {
     id: 'html-booking-form',
-    title: '12 · HTML form',
+    title: '20 · HTML form',
     track: 'html',
     type: 'code',
     mode: 'plain',
-    heading: 'Mission 12 · A form that helps',
+    heading: 'Mission 20 · A form that helps',
     blurb: 'A bike rental loses customers because its form is annoying. Build one that is quick to fill in and hard to get wrong, without JavaScript.',
     files: { 'index.html': `<h1>Rent a bike</h1>\n<form action="/bookings" method="post">\n\n  <button>Book it</button>\n</form>\n` },
     steps: [
       {
         title: 'Who are you?',
         text: 'Inside the form, add a name and an email field. Both are required, have a label and a name, and can be filled in by the browser.',
-        hint: 'The browser fills in fields with autocomplete="name" and autocomplete="email".',
+        hint: 'The browser fills in a field when its `autocomplete` says what belongs there. Have you also chosen the right `type` for the address, and marked both fields as required?',
         snippet: { file: 'index.html', code: `<p><label for="name">Name</label>\n<input id="name" /></p>\n<!-- complete it, then add the email field. Move both into the form -->\n` },
         solution: bookingForm(nameEmail),
         tests: [
@@ -321,11 +321,11 @@ export const htmlCssMissions = [
   },
   {
     id: 'css-plan-card',
-    title: '13 · CSS card',
+    title: '21 · CSS card',
     track: 'css',
     type: 'code',
     mode: 'plain',
-    heading: 'Mission 13 · A card that sells',
+    heading: 'Mission 21 · A card that sells',
     blurb: 'Turn plain HTML into a price card you would find on a real product page. You only write CSS.',
     files: { 'index.html': planHtml, 'styles.css': `/* The HTML is finished. Work in this file. */\n` },
     steps: [
@@ -344,7 +344,7 @@ export const htmlCssMissions = [
       {
         title: 'What matters most',
         text: 'Make the price at least 32px and bold, with "a month" small and normal next to it. Remove the bullets from the list, and put a tick in front of every item with ::before.',
-        hint: 'list-style: none removes the bullets. ::before needs content.',
+        hint: 'The bullets belong to the `list-style` of the list. Nothing shows up in `::before` until you give it `content`, even when everything else is right.',
         snippet: { file: 'styles.css', code: `.price { }\n.price small { }\n.perks { }\n.perks li::before { }\n` },
         solution: upTo(planHtml, planCss, 2),
         tests: [
@@ -382,11 +382,11 @@ export const htmlCssMissions = [
   },
   {
     id: 'css-dashboard',
-    title: '14 · CSS layout',
+    title: '22 · CSS layout',
     track: 'css',
     type: 'code',
     mode: 'plain',
-    heading: 'Mission 14 · Lay out an app',
+    heading: 'Mission 22 · Lay out an app',
     blurb: 'A top bar, a side menu and tiles: the layout behind half of all web apps. Build it with flexbox and grid, and make it work on a phone.',
     files: { 'index.html': dashHtml, 'styles.css': `/* The HTML is finished. Work in this file. */\n* { box-sizing: border-box; }\n` },
     steps: [
@@ -428,7 +428,7 @@ export const htmlCssMissions = [
       {
         title: 'Boss check: on a phone',
         text: 'On screens of 500px and narrower, stack everything in one column: bar, menu, main. The links of the menu go next to each other there. Nothing may scroll sideways.',
-        hint: 'Inside the media query, draw a new map: grid-template-areas: "top" "side" "main".',
+        hint: 'Inside the media query, draw a new map with `grid-template-areas`. Each row is a text of its own, and here every row holds just one area. Do the columns still fit that map?',
         snippet: { file: 'styles.css', code: `@media (max-width: 500px) {\n  .app {\n    /* one column, a new map */\n  }\n}\n` },
         solution: upTo(dashHtml, dashCss, 4),
         tests: [

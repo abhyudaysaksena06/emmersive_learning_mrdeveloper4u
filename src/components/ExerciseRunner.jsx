@@ -1,20 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import Editor from '@monaco-editor/react'
 import { buildSrcDoc } from '../playground/sandbox.js'
 import { STEP_XP } from '../lib/progress.js'
 import { trackClasses } from '../lib/colors.js'
 import TutorHint from './TutorHint.jsx'
+import CodeEditor from './playground/CodeEditor.jsx'
 
-const LANGS = { 'index.html': 'html', 'styles.css': 'css', 'main.js': 'javascript', 'app.jsx': 'javascript', 'app.tsx': 'typescript' }
 // Preview widths for responsive exercises (ex.widths). undefined fills the column.
 const WIDTHS = [['Fit', undefined], ['Phone', 375], ['Tablet', 768], ['Laptop', 1280]]
 
-// The editor doesn't have React's types, so it would mark correct TypeScript as wrong.
-const quietTypes = (monaco) => {
-  const ts = monaco.languages.typescript?.typescriptDefaults ?? monaco.typescript?.typescriptDefaults
-  ts?.setDiagnosticsOptions({ noSemanticValidation: true })
-}
-
+const NO_PROBLEMS = []
 const storeKey = (lessonKey) => `exercise-${lessonKey}`
 const loadDraft = (lessonKey) => {
   try { return JSON.parse(localStorage.getItem(storeKey(lessonKey)))?.code } catch { return undefined }
@@ -51,7 +45,7 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
     return () => window.removeEventListener('message', onMessage)
   }, [onPass])
 
-  const edit = (value = '') => {
+  const edit = (value) => {
     setCode(value)
     // savedAt lets account sync tell which device has the newer copy
     localStorage.setItem(storeKey(lessonKey), JSON.stringify({ code: value, savedAt: Date.now() }))
@@ -104,25 +98,9 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
       ))}
       <div className="overflow-hidden rounded-lg border border-[#3a2f27] bg-code">
         <p className="border-b border-[#3a2f27] bg-code2 px-4 py-2 font-mono text-xs text-[#ddd5c5]">📄 {file}</p>
-        <Editor
-          height={is3d ? '420px' : isReact ? '380px' : '260px'}
-          beforeMount={quietTypes}
-          path={`${lessonKey}/${file}`}
-          language={LANGS[file]}
-          value={code}
-          onChange={edit}
-          theme="vs-dark"
-          options={{
-            minimap: { enabled: false },
-            fontSize: 13,
-            fontFamily: 'JetBrains Mono, monospace',
-            scrollBeyondLastLine: false,
-            automaticLayout: true,
-            padding: { top: 12 },
-            scrollbar: { alwaysConsumeMouseWheel: false },
-            ariaLabel: `Exercise code, ${file}. Press Control M to make the Tab key leave the editor`,
-          }}
-        />
+        <div style={{ height: is3d ? 420 : isReact ? 380 : 260 }}>
+          <CodeEditor id={lessonKey} file={file} value={code} problems={NO_PROBLEMS} onChange={edit} onCheck={run} />
+        </div>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-4">

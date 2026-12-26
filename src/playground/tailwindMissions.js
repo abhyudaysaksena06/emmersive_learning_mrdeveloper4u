@@ -163,8 +163,8 @@ export const tailwindMissions = [
   {
     ...base,
     id: 'tailwind-layout',
-    title: '11 · TW layout',
-    heading: 'Mission 11 · Rescue the shop page',
+    title: '23 · TW layout',
+    heading: 'Mission 23 · Rescue the shop page',
     blurb: 'This shop was only ever checked on a laptop, by someone in a hurry. Lay it out properly for every screen, using classes only.',
     files: { 'index.html': shop },
     steps: [
@@ -213,8 +213,8 @@ export const tailwindMissions = [
   {
     ...base,
     id: 'tailwind-states',
-    title: '12 · TW states',
-    heading: 'Mission 12 · Make the form react',
+    title: '24 · TW states',
+    heading: 'Mission 24 · Make the form react',
     blurb: 'It works, but it feels dead. Add every reaction with variants. You do not need any JavaScript.',
     files: { 'index.html': booking },
     steps: [
@@ -241,7 +241,7 @@ export const tailwindMissions = [
       {
         title: 'A button that answers',
         text: 'Give the button a darker background on hover, and an outline of at least 2px on keyboard focus. The colour change is smooth.',
-        hint: 'Three things: hover:bg-…, focus-visible:outline-2 with an offset, and a transition class.',
+        hint: 'Three things: a darker background behind the `hover` prefix, an outline behind the `focus-visible` prefix, and a class that makes colour changes smooth.',
         solution: solution(booking3),
         tests: [
           t('tw-hover', 'hover makes the background darker', `lum(rgba(sim({ hover: '#book' }, () => css('#book', 'backgroundColor'))).slice(0, 3)) < lum(rgba(sim({}, () => css('#book', 'backgroundColor'))).slice(0, 3))`),
@@ -252,7 +252,7 @@ export const tailwindMissions = [
       {
         title: 'Boss check: move, but be kind',
         text: 'The button also rises a little on hover. For people who prefer reduced motion it stays where it is, but the colour still changes.',
-        hint: 'A negative translate-y with hover:, and the opposite with motion-reduce:hover:. If your transition only covers colours, the movement will snap.',
+        hint: 'Moving up is a negative `translate-y` on hover. You can put `motion-reduce` in front of `hover` to take the movement back for people who asked for less. If your transition only covers colours, the movement will snap.',
         solution: solution(booking4),
         tests: [
           t('tw-rise', 'the button rises on hover', `sim({}, () => box('#book').top) - sim({ hover: '#book' }, () => box('#book').top) >= 1`),
@@ -265,8 +265,8 @@ export const tailwindMissions = [
   {
     ...base,
     id: 'tailwind-themes',
-    title: '13 · TW themes',
-    heading: 'Mission 13 · One page, two themes',
+    title: '25 · TW themes',
+    heading: 'Mission 25 · One page, two themes',
     blurb: 'Build a small design system in one style tag: a brand colour, named roles and a dark theme that needs no dark: classes.',
     files: { 'index.html': themes },
     steps: [
@@ -283,7 +283,7 @@ export const tailwindMissions = [
       {
         title: 'Name the roles',
         text: 'Define --surface and --ink in :root, connect them with @theme inline as --color-surface and --color-ink, and use bg-surface and text-ink on #panel.',
-        hint: ':root { --surface: var(--color-white); … } holds the values. @theme inline { --color-surface: var(--surface); … } makes the classes.',
+        hint: 'There are two layers. `:root` holds the values, under names you choose. `@theme` turns a variable into classes, but only when its name starts with `--color-`. Let the second layer point at the first.',
         solution: solution(themes2),
         tests: [
           t('tw-roles', 'the panel uses bg-surface and text-ink', `['bg-surface', 'text-ink'].every(c => $('#panel').classList.contains(c)) && rgba(css('#panel', 'backgroundColor'))[3] === 1`),
@@ -316,8 +316,8 @@ export const tailwindMissions = [
   {
     ...base,
     id: 'tailwind-bugs',
-    title: '14 · TW bugs',
-    heading: 'Mission 14 · Tailwind bug hunt',
+    title: '26 · TW bugs',
+    heading: 'Mission 26 · Tailwind bug hunt',
     blurb: 'Four bugs that catch nearly everyone who uses Tailwind. Each step has one to find and fix.',
     files: { 'index.html': bugs },
     steps: [

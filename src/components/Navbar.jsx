@@ -1,7 +1,7 @@
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
-import { reviewQueue } from '../lib/review.js'
 import { useAccount } from '../lib/account.js'
+import { useDueCount } from '../lib/useDueCount.js'
 import { useProgress } from '../lib/usePage.js'
 import { useTheme } from '../lib/theme.js'
 
@@ -38,8 +38,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButtonRef = useRef(null)
-  // worked out on every render, because questions also become due as time passes
-  const dueCount = reviewQueue(progress).due.length
+  const dueCount = useDueCount(progress)
   const accountLabel = user || !ready ? 'Account' : 'Sign in'
 
   // the pill swells for a moment whenever XP comes in

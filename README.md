@@ -17,7 +17,7 @@ npm test         # progress, XP and review rules
 |---|---|
 | `/` | 3D landing page (drag the floating course cubes) |
 | `/learn` | All courses in order, with the learner's progress and a button to carry on |
-| `/learn/:courseId` | Opens the lesson the learner is up to. 7 course tracks, 80+ lessons with theory, code, exercises, and a quiz that completes the lesson and earns XP |
+| `/learn/:courseId` | Opens the lesson the learner is up to. 7 course tracks, 290 lessons with theory, code, exercises, and a quiz that completes the lesson and earns XP |
 | `/playground` | Hands-on practice: guided missions, one-off challenges and blank projects, by track |
 | `/playground/:id` | The workspace: task and checks, code editor or terminal, live preview with a console, the goal to compare with, and phone and tablet widths |
 | `/quizzes` | Ready-made quizzes to play for fun, one question at a time. They pay no XP |
@@ -33,6 +33,9 @@ and `src/lib/next.js` decides which lesson "Continue" opens.
 
 Colors are the tokens at the top of `src/index.css`, once for the light theme and once for the dark one.
 Every text color there has a contrast of at least 4.5 against `ink` and `panel`; keep that when changing one.
+Pages that only list courses import `src/data/outline.js`, which the build ships without the lesson
+content. A lesson page loads its own course with `src/data/load.js`. Importing `src/data/index.js` pulls in
+every lesson, about 600 KB, so use it only where all the content is needed.
 In lesson text, `` `backticks` `` show as inline code, and code blocks get their syntax colors from `lang` or the file name.
 
 ## Accounts

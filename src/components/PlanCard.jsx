@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { courses, lessonCount } from '../data/index.js'
+import { courses, lessonCount } from '../data/outline.js'
 import { useAccount } from '../lib/account.js'
 import { courseCompletion } from '../lib/progress.js'
 import { claimCertificate, myCertificates } from '../lib/purchase.js'

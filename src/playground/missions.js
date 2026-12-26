@@ -3,9 +3,6 @@
 // their tests are expression strings evaluated INSIDE the sandbox.
 // type 'terminal' missions run the git simulator; their tests are
 // functions checked against the simulated repo state in the parent.
-// A terminal mission can have `repo`, a function that builds its starting repository, and a
-// step can have `event` (repo => repo), something that happens when the step opens.
-// `hint` points the way in words and never gives the answer.
 // A step unlocks only when every test of the previous step passes.
 // Optional on a mission: `track` (a course id) and `repo` (() => starting repo, terminal only).
 // Optional on a step: `solution` { file: the whole file after this step }, shown when the learner

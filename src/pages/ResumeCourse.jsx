@@ -1,5 +1,5 @@
 import { Navigate, useParams } from 'react-router-dom'
-import { courseMap } from '../data/index.js'
+import { courseMap } from '../data/outline.js'
 import { lessonPath, resumeLesson } from '../lib/next.js'
 import { loadProgress } from '../lib/progress.js'
 import NotFoundPage from './NotFoundPage.jsx'

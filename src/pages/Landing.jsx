@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
-import { courses, flatLessons, lessonCount } from '../data/index.js'
+import { courses, flatLessons, lessonCount } from '../data/outline.js'
 import { carryOn, lessonPath } from '../lib/next.js'
 import { usePageTitle, useProgress } from '../lib/usePage.js'
 import { trackClasses } from '../lib/colors.js'

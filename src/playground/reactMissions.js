@@ -408,7 +408,7 @@ export const reactMissions = [
       {
         title: 'Fill the shelves',
         text: 'Show every product in a <ul>: its name, its price and a button that says "Add Mug", "Add Pen" and so on.',
-        hint: 'Loop over PRODUCTS with map inside curly braces. Every <li> needs a key, and the product has an id for that.',
+        hint: 'Curly braces let you run `map` over the products, right inside the list. Every item it makes needs a `key`. Which part of a product is different for each one?',
         snippet: { file: 'app.jsx', code: `// <ul>\n//   {PRODUCTS.map(p => …one <li> with a key…)}\n// </ul>\n` },
         solution: { 'app.jsx': cart1 },
         tests: [
@@ -419,7 +419,7 @@ export const reactMissions = [
       {
         title: 'Into the cart',
         text: 'Write cartReducer and use it with useReducer. The action { type: "added", id } puts a product in the cart. Adding it again raises the quantity. Show the cart in a second list with id="cart", with lines such as "2 × Mug".',
-        hint: 'The cart is an array of { id, quantity }. First ask if the id is already there. If so, use map to return a new object for that one item. If not, spread the old items and add one.',
+        hint: 'The cart is an array of objects, each with an `id` and a `quantity`. First ask if the product is already in it. If so, use `map` to give back a new object for that one item. If not, copy the old items into a new array and add one at the end.',
         snippet: { file: 'app.jsx', code: `function cartReducer(items, action) {\n  switch (action.type) {\n    case 'added':\n      // is it in the cart already?\n      return items\n    default:\n      throw new Error('Unknown action ' + action.type)\n  }\n}\n` },
         solution: { 'app.jsx': cart2 },
         tests: [
@@ -441,7 +441,7 @@ export const reactMissions = [
       {
         title: 'Boss check: the total',
         text: 'Under the cart, show "Total: €19", without a new useState. When the cart is empty, show "Your cart is empty" instead.',
-        hint: 'The total follows from the items, so calculate it on each render with reduce: quantity times price, added up. Choose between the two texts with items.length === 0.',
+        hint: 'The total follows from the items, so calculate it on each render instead of storing it. `reduce` can add up quantity times price. Then ask how many items there are to choose between the two texts.',
         solution: { 'app.jsx': cart4 },
         tests: [
           { id: 'react-cart-empty', label: 'an empty cart says so', expr: `$.text().includes('Your cart is empty') && !$.text().includes('Total')` },
@@ -581,7 +581,7 @@ export async function searchBooks(query) {
       {
         title: 'Two pages in one frame',
         text: 'Create a Layout with a <nav> (Home and Recipes, as NavLink) and an <Outlet />. The start page has the h1 "Welcome". The address /recipes has the h1 "All recipes" and lists every recipe.',
-        hint: 'A <Route element={<Layout />}> without a path goes around the others. The start page is an index route. Give the Home link the prop end, or it is always marked as current.',
+        hint: 'The route that shows the layout has no path of its own and goes around the other two. The start page is the `index` route. Look up the `end` prop too: without it, the Home link is always marked as current.',
         snippet: { file: 'app.jsx', code: `// <Routes>\n//   <Route element={<Layout />}>\n//     <Route index element={…} />\n//     <Route path="recipes" element={…} />\n//   </Route>\n// </Routes>\n` },
         solution: { 'app.jsx': routes1 },
         tests: [

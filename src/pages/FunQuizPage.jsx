@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import QuestionList from '../components/QuestionList.jsx'
-import { courseMap, flatLessons } from '../data/index.js'
+import { courseMap, flatLessons } from '../data/outline.js'
 import { funQuizzes, ROUND_SIZE, surprise } from '../data/fun/index.js'
 import { loadProgress, recordFun } from '../lib/progress.js'
 import { shuffle, shuffleAnswers } from '../lib/shuffle.js'

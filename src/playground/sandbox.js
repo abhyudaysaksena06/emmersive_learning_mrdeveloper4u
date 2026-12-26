@@ -38,11 +38,18 @@ function reactFiles(files) {
 // a closing tag inside a string would end the learner's script early
 const keepInside = (js) => js.replace(/<\/(script)/gi, '<\\/$1')
 
+// The learner's other files are already part of the page. Their tags would fetch them from this
+// site, which answers with its own page: checks cannot read that as a stylesheet, and as a script
+// it is an error. These attributes keep the tags in place without loading anything.
+const skipOwnFiles = (html) => html
+  .replace(/<link\b(?=[^>]*\shref=["']?(\.?\/)?styles\.css\b)/gi, '<link disabled')
+  .replace(/<script\b(?=[^>]*\ssrc=["']?(\.?\/)?main\.js\b)/gi, '<script nomodule')
+
 const defaultMode = (files) => ('app.jsx' in files || 'app.tsx' in files ? 'react' : 'plain')
 
 // live: the preview runs while the learner types, so the checks must not move the focus
 export function buildSrcDoc({ files, tests, runId, live = false, mode = defaultMode(files) }) {
-  const html = guardHtml(files['index.html'] ?? '', 'index.html')
+  const html = skipOwnFiles(guardHtml(files['index.html'] ?? '', 'index.html'))
   const css = files['styles.css'] ?? ''
   const js = guardCode(files['main.js'] ?? '', { file: 'main.js', module: mode === 'module' })
 

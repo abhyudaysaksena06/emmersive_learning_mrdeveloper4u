@@ -130,6 +130,7 @@ export default function CodeEditor({ id, file, value, onChange, onCheck, problem
         padding: { top: 12 },
         tabSize: 2,
         wordWrap: 'on',
+        scrollbar: { alwaysConsumeMouseWheel: false }, // at its end, the page scrolls on
         ariaLabel: `Code, ${file}. Press Control M to let the Tab key leave the editor.`,
       }}
     />
