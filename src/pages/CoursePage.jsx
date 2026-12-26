@@ -6,6 +6,7 @@ import { LESSON_XP, loadProgress, recordQuiz, recordSteps, courseCompletion } fr
 import { reviewQueue } from '../lib/review.js'
 import CodeBlock from '../components/CodeBlock.jsx'
 import ExerciseRunner from '../components/ExerciseRunner.jsx'
+import LessonResources from '../components/LessonResources.jsx'
 import Quiz from '../components/Quiz.jsx'
 import { TrackLogo } from '../lib/logos.jsx'
 
@@ -193,6 +194,8 @@ export default function CoursePage() {
           <Quiz key={lessonKey} questions={current.quiz} color={course.color}
             best={progress.quiz?.[lessonKey]} isDone={isDone} onResult={onQuizResult} />
         )}
+
+        <LessonResources course={course} lessonId={current.id} />
 
         {/* ── footer nav ── */}
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">

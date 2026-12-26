@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { Marquee } from './fx.jsx'
 
 const cols = [
-  { label: 'Menu', items: [['Top', '/'], ['Courses', '/learn/git'], ['Playground', '/playground'], ['Practice', '/practice'], ['Quizzes', '/quizzes'], ['Review', '/review'], ['AI', '/ai'], ['Account', '/account']] },
+  { label: 'Menu', items: [['Top', '/'], ['Courses', '/learn/git'], ['Playground', '/playground'], ['Practice', '/practice'], ['Quizzes', '/quizzes'], ['Resources', '/resources'], ['Review', '/review'], ['AI', '/ai'], ['Account', '/account']] },
   { label: 'Tracks', items: [['Git', '/learn/git'], ['HTML', '/learn/html'], ['CSS', '/learn/css'], ['JavaScript', '/learn/javascript'], ['React', '/learn/react']] },
 ]
 

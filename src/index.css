@@ -159,3 +159,11 @@ body::before {
   .lesson-enter { animation: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/* Show code exactly as it is typed. The font would otherwise join === into one sign. */
+code, pre { font-variant-ligatures: none; }
+
+/* ── printing (the cheat sheets) ── */
+@media print {
+  header, footer, .scroll-progress, body::before { display: none; }
+}
