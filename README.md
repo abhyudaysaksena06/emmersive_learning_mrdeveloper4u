@@ -137,6 +137,7 @@ screens. An `img` block shows a picture from `public/`.
 - The learner's code runs twice: in the preview, and in a hidden frame where the checks click and type
   (`useSandbox.js`). That keeps the checks out of the learner's preview and console.
 - `diagnose.js` explains mistakes in plain words, including the HTML and CSS ones that browsers skip in silence.
+- `download.js` saves a page as one HTML file and a React app as a zip with a Vite project (`reactProject.js`, `zip.js`).
 - `npm run build:sandbox` puts React, Tailwind and Three.js in `public/sandbox`, so missions need no CDN. Only the
   code editor (Monaco) still comes from one; without it, and on phones, learners get a simpler editor.
 - After changing a task, run `npm run build && node scripts/check-playground.mjs`. It opens a browser and

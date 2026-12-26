@@ -18,8 +18,8 @@ test('every task has its own address and step keys, and a track that exists', ()
 test('every challenge has a hint, a solution and a link to a real lesson', () => {
   for (const c of items.filter(i => i.kind === 'challenge')) {
     const [step] = c.steps
-    assert.ok(step.hint && step.solution && c.blurb && [1, 2, 3].includes(c.level), c.id)
-    for (const file of Object.keys(step.solution)) assert.ok(file in c.files, `${c.id}: ${file} is not one of its files`)
+    assert.ok(step.hint && (step.solution || step.cmd) && c.blurb && [1, 2, 3].includes(c.level), c.id)
+    for (const file of Object.keys(step.solution ?? {})) assert.ok(file in c.files, `${c.id}: ${file} is not one of its files`)
     const [course, lesson] = c.lesson.split('/')
     assert.ok(flatLessons(courseMap[course]).some(l => l.id === lesson), `${c.id} links to ${c.lesson}, which does not exist`)
   }

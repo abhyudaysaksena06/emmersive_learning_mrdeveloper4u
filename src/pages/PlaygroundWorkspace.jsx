@@ -4,7 +4,7 @@ import { stepKey } from '../playground/missions.js'
 import { LEVELS, PROJECT_KINDS, findItem, kindOfMode, newProjectId, nextItem } from '../playground/catalog.js'
 import { deleteProject, freshState, loadState, saveState } from '../playground/saves.js'
 import { buildSrcDoc } from '../playground/sandbox.js'
-import { downloadPage } from '../playground/download.js'
+import { downloadPage, downloadReact } from '../playground/download.js'
 import { useSandbox } from '../playground/useSandbox.js'
 import { courseMap } from '../data/outline.js'
 import { STEP_XP, loadProgress, recordSteps } from '../lib/progress.js'
@@ -58,6 +58,7 @@ function Workspace({ item }) {
   const [infoTab, setInfoTab] = useState('console')
   const [adding, setAdding] = useState(false)
   const [widths, setWidths] = useState({ left: 27, center: 40 })
+  const [downloaded, setDownloaded] = useState(false)
   const panesRef = useRef(null)
   const editorRef = useRef(null)
   const track = courseMap[item.track]
@@ -166,6 +167,13 @@ function Workspace({ item }) {
     navigate(`/playground/${id}`)
   }
 
+  const download = () => {
+    const name = state.name || item.title || 'my-project'
+    if (item.mode !== 'react') return downloadPage(files, item.mode, name)
+    downloadReact(files, name)
+    setDownloaded(true)
+  }
+
   const addFile = (e) => {
     e.preventDefault()
     const name = new FormData(e.currentTarget).get('name').trim()
@@ -224,12 +232,17 @@ function Workspace({ item }) {
           <span className="font-mono text-xs">{track.name}{item.level ? ` · ${LEVELS[item.level]}` : ''}</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {!isTerminal && item.mode !== 'react' && (
-            <button type="button" onClick={() => downloadPage(files, item.mode, state.name || item.title || 'my-project')} className={button}>download</button>
-          )}
+          {!isTerminal && <button type="button" onClick={download} className={button}>download</button>}
           <button type="button" onClick={startOver} className={button}>start over</button>
         </div>
       </div>
+
+      {downloaded && (
+        <p role="status" className="mt-2 flex items-center gap-3 rounded-lg border border-line bg-panel px-3 py-2 text-sm">
+          <span>Your project is in a zip file. Unzip it, open a terminal in its folder, and run <code>npm install</code> and then <code>npm run dev</code>. You need Node.js for this.</span>
+          <button type="button" onClick={() => setDownloaded(false)} className="font-bold text-accent underline">OK</button>
+        </p>
+      )}
 
       {undo && (
         <p role="status" className="mt-2 flex items-center gap-3 rounded-lg border border-js/40 bg-js/10 px-3 py-2 text-sm">

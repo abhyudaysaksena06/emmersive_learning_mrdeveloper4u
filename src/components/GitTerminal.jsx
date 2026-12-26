@@ -7,7 +7,7 @@ const branchOf = (r) => (!r.initialized ? '' : r.op ? `${r.head ?? r.op.branch}|
 // Simulated terminal: command history, ↑/↓ recall, several pasted lines at
 // once, and a small text editor for the commands that open one.
 export function Terminal({ repo, onRepo, intro, autoFocus = true }) {
-  const [lines, setLines] = useState([{ out: intro ?? 'Git practice terminal — type "help" for commands.\nStart with the mission steps on the left.' }])
+  const [lines, setLines] = useState([{ out: intro ?? 'Git practice terminal — type "help" for commands.\nThe task says what to do.' }])
   const [input, setInput] = useState('')
   const [past, setPast] = useState([])
   const [pastIdx, setPastIdx] = useState(-1)

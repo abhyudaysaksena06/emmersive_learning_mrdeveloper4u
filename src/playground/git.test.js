@@ -1,12 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { missions } from './missions.js'
+import { items } from './catalog.js'
 import { closeEditor, initialRepo, runCommand, upgradeRepo } from './gitEngine.js'
 import { play } from './git/play.js'
 import { fileAt, messages } from './git/scenario.js'
 
-for (const m of missions.filter(m => m.type === 'terminal')) {
-  test(`mission ${m.id}: each step starts unsolved and is solved by its commands`, () => {
+for (const m of items.filter(m => m.type === 'terminal')) {
+  test(`${m.kind} ${m.id}: each step starts unsolved and is solved by its commands`, () => {
     let repo = m.repo?.() ?? initialRepo()
     for (const s of m.steps) {
       if (s.event) repo = s.event(repo)
