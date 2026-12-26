@@ -5,6 +5,7 @@ import { courseMap, flatLessons } from '../data/index.js'
 import { funQuizzes, ROUND_SIZE, surprise } from '../data/fun/index.js'
 import { loadProgress, recordFun } from '../lib/progress.js'
 import { shuffle, shuffleAnswers } from '../lib/shuffle.js'
+import { usePageTitle } from '../lib/usePage.js'
 
 const quizMap = Object.fromEntries([surprise, ...funQuizzes].map(quiz => [quiz.id, quiz]))
 
@@ -103,7 +104,7 @@ function Round({ quiz, onReplay }) {
         {checked ? (
           <>
             <p ref={resultRef} tabIndex={-1} className="font-display font-semibold outline-none">
-              {results[at] ? '✓ Correct!' : '✗ Not this time.'}
+              {results[at] ? <span className="text-good">✓ Correct!</span> : '✗ Not this time.'}
             </p>
             <button type="button" onClick={goOn}
               className="rounded-lg bg-js px-5 py-2.5 font-display font-semibold text-ink transition hover:scale-105">
@@ -125,6 +126,7 @@ export default function FunQuizPage() {
   const { quizId } = useParams()
   const [round, setRound] = useState(0)
   const quiz = quizMap[quizId]
+  usePageTitle(quiz ? `${quiz.title} quiz` : 'Quizzes')
   if (!quiz) return <Navigate to="/quizzes" replace />
 
   const replay = () => {

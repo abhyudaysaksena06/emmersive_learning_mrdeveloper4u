@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
-import { courses, lessonCount } from '../data/index.js'
+import { courses, flatLessons, lessonCount } from '../data/index.js'
+import { carryOn, lessonPath } from '../lib/next.js'
+import { usePageTitle, useProgress } from '../lib/usePage.js'
 import { trackClasses } from '../lib/colors.js'
 import { Reveal, Marquee, TypingTerminal } from '../components/fx.jsx'
 import CourseStack from '../components/CourseStack.jsx'
@@ -19,7 +21,7 @@ const commits = [
 ]
 
 const menu = [
-  ['01', 'Courses', '/learn/git'],
+  ['01', 'Courses', '/learn'],
   ['02', 'Playground', '/playground'],
   ['03', 'Practice', '/practice'],
   ['04', 'Quizzes', '/quizzes'],
@@ -60,12 +62,12 @@ function CommitGraph() {
               <span
                 className={`z-10 mt-1.5 size-[15px] shrink-0 rounded-full border-2 transition-all duration-500 ${lit ? `${tc.bar} border-transparent scale-110` : 'border-line bg-ink'}`}
               />
-              <Link to={`/learn/${c.id}`} className={`group block transition-all duration-500 ${lit ? 'opacity-100 translate-x-0' : 'opacity-35 translate-x-2'}`}>
+              <Link to={`/learn/${c.id}`} className={`group block py-1 transition-all duration-500 ${lit ? 'translate-x-0' : 'translate-x-2'}`}>
                 <p className="font-mono text-[13px]">
                   <span className="text-accent">{c.hash}</span>
                   <span className="ml-3 text-paper/85 transition-colors group-hover:text-paper">{c.msg}</span>
                 </p>
-                <p className={`mt-1 font-mono text-[11px] ${tc.text}`}>
+                <p className={`mt-1 font-mono text-xs ${tc.text}`}>
                   {course.name} · {lessonCount(course)} lessons
                   <span className="ml-2 inline-block transition-transform duration-300 group-hover:translate-x-1.5">→</span>
                 </p>
@@ -95,7 +97,12 @@ function SectionHead({ index, eyebrow, title }) {
   )
 }
 
+const allLessons = courses.flatMap(flatLessons)
+const allHours = Math.round(allLessons.reduce((n, l) => n + l.minutes, 0) / 60)
+
 export default function Landing() {
+  usePageTitle(null)
+  const next = carryOn(useProgress())
   return (
     <div>
       {/* ══ marquee bar (reference signature) ══ */}
@@ -110,7 +117,7 @@ export default function Landing() {
       </div>
 
       {/* ══ hero — editorial typographic, liquid ink on hover ══ */}
-      <section className="relative mx-auto flex min-h-[86vh] max-w-7xl flex-col justify-between overflow-hidden px-6 pb-10 pt-14">
+      <section className="relative mx-auto flex min-h-[calc(100svh-6rem)] max-w-7xl flex-col justify-between overflow-hidden px-6 pb-8 pt-8 sm:pt-10">
         <InkHeroOverlay />
         {/* faint Sanskrit watermark: विद्या (vidyā) = "knowledge / learning" */}
         <span
@@ -124,10 +131,11 @@ export default function Landing() {
         <div className="relative">
           <div className="flex items-center gap-3">
             <span className="dot-ring size-6 text-accent" />
-            <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-fog">Immersive Learning · V4</span>
+            <span className="font-mono text-xs uppercase tracking-[0.3em] text-fog">Immersive Learning · V4</span>
           </div>
 
-          <div className="hero-word w-full" style={{ '--d': '180ms' }}>
+          {/* sized by the height of the window too, so the buttons below stay on the first screen */}
+          <div className="hero-word w-full max-w-[max(20rem,95svh)]" style={{ '--d': '180ms' }}>
             <InkTitle />
           </div>
 
@@ -140,31 +148,41 @@ export default function Landing() {
               JavaScript, React, Tailwind and Three.js. An exercise in every
               lesson, a live playground that checks your code, and XP for the work you pass.
             </p>
-            <div className="hero-word mt-8 flex flex-wrap items-center gap-5" style={{ '--d': '640ms' }}>
-              <Link to="/playground" className="group inline-flex items-center gap-3 rounded-full bg-accent px-7 py-3.5 font-display text-ink transition-transform hover:scale-105">
+            {next && (
+              <div className="hero-word mt-6 rounded-2xl border border-accent/40 bg-panel p-5" style={{ '--d': '600ms' }}>
+                <p className="font-mono text-xs text-fog">Pick up where you left off · {next.course.name}</p>
+                <p className="mt-1 font-display text-xl font-semibold">{next.lesson.title}</p>
+                <Link to={lessonPath(next.course, next.lesson)} className="group mt-4 inline-flex items-center gap-3 rounded-full bg-accent px-7 py-3 font-display text-ink transition-transform hover:scale-105">
+                  Continue
+                  <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
+                </Link>
+              </div>
+            )}
+            <div className="hero-word mt-6 flex flex-wrap items-center gap-x-5 gap-y-3" style={{ '--d': '640ms' }}>
+              <Link to="/playground" className={`group inline-flex items-center gap-3 rounded-full px-7 py-3 font-display transition-transform hover:scale-105 ${next ? 'border border-accent/60 text-accent' : 'bg-accent text-ink'}`}>
                 Enter the playground
                 <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
               </Link>
-              <Link to="/learn/git" className="link-underline font-display text-accent">read the courses</Link>
+              <Link to="/learn" className="rounded-full border border-accent/60 px-7 py-3 font-display text-accent transition-transform hover:scale-105">See all courses</Link>
             </div>
           </div>
         </div>
 
         {/* bottom metadata row (reference motif) */}
-        <div className="relative mt-12 grid gap-8 border-t border-line pt-6 sm:grid-cols-3">
+        <div className="relative mt-10 grid gap-8 border-t border-line pt-6 sm:grid-cols-3">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-fog">Version</p>
-            <p className="mt-1 font-mono text-sm text-accent">Learning-V4</p>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-fog">Lessons</p>
+            <p className="mt-1 font-mono text-sm text-accent">{allLessons.length} lessons, about {allHours} hours</p>
           </div>
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-fog">Tracks</p>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-fog">Tracks</p>
             <p className="mt-1 font-mono text-sm text-accent">7 + AI workflow</p>
           </div>
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-fog">[Menu]</p>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-fog">[Menu]</p>
             <ul className="mt-1 space-y-0.5">
               {menu.map(([n, label, to]) => (
-                <li key={n} className="flex gap-3 font-mono text-sm">
+                <li key={n} className="flex gap-3 py-0.5 font-mono text-sm">
                   <span className="text-fog">{n}</span>
                   <Link to={to} className="link-underline text-accent">{label}</Link>
                 </li>
@@ -180,7 +198,8 @@ export default function Landing() {
           <SectionHead index="01" eyebrow="pick your track" title="Seven tracks. One developer: you." />
           <Reveal delay={150}>
             <p className="mt-5 max-w-lg leading-relaxed text-fog">
-              Keep scrolling — each track pins to the screen and the next one stacks on top of it.
+              Keep scrolling to meet them one by one, or{' '}
+              <Link to="/learn" className="text-accent underline">see all courses on one page</Link>.
             </p>
           </Reveal>
         </div>
@@ -228,7 +247,7 @@ export default function Landing() {
           <div className="mt-14 grid gap-5 md:grid-cols-3">
             {[
               ['The Sandbox', 'Zero setup. Code in the browser playground with micro-steps, auto-checked exercises, and live visualizers for the DOM and the event loop.', '/playground', 'open playground'],
-              ['The Workspace', 'Full courses that build up to small projects: a to-do app, API fetching, a 3D showcase. Every lesson has an exercise with a hint and a solution.', '/learn/git', 'browse courses'],
+              ['The Workspace', 'Full courses that build up to small projects: a to-do app, API fetching, a 3D showcase. Every lesson has an exercise with a hint and a solution.', '/learn', 'browse courses'],
               ['The Local Repo', 'Work like a developer: install Git, keep your exercise solutions in your own repository, and push them to your GitHub.', '/practice', 'set up your repo'],
             ].map(([title, body, to, cta], i) => (
               <Reveal key={title} delay={i * 120}>

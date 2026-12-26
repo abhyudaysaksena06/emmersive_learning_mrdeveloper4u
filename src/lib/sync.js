@@ -1,6 +1,7 @@
 // Copies progress and code drafts between this browser and the learner's
 // account. localStorage stays the working copy, so the site works offline and
 // for guests; each sync merges it with the account and saves the result to both.
+import { forgetPlace } from './next.js'
 import { loadProgress, mergeProgress, replaceProgress } from './progress.js'
 
 const OWNER = 'immersive-owner' // whose progress this browser holds; unset for a guest
@@ -29,6 +30,7 @@ const localDrafts = () => Object.fromEntries(
 export function clearLocalCopy() {
   Object.keys(localStorage).filter(k => DRAFT_KEY.test(k)).forEach(k => localStorage.removeItem(k))
   localStorage.removeItem(OWNER)
+  forgetPlace()
   replaceProgress(mergeProgress({}, {}))
   window.dispatchEvent(new Event('drafts-synced'))
 }

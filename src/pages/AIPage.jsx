@@ -1,5 +1,6 @@
 import CodeBlock from '../components/CodeBlock.jsx'
 import { Reveal } from '../components/fx.jsx'
+import { usePageTitle } from '../lib/usePage.js'
 
 const principles = [
   ['🧠', 'Understand first, generate second', 'Never paste AI code you can\'t explain line-by-line. If you can\'t explain it, ask the AI to explain it — that conversation IS the lesson.'],
@@ -51,11 +52,12 @@ const tools = [
 ]
 
 export default function AIPage() {
+  usePageTitle('AI × Development')
   return (
     <div className="mx-auto max-w-4xl px-6 py-14">
       <Reveal>
         <p className="font-mono text-sm text-ai">// bonus track</p>
-        <h1 className="mt-3 font-display text-5xl font-bold leading-[1.02] tracking-tight sm:text-7xl">
+        <h1 className="mt-3 font-display text-[clamp(2.4rem,13vw,3rem)] font-bold leading-[1.02] tracking-tight sm:text-7xl">
           AI × Development:<br />
           learn faster <em className="text-stroke not-italic">without</em><br />
           learning <span className="italic text-ai">less.</span>
