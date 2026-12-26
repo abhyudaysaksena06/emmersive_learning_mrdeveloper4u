@@ -5,31 +5,39 @@
 // Modes:
 //   plain    — html + css + classic <script> (default)
 //   tailwind — injects the Tailwind v4 browser CDN build
-//   react    — injects React + ReactDOM UMD + Babel standalone; app.jsx runs as JSX
+//   react    — React 19 with real imports; see react/runtime.jsx. The other script files can be
+//              imported by app.jsx (or app.tsx), and its default export is shown
 //   module   — main.js runs as an ES module with an import map for three.js
 
 import { guardCode, guardHtml } from './loopGuard.js'
 
 const CDN = {
   tailwind: `<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"><\/script>`,
-  react: `<script crossorigin src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.development.js"><\/script>
-<script crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.development.js"><\/script>
-<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"><\/script>`,
   module: `<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}<\/script>`,
 }
 
-export function buildSrcDoc({ files, tests, runId, mode = 'plain' }) {
+// "<" is escaped so that code containing a closing script tag stays inside the script
+const inScript = (value) => JSON.stringify(value).replaceAll('<', '\\u003c')
+
+function reactFiles(files) {
+  const scripts = Object.fromEntries(Object.entries(files).filter(([name]) => /\.[jt]sx?$/.test(name)))
+  return `${inScript(scripts)}, ${inScript('app.tsx' in files ? 'app.tsx' : 'app.jsx')}`
+}
+
+const defaultMode = (files) => ('app.jsx' in files || 'app.tsx' in files ? 'react' : 'plain')
+
+// live: the preview runs while the learner types, so the checks must not move the focus
+export function buildSrcDoc({ files, tests, runId, live = false, mode = defaultMode(files) }) {
   const html = guardHtml(files['index.html'] ?? '', 'index.html')
   const css = files['styles.css'] ?? ''
   const js = guardCode(files['main.js'] ?? '', { file: 'main.js', module: mode === 'module' })
-  const jsx = guardCode(files['app.jsx'] ?? '', { file: 'app.jsx' })
 
-  const testPayload = JSON.stringify(tests.map(t => ({ id: t.id, expr: t.expr })))
+  const testPayload = inScript(tests.map(t => ({ id: t.id, expr: t.expr })))
   // CDN modes need time to fetch/compile before tests can assert anything.
-  const testDelay = mode === 'plain' ? 60 : 600
+  const testDelay = mode === 'plain' || mode === 'react' ? 60 : 600
 
   const userScript =
-    mode === 'react' ? `<script type="text/babel" data-presets="react">\n${jsx}\n<\/script>` :
+    mode === 'react' ? `<script src="/sandbox/react.js"><\/script>\n<script>__sandboxReact.run(${reactFiles(files)}, ${live})<\/script>` :
     mode === 'module' ? `<script type="module">\n${js}\n<\/script>` :
     `<script>\n${js}\n<\/script>`
 
@@ -55,15 +63,21 @@ ${CDN[mode] ?? ''}
   ['log','warn','error','info'].forEach(level => {
     const orig = console[level].bind(console);
     console[level] = (...args) => {
-      if (!hasRoom()) return;
-      const text = args.map(a => { try { return typeof a === 'object' ? JSON.stringify(a) : String(a) } catch { return String(a) } }).join(' ');
+      if (!window.__quiet && !hasRoom()) return;
+      // React's warnings use placeholders: console.error('Each child…%s', …)
+      if (typeof args[0] === 'string') {
+        args = [args[0].replace(/%[sdifoOc]/g, (p) => args.length > 1 ? (p === '%c' ? (args.splice(1, 1), '') : String(args.splice(1, 1)[0])) : p), ...args.slice(1)];
+      }
+      const text = args.map(a => { try { return a instanceof Error ? String(a) : typeof a === 'object' ? JSON.stringify(a) : String(a) } catch { return String(a) } }).join(' ');
       window.__logs.push(text);
+      if (window.__quiet) return;
       send({ type: 'console', level, text });
       orig(...args);
     };
   });
-  window.addEventListener('error', e => send({ type: 'console', level: 'error', text: e.message }));
-  window.addEventListener('unhandledrejection', e => send({ type: 'console', level: 'error', text: 'Uncaught (in promise) ' + e.reason }));
+  // __quiet is set while React checks restart the app, which would repeat every message
+  window.addEventListener('error', e => window.__quiet || send({ type: 'console', level: 'error', text: e.message }));
+  window.addEventListener('unhandledrejection', e => window.__quiet || send({ type: 'console', level: 'error', text: 'Uncaught (in promise) ' + e.reason }));
 
   // Called by every loop and function in the learner's code (see loopGuard.js).
   // The clock restarts whenever the browser gets control back, so timers,
@@ -91,6 +105,7 @@ ${userScript}
     const results = [];
     for (const t of tests) {
       try {
+        await window.__sandboxReact?.beforeTest();
         let v = eval(t.expr);
         if (v instanceof Promise) v = await v;
         results.push({ id: t.id, pass: !!v });
@@ -98,6 +113,7 @@ ${userScript}
         results.push({ id: t.id, pass: false, error: err.message });
       }
     }
+    await window.__sandboxReact?.afterTests();
     parent.postMessage({ __sandbox: true, runId: ${JSON.stringify(runId)}, type: 'tests', results }, '*');
   }, ${testDelay}));
 <\/script>

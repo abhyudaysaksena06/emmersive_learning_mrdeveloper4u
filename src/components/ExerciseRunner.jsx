@@ -4,7 +4,14 @@ import { buildSrcDoc } from '../playground/sandbox.js'
 import { STEP_XP } from '../lib/progress.js'
 import { trackClasses } from '../lib/colors.js'
 
-const LANGS = { 'index.html': 'html', 'styles.css': 'css', 'main.js': 'javascript', 'app.jsx': 'javascript' }
+const LANGS = { 'index.html': 'html', 'styles.css': 'css', 'main.js': 'javascript', 'app.jsx': 'javascript', 'app.tsx': 'typescript' }
+
+// The editor doesn't have React's types, so it would mark correct TypeScript as wrong.
+const quietTypes = (monaco) => {
+  const ts = monaco.languages.typescript?.typescriptDefaults ?? monaco.typescript?.typescriptDefaults
+  ts?.setDiagnosticsOptions({ noSemanticValidation: true })
+}
+
 const storeKey = (lessonKey) => `exercise-${lessonKey}`
 const loadDraft = (lessonKey) => {
   try { return JSON.parse(localStorage.getItem(storeKey(lessonKey)))?.code } catch { return undefined }
@@ -20,6 +27,7 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
   const [results, setResults] = useState(null)
   const [logs, setLogs] = useState([])
   const frameRef = useRef(null)
+  const runButton = useRef(null)
   const runId = useRef(0)
   const tc = trackClasses[color]
 
@@ -30,6 +38,8 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
       if (d.type === 'console') setLogs(l => [...l.slice(-60), { level: d.level, text: d.text }])
       if (d.type === 'tests') {
         setResults(Object.fromEntries(d.results.map(r => [r.id, r.pass])))
+        // checks that click and type pull the focus into the preview, so give it back
+        if (document.activeElement === frameRef.current) runButton.current?.focus({ preventScroll: true })
         if (d.results.length && d.results.every(r => r.pass)) onPass()
       }
     }
@@ -56,13 +66,14 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
     setLogs([])
     setResults(null)
     setSrcDoc(buildSrcDoc({
-      files: { 'index.html': ex.html ?? '', [file]: code },
+      files: { 'index.html': ex.html ?? '', ...ex.files, [file]: code },
       tests: ex.tests, runId: String(runId.current), mode: ex.mode,
     }))
   }
 
   const passedNow = results && ex.tests.every(t => results[t.id])
   // plain JavaScript exercises have nothing to look at, only console output
+  const isReact = file.startsWith('app.')
   const hasPreview = file !== 'main.js' || !!ex.html
 
   return (
@@ -73,10 +84,17 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
           <pre className="code-scroll mt-2 overflow-x-auto rounded-lg bg-code p-3 font-mono text-xs text-[#ddd5c5]">{ex.html}</pre>
         </details>
       )}
+      {Object.entries(ex.files ?? {}).map(([name, source]) => (
+        <details key={name} className="mb-3 text-sm">
+          <summary className="cursor-pointer font-mono text-xs">{name}, a file you can import</summary>
+          <pre className="code-scroll mt-2 overflow-x-auto rounded-lg bg-code p-3 font-mono text-xs text-[#ddd5c5]">{source}</pre>
+        </details>
+      ))}
       <div className="overflow-hidden rounded-lg border border-[#3a2f27] bg-code">
         <p className="border-b border-[#3a2f27] bg-code2 px-4 py-2 font-mono text-xs text-[#ddd5c5]">📄 {file}</p>
         <Editor
-          height="260px"
+          height={isReact ? '380px' : '260px'}
+          beforeMount={quietTypes}
           path={`${lessonKey}/${file}`}
           language={LANGS[file]}
           value={code}
@@ -96,7 +114,7 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-4">
-        <button type="button" onClick={run}
+        <button ref={runButton} type="button" onClick={run}
           className={`rounded-lg px-5 py-2.5 font-display font-semibold text-ink transition hover:scale-105 ${tc.bar}`}>
           ▶ Run & check
         </button>
@@ -117,7 +135,9 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
 
       {srcDoc && (
         // the frame always exists while running, since the checks happen inside it
-        <iframe ref={frameRef} title="Exercise preview" sandbox="allow-scripts" srcDoc={srcDoc}
+        <iframe ref={frameRef} title="Exercise preview" sandbox={isReact ? 'allow-scripts allow-forms' : 'allow-scripts'} srcDoc={srcDoc}
+          // React checks click and type for real, which only works in a frame that has the focus
+          onLoad={e => { if (isReact) e.target.focus({ preventScroll: true }) }}
           className={hasPreview ? 'mt-4 h-64 w-full rounded-lg border border-line bg-white' : 'h-0 w-full'} />
       )}
       {logs.length > 0 && (
