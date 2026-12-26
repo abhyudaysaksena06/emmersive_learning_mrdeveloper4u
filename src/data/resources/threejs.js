@@ -186,7 +186,7 @@ export default {
     'organise-3d-code': [['JavaScript.info: modules', jsInfo('modules-intro')], ['Discover three.js: tips and tricks', 'https://discoverthreejs.com/tips-and-tricks']],
     'react-three-fiber': [['React Three Fiber: your first scene', r3f('getting-started/your-first-scene')], ['React Three Fiber: Canvas', r3f('api/canvas')]],
     'r3f-models-events': [['React Three Fiber: loading models', r3f('tutorials/loading-models')], ['React Three Fiber: events and interaction', r3f('tutorials/events-and-interaction')], ['gltfjsx: a model as a component', 'https://github.com/pmndrs/gltfjsx']],
-    'webgpu-tsl': [['Three.js docs: WebGPURenderer', threeDocs('WebGPURenderer')], ['Three.js docs: TSL', threeDocs('TSL')]],
+    'webgpu-tsl': [['Three.js manual: WebGPURenderer', threeManual('webgpurenderer')], ['Three.js docs: TSL', threeDocs('TSL')]],
     'project-plan': [['See what is possible: Three.js examples', 'https://threejs.org/examples/'], ['Three.js manual: fundamentals', threeManual('fundamentals')]],
     'project-model': [['Free models: Poly Haven', 'https://polyhaven.com/'], ['Look inside a model: glTF Viewer', 'https://gltf-viewer.donmccurdy.com/']],
     'project-stage': [['Three.js manual: lights', threeManual('lights')], ['Three.js docs: OrbitControls', threeDocs('OrbitControls')]],
