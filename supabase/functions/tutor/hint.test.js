@@ -39,7 +39,8 @@ test('pasting the real answer to any task is caught', () => {
       assert.equal(givesAnswer(`Use this: \`${s.snippet.code}\``, w), true, `${m.id}: ${s.title}`)
     }
   }
-  for (const c of courses) for (const l of flatLessons(c).filter(l => l.exercise?.tests)) {
+  // exercises with `sim` run in the Git terminal, where the tutor is not offered
+  for (const c of courses) for (const l of flatLessons(c).filter(l => l.exercise?.tests && !l.exercise.sim)) {
     const w = readWork({ task: l.exercise.task, files: [{ name: 'code', code: l.exercise.starter }] })
     assert.equal(givesAnswer(l.exercise.solution, w), true, l.id)
   }
