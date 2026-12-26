@@ -157,7 +157,7 @@ window.__sandboxReact = {
     try {
       start()
     } catch (err) {
-      console.error(err.name === 'SyntaxError' ? `Syntax error in ${err.message}` : String(err))
+      console.error(err.name === 'SyntaxError' ? `Syntax error in ${err.message}` : err)
     }
     if (isTestFile()) this.report = reportTests()
   },
