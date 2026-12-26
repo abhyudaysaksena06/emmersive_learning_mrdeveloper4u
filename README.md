@@ -24,6 +24,8 @@ npm test         # progress, XP and review rules
 | `/review` | Quiz questions you missed, brought back three days later until you get them right |
 | `/practice` | **Phase 3**: guide to keeping exercise solutions in your own Git repo, with links to every exercise |
 | `/resources` | A cheat sheet, common problems, links and project briefs for each track, plus a glossary and one search across all of them. Data: `src/data/resources/` |
+| `/pricing`, `/support`, `/privacy`, `/terms`, `/refunds` | What is for sale, help and policies |
+| `/certificate/:id` | Public page for checking a certificate |
 | `/ai` | AI × development workflow with copy-paste prompts |
 
 Progress lives in `localStorage`, so no account is needed. `src/lib/progress.js` describes its shape,
@@ -44,7 +46,7 @@ Accounts use Supabase; `src/lib/sync.js` merges this browser's copy with the acc
 - Supabase's built-in email only reaches members of your Supabase team. Connect an email
   service (custom SMTP) before other people can sign up with an email address.
 - GitHub and Google buttons appear once that provider is switched on in Supabase.
-- Learners can edit their own saved progress, so don't rely on it alone for certificates.
+
 XP comes only from checked work: 25 for each lesson whose quiz is passed and 10 for each
 playground step or lesson exercise whose tests pass, once each.
 
@@ -76,6 +78,43 @@ It runs on Groq's free plan, so it costs nothing.
 - The learner's code, the task and console output go to Groq; their name and email do not.
   We store only when each hint was given.
 - After changing the function, deploy it with `supabase functions deploy tutor`.
+
+## Selling
+
+`supabase/functions/_shared/plan.js` holds the price, the free tracks, the refund period and the
+seller's public details. While `onSale` is false, every track is open and nobody can pay. The Help
+links in the footer appear once the seller's details are filled in.
+
+To start selling:
+
+1. Fill in `plan.js`, and have a lawyer read `src/data/policies.js`.
+2. In Razorpay, turn on automatic capture, and add a webhook to
+   `https://<project>.supabase.co/functions/v1/pay-webhook` for `payment.captured` and `refund.processed`.
+3. In Supabase, add these secrets: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
+   and `SITE_URL` (the live address, without a slash at the end).
+4. Run the files in `supabase/migrations`, then `npx supabase functions deploy`.
+5. With Razorpay's test keys and `onSale` set to true, deploy the functions, run the site on your own
+   computer, and buy and refund once. Then switch to the live keys and deploy the site.
+
+After any change to `plan.js`, deploy both. If the two disagree on the price, payment is refused.
+Refund from the Razorpay dashboard; a full refund ends the learner's access.
+
+- **Certificates** are issued by a function that checks the purchase and the lessons in the learner's
+  account. Learners can edit that saved progress, so a determined one could still cheat.
+- **The lock on paid tracks is in the site only.** All lessons are in the public JavaScript, and in this
+  repository while it is public. Someone who knows where to look can read them without paying.
+- **Reports**: open these in the Supabase Table Editor. Visits are counted as anonymous daily totals,
+  and only on the built site (not `npm run dev`).
+  - `report_lessons`: for each lesson, last 30 days, how many people opened it, passed the exercise,
+    opened the solution, failed the quiz and completed it.
+  - `report_playground`: how many people reached and passed each playground step.
+  - `report_sales`: checkouts, payments and refunds by day.
+
+## Testing with learners
+
+`supabase/reports/tester-journeys.sql` shows how far each person in a test group got and what they
+started but never passed. Run it in the Supabase SQL Editor, and only for people who agreed to it.
+Type their email addresses there. Never save them in this repository, because it is public.
 
 ## The three learning phases
 

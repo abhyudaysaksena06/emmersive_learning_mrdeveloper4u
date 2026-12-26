@@ -1,10 +1,13 @@
 import { Link, useLocation } from 'react-router-dom'
 import { Marquee } from './fx.jsx'
 import { courses } from '../data/index.js'
+import { businessReady } from '../../supabase/functions/_shared/plan.js'
 
 const cols = [
   { label: 'Menu', items: [['Home', '/'], ['Courses', '/learn'], ['Playground', '/playground'], ['Practice', '/practice'], ['Quizzes', '/quizzes'], ['Resources', '/resources'], ['Review', '/review'], ['AI', '/ai'], ['Account', '/account']] },
   { label: 'Tracks', items: courses.map(c => [c.name, `/learn/${c.id}`]) },
+  // hidden until the seller's details are filled in, because these pages show them
+  ...(businessReady ? [{ label: 'Help', items: [['Pricing', '/pricing'], ['Support', '/support'], ['Privacy', '/privacy'], ['Terms', '/terms'], ['Refunds and delivery', '/refunds']] }] : []),
 ]
 
 export default function Footer() {
@@ -23,7 +26,7 @@ export default function Footer() {
       </div>}
 
       <div className="mx-auto max-w-7xl px-6 pb-8 pt-12">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className={`grid gap-10 sm:grid-cols-2 ${businessReady ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
           {cols.map(col => (
             <div key={col.label}>
               <p className="font-mono text-xs text-fog">[{col.label}]</p>

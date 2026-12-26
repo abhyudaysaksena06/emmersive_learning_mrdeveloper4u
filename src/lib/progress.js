@@ -100,8 +100,7 @@ export function recordSteps(stepKeys) {
   return save(p)
 }
 
-export function courseCompletion(courseId, totalLessons) {
-  const p = loadProgress()
+export function courseCompletion(courseId, totalLessons, p = loadProgress()) {
   const done = Object.keys(p.done).filter(k => k.startsWith(courseId + '/')).length
   return totalLessons ? Math.round((done / totalLessons) * 100) : 0
 }

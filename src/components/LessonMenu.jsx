@@ -7,7 +7,7 @@ const LONG = 15 // from here on, modules fold away and a search box appears
 
 // The lessons of a course, module by module. Shown beside the lesson on wide screens and
 // in a dialog on small ones.
-export default function LessonMenu({ course, current, progress, onPick }) {
+export default function LessonMenu({ course, current, progress, locked, onPick }) {
   const [search, setSearch] = useState('')
   const boxRef = useRef(null)
   const activeRef = useRef(null)
@@ -67,8 +67,8 @@ export default function LessonMenu({ course, current, progress, onPick }) {
                   <li key={l.id}>
                     <Link ref={active ? activeRef : null} to={`/learn/${course.id}/${l.id}`} onClick={onPick} aria-current={active ? 'page' : undefined}
                       className={`flex gap-2 rounded-lg px-3 py-2 text-sm leading-snug transition-colors ${active ? `${tc.bg} ${tc.text} font-semibold` : 'text-paper/90 hover:bg-panel2'}`}>
-                      <span aria-hidden="true" className={`font-mono text-xs leading-5 ${isDone(l) ? 'font-bold text-good' : ''}`}>{isDone(l) ? '✓' : '○'}</span>
-                      <span>{l.title}{isDone(l) && <span className="sr-only"> (completed)</span>}</span>
+                      <span aria-hidden="true" className={`font-mono text-xs leading-5 ${isDone(l) ? 'font-bold text-good' : ''}`}>{isDone(l) ? '✓' : locked ? '🔒' : '○'}</span>
+                      <span>{l.title}{isDone(l) && <span className="sr-only"> (completed)</span>}{locked && !isDone(l) && <span className="sr-only"> (needs full access)</span>}</span>
                     </Link>
                   </li>
                 )

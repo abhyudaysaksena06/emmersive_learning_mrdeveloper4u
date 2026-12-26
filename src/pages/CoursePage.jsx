@@ -10,8 +10,12 @@ import CodeBlock from '../components/CodeBlock.jsx'
 import ExerciseRunner from '../components/ExerciseRunner.jsx'
 import LessonMenu from '../components/LessonMenu.jsx'
 import LessonResources from '../components/LessonResources.jsx'
+import LockedTrack from '../components/LockedTrack.jsx'
 import Quiz from '../components/Quiz.jsx'
 import Rich from '../components/Rich.jsx'
+import { useAccount } from '../lib/account.js'
+import { countOnce } from '../lib/usage.js'
+import { isPaidTrack, plan } from '../../supabase/functions/_shared/plan.js'
 import NotFoundPage from './NotFoundPage.jsx'
 
 // what a solution is written in, for its colors
@@ -80,6 +84,10 @@ function Exercise({ ex, course, lessonKey, isPassed, onPass }) {
   const [showHint, setShowHint] = useState(false)
   const [showSolution, setShowSolution] = useState(false)
   const tc = trackClasses[course.color]
+  const toggleSolution = () => {
+    if (!showSolution) countOnce('solution_opened', lessonKey)
+    setShowSolution(!showSolution)
+  }
   const small = 'rounded-lg border border-line bg-panel px-4 py-2.5 font-mono text-xs transition hover:bg-panel2'
   return (
     <section id="exercise" aria-labelledby="exercise-title" className={`mt-10 scroll-mt-32 rounded-xl border ${tc.border} ${tc.bg} p-4 sm:p-6`}>
@@ -90,7 +98,7 @@ function Exercise({ ex, course, lessonKey, isPassed, onPass }) {
         <button type="button" aria-expanded={showHint} onClick={() => setShowHint(v => !v)} className={small}>
           {showHint ? 'hide hint' : 'need a hint?'}
         </button>
-        <button type="button" aria-expanded={showSolution} onClick={() => setShowSolution(v => !v)} className={small}>
+        <button type="button" aria-expanded={showSolution} onClick={toggleSolution} className={small}>
           {showSolution ? 'hide solution' : 'reveal solution'}
         </button>
       </div>
@@ -157,7 +165,13 @@ export default function CoursePage() {
 
   usePageTitle(course ? `${current.title} · ${course.name}` : 'Page not found')
   useEffect(() => { if (lessonKey) rememberPlace(lessonKey) }, [lessonKey])
-  const onPass = useCallback(() => { recordSteps([exerciseKey]) }, [exerciseKey])
+  const { paid } = useAccount()
+  const locked = !!course && isPaidTrack(course.id) && !paid
+  useEffect(() => { if (lessonKey && !locked) countOnce('lesson_opened', lessonKey) }, [lessonKey, locked])
+  const onPass = useCallback(() => {
+    recordSteps([exerciseKey])
+    countOnce('exercise_passed', lessonKey)
+  }, [exerciseKey, lessonKey])
 
   if (!course) return <NotFoundPage />
 
@@ -168,13 +182,17 @@ export default function CoursePage() {
   const finished = doneCount(course, progress) === lessons.length
   const dueCount = reviewQueue(progress).due.length
   const next = nextStep(course, lessons, idx, progress)
+  const onQuizResult = (missed) => {
+    const after = recordQuiz(lessonKey, current.quiz, missed)
+    countOnce(after.done[lessonKey] ? 'lesson_completed' : 'quiz_failed', lessonKey)
+  }
   const closeMenu = () => dialogRef.current?.close()
 
   return (
     <div className="mx-auto max-w-7xl lg:flex">
       {/* ── lesson menu: beside the lesson, or in a dialog on small screens ── */}
       <aside aria-label="Lessons" className="sticky top-16 hidden h-[calc(100vh-4rem)] w-80 shrink-0 self-start border-r border-line lg:block">
-        <LessonMenu course={course} current={current} progress={progress} />
+        <LessonMenu course={course} current={current} progress={progress} locked={locked} />
       </aside>
       <div className="sticky top-14 z-30 border-b border-line bg-ink/95 backdrop-blur lg:hidden">
         <button type="button" onClick={() => dialogRef.current.showModal()} aria-haspopup="dialog"
@@ -190,7 +208,7 @@ export default function CoursePage() {
         className="m-0 h-dvh max-h-none w-[min(22rem,88vw)] max-w-none border-r border-line bg-ink text-paper backdrop:bg-black/50 lg:hidden">
         <div className="flex h-full flex-col">
           <button type="button" onClick={closeMenu} className="self-end px-4 pt-4 font-mono text-sm text-accent">✕ close</button>
-          <div className="min-h-0 flex-1"><LessonMenu course={course} current={current} progress={progress} onPick={closeMenu} /></div>
+          <div className="min-h-0 flex-1"><LessonMenu course={course} current={current} progress={progress} locked={locked} onPick={closeMenu} /></div>
         </div>
       </dialog>
 
@@ -205,6 +223,7 @@ export default function CoursePage() {
           {course.name} / {current.moduleTitle} · lesson {idx + 1} of {lessons.length}
         </p>
         <h1 className="mt-2 font-display text-3xl font-bold leading-tight sm:text-5xl">{current.title}</h1>
+        {locked ? <LockedTrack course={course} total={lessons.length} /> : <>
         <LessonParts lesson={current} exercisePassed={exercisePassed} isDone={isDone} />
 
         <div className="mt-6">
@@ -217,18 +236,21 @@ export default function CoursePage() {
 
         {current.quiz && (
           <Quiz key={lessonKey} questions={current.quiz} color={course.color} best={progress.quiz?.[lessonKey]} isDone={isDone}
-            onResult={missed => recordQuiz(lessonKey, current.quiz, missed)} next={next} />
+            onResult={onQuizResult} next={next} />
         )}
 
         <LessonResources course={course} lessonId={current.id} />
+        </>}
 
         {/* ── footer nav ── */}
         <nav aria-label="Previous and next lesson" className="mt-10 border-t border-line pt-6">
           <p className="font-display text-lg font-semibold">
             {finished ? `🎉 You completed all of ${course.name}`
               : isDone ? <span className="text-good">✓ completed</span>
+              : locked ? <>🔒 This lesson needs full access</>
               : <>Pass the <a href="#quiz" className="text-accent underline">quiz</a> to complete this lesson · +{LESSON_XP} XP</>}
           </p>
+          {plan.onSale && !locked && finished && <Link to="/account" className="mt-2 inline-block text-accent underline">Get your certificate</Link>}
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {idx > 0 ? <StepLink to={lessonPath(course, lessons[idx - 1])} label="Previous lesson" title={lessons[idx - 1].title} /> : <span className="hidden sm:block" />}
             <StepLink {...next} end />

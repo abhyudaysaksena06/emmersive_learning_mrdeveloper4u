@@ -219,3 +219,10 @@ code, pre { font-variant-ligatures: none; }
     --color-accent: #a8321f;
   }
 }
+
+/* a certificate prints alone, on one landscape page */
+@page certificate { size: landscape; margin: 12mm; }
+@media print {
+  .certificate { page: certificate; }
+  body:has(.certificate) { print-color-adjust: exact; background: none; }
+}

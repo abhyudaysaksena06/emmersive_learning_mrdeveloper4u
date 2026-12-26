@@ -21,6 +21,10 @@ const ResourcesPage = lazy(() => import('./pages/ResourcesPage.jsx'))
 const TrackResourcesPage = lazy(() => import('./pages/TrackResourcesPage.jsx'))
 const ReviewPage = lazy(() => import('./pages/ReviewPage.jsx'))
 const AccountPage = lazy(() => import('./pages/AccountPage.jsx'))
+const PricingPage = lazy(() => import('./pages/PricingPage.jsx'))
+const SupportPage = lazy(() => import('./pages/SupportPage.jsx'))
+const PolicyPage = lazy(() => import('./pages/PolicyPage.jsx'))
+const CertificatePage = lazy(() => import('./pages/CertificatePage.jsx'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'))
 
 // On every page change: back to the top, except when going back in the history, and the
@@ -68,6 +72,12 @@ export default function App() {
             <Route path="/resources/:courseId" element={<TrackResourcesPage />} />
             <Route path="/review" element={<ReviewPage />} />
             <Route path="/account" element={<AccountPage />} />
+            <Route path="/pricing" element={<PricingPage />} />
+            <Route path="/support" element={<SupportPage />} />
+            <Route path="/privacy" element={<PolicyPage key="privacy" id="privacy" />} />
+            <Route path="/terms" element={<PolicyPage key="terms" id="terms" />} />
+            <Route path="/refunds" element={<PolicyPage key="refunds" id="refunds" />} />
+            <Route path="/certificate/:id" element={<CertificatePage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>

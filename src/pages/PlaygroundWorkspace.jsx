@@ -9,6 +9,7 @@ import { useSandbox } from '../playground/useSandbox.js'
 import { courseMap } from '../data/index.js'
 import { STEP_XP, loadProgress, recordSteps } from '../lib/progress.js'
 import { usePageTitle } from '../lib/usePage.js'
+import { countOnce } from '../lib/usage.js'
 import { useAccount } from '../lib/account.js'
 import DomTreeViz from '../components/DomTreeViz.jsx'
 import EventLoopViz from '../components/EventLoopViz.jsx'
@@ -106,6 +107,12 @@ function Workspace({ item }) {
     const passed = item.steps.slice(0, allPass ? state.step + 1 : state.step)
     setProgress(recordSteps(passed.map(s => stepKey(item, s))))
   }, [item, state.step, allPass])
+
+  // Which step people stop at. Only the step on screen counts, so work that
+  // arrives from the learner's account isn't counted again on a new device.
+  const countKey = step && stepKey(item, step)
+  useEffect(() => { if (countKey) countOnce('step_opened', countKey) }, [countKey])
+  useEffect(() => { if (countKey && allPass) countOnce('step_passed', countKey) }, [allPass, countKey])
 
   const goToStep = (next) => {
     persist({ ...state, step: next })

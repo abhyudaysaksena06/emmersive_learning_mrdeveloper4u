@@ -1,33 +1,18 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Reveal } from '../components/fx.jsx'
+import PlanCard from '../components/PlanCard.jsx'
+import { Field, ErrorText } from '../components/form.jsx'
 import { loadProgress } from '../lib/progress.js'
 import { signInProviders } from '../lib/supabase.js'
+import { card, primary, secondary } from '../lib/styles.js'
+import { plan } from '../../supabase/functions/_shared/plan.js'
 import {
   changePassword, connect, deleteAccount, sendReset, signIn, signInWith, signOut, signUp, syncNow, useAccount,
 } from '../lib/account.js'
 import { usePageTitle } from '../lib/usePage.js'
 
 const PROVIDER_NAMES = { github: 'GitHub', google: 'Google' }
-const primary = 'rounded-lg bg-accent px-5 py-2.5 font-display font-semibold text-ink transition hover:scale-105 disabled:opacity-40 disabled:hover:scale-100'
-const secondary = 'rounded-lg border border-line bg-panel px-4 py-2 font-mono text-xs transition hover:bg-panel2 disabled:opacity-40'
-const card = 'mt-10 max-w-xl rounded-xl border border-line bg-panel p-6'
-
-function Field({ label, note, ...input }) {
-  const id = useId()
-  return (
-    <div className="mt-5">
-      <label htmlFor={id} className="font-semibold">{label}</label>
-      {note && <p id={`${id}-note`} className="mt-1 text-sm">{note}</p>}
-      <input id={id} aria-describedby={note ? `${id}-note` : undefined} required {...input}
-        className="mt-2 w-full rounded-lg border border-paper/60 bg-ink px-4 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" />
-    </div>
-  )
-}
-
-const ErrorText = ({ children }) => (
-  <p role="alert" className={children ? 'mt-5 font-semibold' : undefined}>{children && <>✗ {children}</>}</p>
-)
 
 // Runs one account action at a time and keeps the message it came back with.
 function useAction() {
@@ -164,9 +149,14 @@ function SignedIn({ user, sync }) {
         <p className="mt-5 text-sm leading-relaxed">Signing out clears your progress from this browser. It comes back when you sign in again.</p>
       </div>
 
+      <PlanCard progress={progress} />
+
       <div className={card}>
         <h2 className="font-display text-xl font-bold">Delete account</h2>
-        <p className="mt-2 leading-relaxed">This removes your account, progress and playground code for good.</p>
+        <p className="mt-2 leading-relaxed">
+          This removes your account, progress and playground code for good.
+          {plan.onSale && ' Your certificates stop working, and full access ends without a refund.'}
+        </p>
         <div className="mt-5 flex flex-wrap gap-3">
           {confirming ? (
             <>
