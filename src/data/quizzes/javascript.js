@@ -1,4 +1,7 @@
+import more from './javascript-more.js'
+
 export default {
+  ...more,
   'variables-types': [
     { q: 'Which keyword should you reach for by default?',
       a: ['`const`', '`let`', '`var`', '`typeof`'],
