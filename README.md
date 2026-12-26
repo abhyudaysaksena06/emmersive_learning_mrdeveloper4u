@@ -189,6 +189,14 @@ app with its own tests. Its project lessons quote it in the same way, and `npm t
 
 Tailwind exercises and missions use `src/data/tailwind/check.js`, which can ask what an element looks like
 at another width, in dark mode, on hover or on focus.
+## The Git track
+
+Git lessons, the terminal missions and their checks run on a simulator, so nothing touches the learner's computer:
+
+- `src/playground/git/` is the simulator, including a pretend GitHub with issues, pull requests and `gh`. `src/playground/gitEngine.js` is its entry.
+- A lesson exercise with `sim` (built with the helpers in `scenario.js`) gets a terminal, a commit graph and checks. `npm test` solves every one with its own solution.
+- `examples/team-glossary/` is the finished final project. The lessons quote its files, so change both together.
+- `public/practice/git-gym.sh` builds ten broken repositories for practising with real Git.
 
 ## Stack
 

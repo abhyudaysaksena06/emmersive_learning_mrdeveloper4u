@@ -12,6 +12,7 @@ import ExerciseRunner from '../components/ExerciseRunner.jsx'
 import LessonMenu from '../components/LessonMenu.jsx'
 import LessonResources from '../components/LessonResources.jsx'
 import LockedTrack from '../components/LockedTrack.jsx'
+import GitExercise from '../components/GitExercise.jsx'
 import Quiz from '../components/Quiz.jsx'
 import Rich from '../components/Rich.jsx'
 import { useAccount } from '../lib/account.js'
@@ -72,6 +73,9 @@ function Block({ b, color }) {
   switch (b.t) {
     case 'h': return <h2 className="mt-10 max-w-[70ch] font-display text-2xl font-bold">{b.text}</h2>
     case 'p': return <p className="mt-4 max-w-[70ch] text-[17px] leading-[1.7]"><Rich text={b.text} /></p>
+    case 'link': return (
+      <p className="mt-4 text-[17px]"><a href={b.href} download={b.download} target={b.download ? undefined : '_blank'} rel="noreferrer" className="text-accent underline">{b.text}</a></p>
+    )
     case 'code': return (
       <>
         <CodeBlock code={b.code} lang={b.lang} file={b.file} />
@@ -120,7 +124,8 @@ function Exercise({ ex, course, lessonKey, isPassed, onPass }) {
     <section id="exercise" aria-labelledby="exercise-title" className={`mt-10 scroll-mt-32 rounded-xl border ${tc.border} ${tc.bg} p-4 sm:p-6`}>
       <h2 id="exercise-title" className={`font-mono text-xs font-bold uppercase tracking-widest ${tc.text}`}><span aria-hidden="true">⌨️</span> Exercise</h2>
       <p className="mt-3 max-w-[70ch] text-[17px] leading-relaxed"><Rich text={ex.task} /></p>
-      {ex.tests && <ExerciseRunner ex={ex} lessonKey={lessonKey} color={course.color} isPassed={isPassed} onPass={onPass} />}
+      {ex.sim && <GitExercise ex={ex} lessonKey={lessonKey} isPassed={isPassed} onPass={onPass} />}
+      {ex.tests && !ex.sim && <ExerciseRunner ex={ex} lessonKey={lessonKey} color={course.color} isPassed={isPassed} onPass={onPass} />}
       <div className="mt-5 flex flex-wrap gap-3">
         <button type="button" aria-expanded={showHint} onClick={() => setShowHint(v => !v)} className={small}>
           {showHint ? 'hide hint' : 'need a hint?'}

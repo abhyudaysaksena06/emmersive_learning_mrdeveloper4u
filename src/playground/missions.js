@@ -3,6 +3,9 @@
 // their tests are expression strings evaluated INSIDE the sandbox.
 // type 'terminal' missions run the git simulator; their tests are
 // functions checked against the simulated repo state in the parent.
+// A terminal mission can have `repo`, a function that builds its starting repository, and a
+// step can have `event` (repo => repo), something that happens when the step opens.
+// `hint` points the way in words and never gives the answer.
 // A step unlocks only when every test of the previous step passes.
 // Optional on a mission: `track` (a course id) and `repo` (() => starting repo, terminal only).
 // Optional on a step: `solution` { file: the whole file after this step }, shown when the learner
@@ -16,6 +19,9 @@ import { reactMissions } from './reactMissions.js'
 import { htmlCssMissions } from './htmlCssMissions.js'
 import { threeMissions } from './threeMissions.js'
 import { tailwindMissions } from './tailwindMissions.js'
+import { gitMissions } from './gitMissions.js'
+import { headTree } from './git/core.js'
+import { hubLog, log } from './git/scenario.js'
 
 const written = [
   {
@@ -118,6 +124,7 @@ const written = [
   },
   {
     id: 'git-basics',
+    track: 'git',
     title: '03 · Git',
     type: 'terminal',
     heading: 'Mission 03 · Time machine',
@@ -127,6 +134,7 @@ const written = [
       {
         title: 'Create the time machine',
         text: 'Every project starts here: initialize a Git repository in this folder.',
+        hint: 'One word after git. It creates the hidden folder that will hold the history.',
         cmd: 'git init',
         tests: [
           { id: 'init', label: 'repository initialized', check: r => r.initialized },
@@ -135,24 +143,27 @@ const written = [
       {
         title: 'Create & stage a file',
         text: 'Create a file with echo "learning git" > notes.txt, then stage it with git add notes.txt. Watch it move zones in the X-ray →',
+        hint: 'echo prints a text, and the arrow sends it into a file. Putting a file on the stage is the second step.',
         cmd: 'echo "learning git" > notes.txt\ngit add notes.txt',
         tests: [
           { id: 'file', label: 'notes.txt exists in the working directory', check: r => 'notes.txt' in r.files },
-          { id: 'staged', label: 'notes.txt is staged (or already committed)', check: r => r.staged.includes('notes.txt') || (r.branches[r.head] ?? []).some(c => 'notes.txt' in c.tree) },
+          { id: 'staged', label: 'notes.txt is staged (or already committed)', check: r => r.staged.includes('notes.txt') || 'notes.txt' in headTree(r) },
         ],
       },
       {
         title: 'Commit the snapshot',
         text: 'Save the staged change forever with a described commit. Then look at git log.',
+        hint: 'The message comes after -m, in quotation marks. Without them, only the first word counts as the message.',
         cmd: 'git commit -m "Add first notes"',
         tests: [
-          { id: 'commit', label: 'at least 1 commit on the current branch', check: r => (r.branches[r.head] ?? []).length >= 1 },
-          { id: 'clean', label: 'staging area is empty again', check: r => r.staged.length === 0 },
+          { id: 'commit', label: 'at least 1 commit on the current branch', check: r => log(r).length >= 1 },
+          { id: 'clean', label: 'staging area is empty again', check: r => log(r).length >= 1 && r.staged.length === 0 },
         ],
       },
       {
         title: 'Branch off',
         text: 'Create AND switch to a branch called feature/ideas in one command (switch -c). The X-ray shows ★ on your current branch.',
+        hint: 'The c stands for create. Without it, Git looks for a branch that already exists.',
         cmd: 'git switch -c feature/ideas',
         tests: [
           { id: 'branch', label: 'branch feature/ideas exists', check: r => !!r.branches['feature/ideas'] },
@@ -162,20 +173,22 @@ const written = [
       {
         title: 'Merge it back',
         text: 'On feature/ideas: create ideas.txt, add and commit it. Then switch back to main (run ls: ideas.txt is gone, it lives on the branch) and merge feature/ideas. main should gain the new commit, and the file with it.',
+        hint: 'You merge INTO the branch that you are on. So commit on feature/ideas first, then go to main, and merge from there.',
         cmd: 'echo "app idea" > ideas.txt\ngit add .\ngit commit -m "Add ideas"\ngit switch main\nls\ngit merge feature/ideas',
         tests: [
-          { id: 'feature-commit', label: 'feature/ideas has 2+ commits', check: r => (r.branches['feature/ideas'] ?? []).length >= 2 },
+          { id: 'feature-commit', label: 'feature/ideas has 2+ commits', check: r => log(r, 'feature/ideas').length >= 2 },
           { id: 'back-main', label: 'you are back on main', check: r => r.head === 'main' },
-          { id: 'merged', label: 'main received the merge', check: r => r.mergedFrom.includes('feature/ideas') && (r.branches.main ?? []).length >= 2 },
+          { id: 'merged', label: 'main received the merge', check: r => log(r, 'main').length >= 2 && log(r, 'main').some(c => c.hash === r.branches['feature/ideas']) },
         ],
       },
       {
         title: 'Boss check: publish it',
         text: 'Your commits only exist on this machine until you push. Connect a remote named origin, then push main up with the -u flag (it remembers the pairing for next time).',
+        hint: 'Two commands: first give the address a name, then send your branch there. The practice address is https://github.com/you/practice-repo.git.',
         cmd: 'git remote add origin https://github.com/you/practice-repo.git\ngit push -u origin main',
         tests: [
-          { id: 'remote', label: 'a remote called origin is configured', check: r => !!r.remote },
-          { id: 'pushed', label: 'every main commit is on the remote', check: r => (r.pushed.main ?? 0) >= 2 && r.pushed.main === (r.branches.main ?? []).length },
+          { id: 'remote', label: 'a remote called origin is configured', check: r => !!r.remotes.origin },
+          { id: 'pushed', label: 'every main commit is on the remote', check: r => !!r.remotes.origin && hubLog(r, 'main', r.remotes.origin).length >= 2 && hubLog(r, 'main', r.remotes.origin)[0].hash === r.branches.main },
         ],
       },
     ],
@@ -331,6 +344,7 @@ const written = [
   ...htmlCssMissions,
   ...threeMissions,
   ...tailwindMissions,
+  ...gitMissions,
 ]
 
 // The older missions keep their solutions in solutions.js.
