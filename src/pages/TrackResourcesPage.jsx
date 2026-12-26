@@ -4,6 +4,7 @@ import { CheatRows, Fix, LinkRow } from '../components/ResourceParts.jsx'
 import { courseMap, courses } from '../data/index.js'
 import { resources } from '../data/resources/index.js'
 import { TrackLogo } from '../lib/logos.jsx'
+import { usePageTitle } from '../lib/usePage.js'
 
 const sections = [
   ['cheat-sheet', 'Cheat sheet'],
@@ -20,6 +21,7 @@ export default function TrackResourcesPage() {
   const { courseId } = useParams()
   const { hash, key } = useLocation()
   const course = courseMap[courseId]
+  usePageTitle(course && `${course.name} resources`)
 
   // The router does not scroll to a #section by itself. `key` makes a second click work too.
   useEffect(() => {

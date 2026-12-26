@@ -5,6 +5,7 @@ import { CheatRows, Fix, LinkRow, Word } from '../components/ResourceParts.jsx'
 import { courseMap, courses } from '../data/index.js'
 import { glossary, resources, searchResources } from '../data/resources/index.js'
 import { TrackLogo } from '../lib/logos.jsx'
+import { usePageTitle } from '../lib/usePage.js'
 
 const SHOWN = 12 // results of each type
 
@@ -68,6 +69,7 @@ function Results({ query }) {
 }
 
 export default function ResourcesPage() {
+  usePageTitle('Resources')
   const [query, setQuery] = useState('')
   const searching = query.trim() !== ''
 

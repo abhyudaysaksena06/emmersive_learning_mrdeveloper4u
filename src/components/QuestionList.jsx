@@ -1,11 +1,5 @@
 import CodeBlock from './CodeBlock.jsx'
-
-// `text in backticks` renders as inline code
-export function Rich({ text }) {
-  return text.split('`').map((part, i) => i % 2
-    ? <code key={i} className="rounded bg-panel2 px-1.5 py-0.5 font-mono text-[0.85em]">{part}</code>
-    : part)
-}
+import Rich from './Rich.jsx'
 
 // Multiple-choice questions, shared by the lesson quiz, the review page and the fun quizzes.
 // `reveal` also shows the right answer to questions that were missed.
@@ -25,13 +19,13 @@ export default function QuestionList({ questions, options, picked, onPick, check
               : chosen ? '✗' : null
             return (
               <label key={option}
-                className={`flex items-start gap-3 rounded-lg border bg-panel px-4 py-3 text-sm leading-relaxed transition has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${chosen || mark ? 'border-paper/60' : 'border-line'} ${checked ? '' : 'cursor-pointer hover:bg-panel2'}`}>
+                className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-[15px] leading-relaxed transition has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${mark === '✓' ? 'border-good bg-good/10' : mark ? 'border-accent bg-accent/10' : chosen ? 'border-paper/60 bg-panel' : 'border-line bg-panel'} ${checked ? '' : 'cursor-pointer hover:bg-panel2'}`}>
                 <input type="radio" name={`question-${qi}`} checked={chosen} disabled={checked}
                   onChange={() => onPick(qi, option)}
                   className="mt-1 shrink-0 accent-accent" />
                 <span className="min-w-0 flex-1 break-words"><Rich text={option} /></span>
                 {mark && (
-                  <span className="shrink-0 font-mono text-xs font-bold">
+                  <span className={`shrink-0 font-mono text-xs font-bold ${mark === '✓' ? 'text-good' : 'text-accent'}`}>
                     {mark} {mark === '✓' ? 'correct' : 'not quite'}
                   </span>
                 )}
@@ -40,7 +34,7 @@ export default function QuestionList({ questions, options, picked, onPick, check
           })}
         </div>
         {checked && (right || reveal) && (
-          <p className="mt-3 text-sm leading-relaxed text-paper/90">💡 <Rich text={q.why} /></p>
+          <p className="mt-3 text-[15px] leading-relaxed text-paper/90">💡 <Rich text={q.why} /></p>
         )}
         {renderNote?.(q, right)}
       </fieldset>

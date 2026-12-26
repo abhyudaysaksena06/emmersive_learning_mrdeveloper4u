@@ -4,12 +4,13 @@ import { courseMap, courses } from '../data/index.js'
 import { funQuizzes, ROUND_SIZE, surprise } from '../data/fun/index.js'
 import { TrackLogo } from '../lib/logos.jsx'
 import { loadProgress } from '../lib/progress.js'
+import { usePageTitle } from '../lib/usePage.js'
 
-function QuizCard({ quiz, best }) {
+function QuizCard({ quiz, best, title: Title = 'h3' }) {
   return (
     <Link to={`/quizzes/${quiz.id}`} className="group flex h-full flex-col rounded-2xl border border-line bg-panel p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-accent/50">
       <span aria-hidden className="text-3xl">{quiz.emoji}</span>
-      <h3 className="mt-3 font-display text-xl font-bold text-accent">{quiz.title}</h3>
+      <Title className="mt-3 font-display text-xl font-bold text-accent">{quiz.title}</Title>
       <p className="mt-2 flex-1 text-sm leading-relaxed text-paper/80">{quiz.about}</p>
       <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs">
         {quiz.track && (
@@ -27,6 +28,7 @@ function QuizCard({ quiz, best }) {
 }
 
 export default function QuizzesPage() {
+  usePageTitle('Quizzes')
   const { fun } = loadProgress()
   const groups = [
     ['Across the web', funQuizzes.filter(quiz => !quiz.track)],
@@ -46,7 +48,7 @@ export default function QuizzesPage() {
         you like. These pay no XP, so there is nothing to lose.
       </p>
 
-      <div className="mt-10"><QuizCard quiz={surprise} best={fun[surprise.id]} /></div>
+      <div className="mt-10"><QuizCard quiz={surprise} best={fun[surprise.id]} title="h2" /></div>
 
       {groups.map(([title, quizzes]) => (
         <section key={title}>

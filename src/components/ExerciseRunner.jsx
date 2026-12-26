@@ -90,7 +90,7 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
             automaticLayout: true,
             padding: { top: 12 },
             scrollbar: { alwaysConsumeMouseWheel: false },
-            ariaLabel: `Exercise code, ${file}`,
+            ariaLabel: `Exercise code, ${file}. Press Control M to make the Tab key leave the editor`,
           }}
         />
       </div>
@@ -107,9 +107,9 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
         </span>
       </div>
 
-      <ul className="mt-4 space-y-1">
+      <ul className="mt-4 space-y-1.5">
         {ex.tests.map(t => (
-          <li key={t.id} className={`font-mono text-xs ${results && !results[t.id] ? 'font-bold text-accent' : ''}`}>
+          <li key={t.id} className={`font-mono text-[13px] ${!results ? '' : results[t.id] ? 'text-good' : 'font-bold text-accent'}`}>
             {!results ? '○' : results[t.id] ? '✓' : '✗'} {t.label}
           </li>
         ))}

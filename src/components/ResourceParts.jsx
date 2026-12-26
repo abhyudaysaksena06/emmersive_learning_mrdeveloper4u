@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Rich } from './QuestionList.jsx'
+import Rich from './Rich.jsx'
 
 // The pieces that the resource pages and their search results share.
 

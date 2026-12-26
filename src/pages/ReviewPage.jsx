@@ -5,6 +5,7 @@ import { Reveal } from '../components/fx.jsx'
 import { nextReviewDate, recordReview } from '../lib/progress.js'
 import { formatDay, reviewQueue } from '../lib/review.js'
 import { shuffleAnswers } from '../lib/shuffle.js'
+import { usePageTitle } from '../lib/usePage.js'
 
 const ROUND_SIZE = 10
 
@@ -71,6 +72,7 @@ function ReviewRound({ questions, onNext }) {
 }
 
 export default function ReviewPage() {
+  usePageTitle('Review')
   // The queue is read once per round, so answered questions stay on screen.
   const [round, setRound] = useState(() => ({ id: 0, ...reviewQueue() }))
   const nextRound = () => {
@@ -101,7 +103,7 @@ export default function ReviewPage() {
               ? `Your next question comes back on ${formatDay(round.next)}.`
               : 'You have no missed questions waiting.'}
           </p>
-          <Link to="/learn/git" className="mt-4 inline-block text-accent underline">Go to the courses</Link>
+          <Link to="/learn" className="mt-4 inline-block text-accent underline">Go to the courses</Link>
         </div>
       )}
     </div>

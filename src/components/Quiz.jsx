@@ -4,12 +4,14 @@ import { trackClasses } from '../lib/colors.js'
 import { LESSON_XP, nextReviewDate, passMark } from '../lib/progress.js'
 import { formatDay } from '../lib/review.js'
 import { shuffleAnswers } from '../lib/shuffle.js'
+import { primary } from '../lib/styles.js'
 import QuestionList from './QuestionList.jsx'
 
-export default function Quiz({ questions, color, best, isDone, onResult }) {
+export default function Quiz({ questions, color, best, isDone, onResult, next }) {
   const [options, setOptions] = useState(() => shuffleAnswers(questions))
   const [picked, setPicked] = useState({})
   const [score, setScore] = useState(null)
+  const [earned, setEarned] = useState(false) // did this try complete the lesson?
   const resultRef = useRef(null)
   const tc = trackClasses[color]
 
@@ -24,6 +26,7 @@ export default function Quiz({ questions, color, best, isDone, onResult }) {
     e.preventDefault()
     const missed = questions.filter((q, i) => picked[i] !== q.a[0])
     setScore(questions.length - missed.length)
+    setEarned(!isDone && questions.length - missed.length >= need)
     onResult(missed)
   }
 
@@ -34,8 +37,8 @@ export default function Quiz({ questions, color, best, isDone, onResult }) {
   }
 
   return (
-    <form onSubmit={check} className={`mt-10 rounded-xl border ${tc.border} ${tc.bg} p-6`}>
-      <h2 className={`font-mono text-xs font-bold uppercase tracking-widest ${tc.text}`}>🧠 Quick quiz</h2>
+    <form id="quiz" onSubmit={check} aria-labelledby="quiz-title" className={`mt-10 scroll-mt-32 rounded-xl border ${tc.border} ${tc.bg} p-4 sm:p-6`}>
+      <h2 id="quiz-title" className={`font-mono text-xs font-bold uppercase tracking-widest ${tc.text}`}><span aria-hidden="true">🧠</span> Quick quiz</h2>
       <p className="mt-3 leading-relaxed">
         {isDone
           ? <>You've completed this lesson{best !== undefined && <> · best score {best}/{questions.length}</>}. Retake the quiz any time to practise.</>
@@ -49,12 +52,14 @@ export default function Quiz({ questions, color, best, isDone, onResult }) {
       <div className="mt-6 flex flex-wrap items-center gap-4">
         {checked ? (
           <>
-            <p ref={resultRef} tabIndex={-1} className="font-display font-semibold outline-none">
+            <p ref={resultRef} tabIndex={-1} className="w-full font-display text-lg font-semibold outline-none">
               {score}/{questions.length} right. {passed
                 ? (score === questions.length ? 'Perfect score!' : 'You passed!')
                 : `You need ${need}. Look back at the lesson, then try again.`}
+              {earned && <span className="ml-2 inline-block rounded-full bg-good px-3 py-1 font-mono text-xs text-ink">lesson completed · +{LESSON_XP} XP</span>}
             </p>
-            <button type="button" onClick={retry} className="rounded-lg border border-line bg-panel px-4 py-2 font-mono text-xs transition hover:bg-panel2">
+            {passed && next && <Link to={next.to} className={primary}>{next.label}: {next.title} →</Link>}
+            <button type="button" onClick={retry} className="rounded-lg border border-line bg-panel px-4 py-2.5 font-mono text-xs transition hover:bg-panel2">
               {passed ? 'retake quiz' : 'try again'}
             </button>
           </>
