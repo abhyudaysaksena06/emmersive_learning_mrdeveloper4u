@@ -77,6 +77,8 @@ ${CDN[mode] ?? ''}
   });
   // __quiet is set while React checks restart the app, which would repeat every message
   window.addEventListener('error', e => window.__quiet || send({ type: 'console', level: 'error', text: e.message }));
+  // React reports errors this way; from our own script file they would read "Script error."
+  window.reportError = (e) => console.error(String(e));
   window.addEventListener('unhandledrejection', e => window.__quiet || send({ type: 'console', level: 'error', text: 'Uncaught (in promise) ' + e.reason }));
 
   // Called by every loop and function in the learner's code (see loopGuard.js).
