@@ -97,7 +97,7 @@ export default function PlaygroundPage() {
     setResults({})
     runningRef.current = mission.id
     localStorage.setItem(runningKey(mission.id), '1')
-    setSrcDoc(buildSrcDoc({ files, tests: step.tests, runId: String(runId), mode: mission.mode }))
+    setSrcDoc(buildSrcDoc({ files, tests: step.tests, runId: String(runId), mode: mission.mode, live: true }))
   }, [files, step, mission.id, mission.mode])
 
   // sandbox messages (code missions)
@@ -393,7 +393,7 @@ export default function PlaygroundPage() {
 
       <p className="mt-3 text-center font-mono text-[11px] text-fog">
         phase 1 of 3 · sandbox mode — no installs needed · your work autosaves {user ? 'to your account' : 'in this browser'} · drag the dividers to resize
-        {(mission.mode === 'tailwind' || mission.mode === 'react' || mission.mode === 'module') && ' · this mission loads libraries from a CDN (internet required)'}
+        {(mission.mode === 'tailwind' || mission.mode === 'module') && ' · this mission loads libraries from a CDN (internet required)'}
       </p>
     </div>
   )
