@@ -1,4 +1,7 @@
+import more from './css-more.js'
+
 export default {
+  ...more,
   'syntax-selectors': [
     { q: 'Which selector matches every element with `class="card"`?',
       a: ['`.card`', '`#card`', '`card`', '`:card`'],

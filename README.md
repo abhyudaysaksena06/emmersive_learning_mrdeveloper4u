@@ -16,7 +16,7 @@ npm test         # progress, XP and review rules
 | Route | What it is |
 |---|---|
 | `/` | 3D landing page (drag the floating course cubes) |
-| `/learn/:courseId` | 7 course tracks, 80+ lessons with theory, code, exercises, and a quiz that completes the lesson and earns XP |
+| `/learn/:courseId` | 7 course tracks, 130+ lessons with theory, code, exercises, and a quiz that completes the lesson and earns XP |
 | `/playground` | **Phase 1 sandbox**: 3-pane workspace — mission steps · Monaco editor · live sandboxed preview with console, DOM-tree and event-loop visualizers. Steps unlock only when auto-checked tests pass. |
 | `/review` | Quiz questions you missed, brought back three days later until you get them right |
 | `/practice` | **Phase 3**: guide to keeping exercise solutions in your own Git repo, with links to every exercise |
@@ -47,6 +47,10 @@ An exercise with `starter` and `tests` gets an editor and automatic checks on th
 For HTML and CSS these live in `src/data/checks/<course>.js`; the test format is the one
 `src/playground/missions.js` uses. Exercises without `tests` pay no XP.
 
+A `code` block may carry `demo: { html?, css?, height, phone? }` to show its result below the code in a
+frame without scripts. `html` and `css` default to the block's own code; `phone` is the height on narrow
+screens. An `img` block shows a picture from `public/`.
+
 ## The three learning phases
 
 1. **Sandbox** (`/playground`) — zero setup, micro-steps, auto-graded in the browser.
@@ -71,6 +75,11 @@ notifications, and the lesson JSON schema.
 `examples/job-tracker/` is the finished job application tracker that the JavaScript track ends in: a
 separate Vite and TypeScript app with its own tests. The project lessons quote its code, and `npm test`
 fails if the two drift apart, so change both together.
+
+## The HTML and CSS final projects
+
+`examples/club-site/` is the three-page website the HTML track ends in, and `examples/landing-page/` the
+landing page the CSS track ends in. Their lessons quote these files too, and `npm test` checks that they match.
 
 ## Stack
 

@@ -1,4 +1,7 @@
+import more from './html-more.js'
+
 export default {
+  ...more,
   'first-page': [
     { q: 'Where does the text inside `<title>` appear?',
       a: ['On the browser tab', 'At the top of the page', 'In the page footer', 'Nowhere, it is a comment'],

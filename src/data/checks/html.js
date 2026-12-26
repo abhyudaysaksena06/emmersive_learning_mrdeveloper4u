@@ -35,6 +35,22 @@ export default {
     { id: 'headers', label: 'header cells name the day, topic and minutes columns', expr: `(() => { const t = [...document.querySelectorAll('table th')].map(th => th.textContent.toLowerCase()); return ['day', 'topic', 'minute'].every(w => t.some(x => x.includes(w))) })()` },
     { id: 'rows', label: 'at least two days are filled in', expr: `[...document.querySelectorAll('table tr')].filter(r => r.querySelector('td') && r.cells.length >= 3 && [...r.cells].every(c => c.textContent.trim())).length >= 2` },
   ] },
+  'accessibility': { file, starter: `<h1>City Library</h1>
+<img src="divider.png" />
+
+<h4>Find a book</h4>
+<input id="search" name="search" placeholder="Title or author" />
+<div class="button">Search</div>
+
+<h4>Our reading room</h4>
+<img src="room.jpg" alt="room.jpg" />
+`, tests: [
+    { id: 'button', label: 'Search is a real button', expr: `[...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Search')` },
+    { id: 'headings', label: 'one h1, and no heading level is skipped', expr: `(() => { const h = [...document.querySelectorAll('h1, h2, h3, h4, h5, h6')].map(x => +x.tagName[1]); return h.length === 3 && h[0] === 1 && h.filter(n => n === 1).length === 1 && h.every((n, i) => i === 0 || n <= h[i - 1] + 1) })()` },
+    { id: 'photo', label: 'the photo is described, not named after its file', expr: `(() => { const a = document.querySelector('img[src="room.jpg"]').alt.trim(); return a.length >= 10 && !a.includes('.jpg') })()` },
+    { id: 'decorative', label: 'the decorative line has an empty alt', expr: `document.querySelector('img[src="divider.png"]').getAttribute('alt') === ''` },
+    { id: 'label', label: 'the search field has a visible label', expr: `!!document.querySelector('#search').labels[0]?.textContent.trim()` },
+  ] },
   'head-meta': { file, starter, tests: [
     { id: 'title', label: 'the page has a title', expr: `document.title.trim().length > 0` },
     { id: 'description', label: 'the description says something', expr: `(document.querySelector('meta[name="description"]')?.content.trim().length ?? 0) >= 10` },
