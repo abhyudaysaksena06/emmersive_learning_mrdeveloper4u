@@ -6,6 +6,7 @@
 // A step unlocks only when every test of the previous step passes.
 
 import { jsMissions } from './jsMissions.js'
+import { reactMissions } from './reactMissions.js'
 
 export const missions = [
   {
@@ -225,17 +226,20 @@ export const missions = [
     title: '05 · React',
     type: 'code',
     mode: 'react',
+    track: 'react',
     heading: 'Mission 05 · Think in components',
-    blurb: 'Real JSX compiled in the sandbox (needs internet). Build components, pass props, add state.',
+    blurb: 'Real JSX compiled in the sandbox. Build components, pass props, add state.',
     files: {
       'index.html': `<div id="root"></div>\n\n<style>\n  /* preview styling so your components look like a real app */\n  html { background: #0f1117; }\n  body {\n    margin: 0; min-height: 100vh;\n    display: grid; place-items: center;\n    background: #0f1117; color: #e8ebf4;\n    font-family: system-ui, sans-serif;\n    text-align: center;\n  }\n  h1 { font-size: 2.2rem; margin: 0.3em 0; }\n  p { color: #9aa3b8; }\n  ul { list-style: none; padding: 0; }\n  li { background: #1a2032; margin: 6px auto; padding: 10px 22px; border-radius: 10px; width: fit-content; }\n  button {\n    background: #56d4dd; color: #0f1117; border: 0;\n    padding: 12px 26px; border-radius: 999px;\n    font-size: 1rem; font-weight: 700; cursor: pointer;\n  }\n  button:hover { transform: scale(1.05); }\n</style>\n`,
-      'app.jsx': `// React & ReactDOM are already loaded — no imports needed here.\n// The preview re-runs automatically ~1s after you stop typing.\n\nfunction App() {\n  return <h1>⚛️ edit me in app.jsx</h1>\n}\n\nReactDOM.createRoot(document.getElementById('root')).render(<App />)\n`,
+      'app.jsx': `// The component you export as default is what the preview shows.\n// It runs again about a second after you stop typing.\n\nexport default function App() {\n  return <h1>⚛️ edit me in app.jsx</h1>\n}\n`,
     },
     steps: [
       {
         title: 'Render your first component',
-        text: 'The starter already mounts <App /> into #root. Make it yours: change the h1 text, then add a <p> tagline under it (wrap both in a <div> — JSX needs one root element).',
-        snippet: { file: 'app.jsx', replace: true, code: `function App() {\n  return (\n    <div>\n      <h1>Hello, React!</h1>\n      <p>My first component</p>\n    </div>\n  )\n}\n\nReactDOM.createRoot(document.getElementById('root')).render(<App />)\n` },
+        text: 'The starter already shows <App />. Make it yours: change the h1 text, then add a <p> tagline under it (wrap both in a <div> — JSX needs one root element).',
+        snippet: { file: 'app.jsx', replace: true, code: `export default function App() {\n  return (\n    <div>\n      <h1>Hello, React!</h1>\n      <p>My first component</p>\n    </div>\n  )\n}\n` },
+        hint: "A component returns one root element. Put the h1 and the p inside the same div.",
+        solution: { 'app.jsx': `export default function App() {\n  return (\n    <div>\n      <h1>Hello, React!</h1>\n      <p>My first component</p>\n    </div>\n  )\n}\n` },
         tests: [
           { id: 'mounted', label: '#root contains an <h1>', expr: `!!document.querySelector('#root h1')` },
           { id: 'tagline', label: 'a <p> renders under it', expr: `!!document.querySelector('#root p')` },
@@ -244,7 +248,9 @@ export const missions = [
       {
         title: 'JSX is JavaScript',
         text: 'Inside App, create a const name = "yourname" and render it in the h1 with {curly braces}, plus a <p> that calculates {5 * 25}.',
-        snippet: { file: 'app.jsx', replace: true, code: `function App() {\n  const name = "Ada"\n  return (\n    <div>\n      <h1>Hello, {name}!</h1>\n      <p>XP: {5 * 25}</p>\n    </div>\n  )\n}\n\nReactDOM.createRoot(document.getElementById('root')).render(<App />)\n` },
+        snippet: { file: 'app.jsx', replace: true, code: `export default function App() {\n  const name = "Ada"\n  return (\n    <div>\n      <h1>Hello, {name}!</h1>\n      <p>XP: {5 * 25}</p>\n    </div>\n  )\n}\n` },
+        hint: "Curly braces switch from text to JavaScript. Create the const above the return, and use its name inside braces.",
+        solution: { 'app.jsx': `export default function App() {\n  const name = "Ada"\n  return (\n    <div>\n      <h1>Hello, {name}!</h1>\n      <p>XP: {5 * 25}</p>\n    </div>\n  )\n}\n` },
         tests: [
           { id: 'expr', label: 'the page shows the result of 5 * 25 (125)', expr: `document.querySelector('#root').textContent.includes('125')` },
         ],
@@ -253,14 +259,18 @@ export const missions = [
         title: 'Props & lists',
         text: 'Create a Skill component taking a {name} prop and rendering an <li>. In App, map over ["HTML","CSS","JS"] rendering a <Skill> for each (with key).',
         snippet: { file: 'app.jsx', code: `function Skill({ name }) {\n  return <li>{name}</li>\n}\n\n// inside App's JSX:\n// <ul>{["HTML","CSS","JS"].map(s => <Skill key={s} name={s} />)}</ul>\n` },
+        hint: "The component gets one object with all props, so take name out of it with braces. Inside the list, map returns one Skill for each word, and each needs a key.",
+        solution: { 'app.jsx': `function Skill({ name }) {\n  return <li>{name}</li>\n}\n\nexport default function App() {\n  const name = "Ada"\n  return (\n    <div>\n      <h1>Hello, {name}!</h1>\n      <p>XP: {5 * 25}</p>\n      <ul>{["HTML", "CSS", "JS"].map(s => <Skill key={s} name={s} />)}</ul>\n    </div>\n  )\n}\n` },
         tests: [
           { id: 'list', label: 'a <ul> renders 3 <li> items', expr: `document.querySelectorAll('#root ul li').length === 3` },
         ],
       },
       {
         title: 'Boss check: state',
-        text: 'Add a counter with const [count, setCount] = React.useState(0) and a <button> that increments it. Then render <Counter /> inside App. The checker will click your button twice.',
-        snippet: { file: 'app.jsx', code: `function Counter() {\n  const [count, setCount] = React.useState(0)\n  return <button onClick={() => setCount(count + 1)}>Count: {count}</button>\n}\n// render <Counter /> inside App\n` },
+        text: 'Add a counter with const [count, setCount] = useState(0) and a <button> that increments it. Import useState from "react" on the first line. Then render <Counter /> inside App. The checker will click your button twice.',
+        snippet: { file: 'app.jsx', code: `// first line of the file: import { useState } from 'react'\n\nfunction Counter() {\n  const [count, setCount] = useState(0)\n  return <button onClick={() => setCount(count + 1)}>Count: {count}</button>\n}\n// render <Counter /> inside App\n` },
+        hint: "Never change count directly. Give the button an onClick with a function that calls setCount, and place the counter inside App's div.",
+        solution: { 'app.jsx': `import { useState } from 'react'\n\nfunction Skill({ name }) {\n  return <li>{name}</li>\n}\n\nfunction Counter() {\n  const [count, setCount] = useState(0)\n  return <button onClick={() => setCount(count + 1)}>Count: {count}</button>\n}\n\nexport default function App() {\n  const name = "Ada"\n  return (\n    <div>\n      <h1>Hello, {name}!</h1>\n      <p>XP: {5 * 25}</p>\n      <ul>{["HTML", "CSS", "JS"].map(s => <Skill key={s} name={s} />)}</ul>\n      <Counter />\n    </div>\n  )\n}\n` },
         tests: [
           { id: 'state', label: 'two clicks make the button show 2', expr: `new Promise(res => { const b = document.querySelector('#root button'); if (!b) return res(false); b.click(); setTimeout(() => { document.querySelector('#root button')?.click(); setTimeout(() => res(/\\b2\\b/.test(document.querySelector('#root button')?.textContent)), 60) }, 60) })` },
         ],
@@ -316,6 +326,7 @@ export const missions = [
     ],
   },
   ...jsMissions,
+  ...reactMissions,
 ]
 
 // Names a step in saved progress. It uses the step's first test id, so steps can be

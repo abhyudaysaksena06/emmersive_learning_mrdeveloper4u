@@ -16,7 +16,7 @@ npm test         # progress, XP and review rules
 | Route | What it is |
 |---|---|
 | `/` | 3D landing page (drag the floating course cubes) |
-| `/learn/:courseId` | 7 course tracks, 80+ lessons with theory, code, exercises, and a quiz that completes the lesson and earns XP |
+| `/learn/:courseId` | 7 course tracks, 130+ lessons with theory, code, exercises, and a quiz that completes the lesson and earns XP |
 | `/playground` | **Phase 1 sandbox**: 3-pane workspace — mission steps · Monaco editor · live sandboxed preview with console, DOM-tree and event-loop visualizers. Steps unlock only when auto-checked tests pass. |
 | `/review` | Quiz questions you missed, brought back three days later until you get them right |
 | `/practice` | **Phase 3**: guide to keeping exercise solutions in your own Git repo, with links to every exercise |
@@ -71,6 +71,19 @@ notifications, and the lesson JSON schema.
 `examples/job-tracker/` is the finished job application tracker that the JavaScript track ends in: a
 separate Vite and TypeScript app with its own tests. The project lessons quote its code, and `npm test`
 fails if the two drift apart, so change both together.
+
+## The React final project
+
+`examples/team-dashboard/` works the same way for the React track: a Vite, React and TypeScript app with
+unit, component and browser tests. `src/data/react.test.js` checks that its lessons show the same code.
+
+## How React exercises run
+
+React code in the lessons and the playground runs on React 19 from this site, not from a CDN.
+`npm run build:sandbox` bundles React, React Router, TanStack Query, Zustand and Testing Library into
+`public/sandbox/react.js`; `dev` and `build` do it for you. To offer another package, add it in
+`src/playground/react/runtime.jsx`. That file also explains the `$` helpers that React checks can use,
+such as `$.click('Save')` and `$.sees('Saved')`.
 
 ## Stack
 
