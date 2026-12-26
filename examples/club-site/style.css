@@ -1,0 +1,46 @@
+/* A small stylesheet to start from. The project is about the HTML, so use it as it is,
+   and come back to change it once you have done the CSS track. */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; line-height: 1.6; color: #16302b; background: #fbfaf6; }
+img { display: block; max-width: 100%; height: auto; border-radius: 8px; }
+a { color: #0b5d4e; }
+:focus-visible { outline: 3px solid #d9480f; outline-offset: 3px; }
+
+.skip-link { position: absolute; left: 8px; top: -60px; padding: 8px 16px; background: #16302b; color: #fff; }
+.skip-link:focus { top: 8px; }
+
+.site-header { display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: center; justify-content: space-between; padding: 16px 24px; background: #16302b; }
+.site-header a { color: #fff; text-decoration: none; }
+.site-header nav a:hover, .site-header [aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; }
+.logo { font-weight: 700; }
+.site-header ul { display: flex; gap: 24px; margin: 0; padding: 0; list-style: none; }
+
+main { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
+main:focus { outline: none; }
+h1 { font-size: 2.25rem; line-height: 1.15; }
+main p { max-width: 65ch; }
+
+.button, button { display: inline-block; padding: 12px 24px; border: 0; border-radius: 8px; background: #0b5d4e; color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.button:hover, button:hover { background: #084438; }
+
+details { border-top: 1px solid #c9d3cc; padding: 12px 0; }
+summary { cursor: pointer; font-weight: 600; }
+
+.table-scroll { overflow-x: auto; }
+table { width: 100%; min-width: 34rem; border-collapse: collapse; }
+caption { text-align: left; font-weight: 600; padding-bottom: 8px; }
+th, td { padding: 12px 16px; border-bottom: 1px solid #c9d3cc; text-align: left; }
+
+figure { margin: 0; }
+figcaption, .help { color: #4a5f58; font-size: 0.95rem; }
+
+form { display: grid; gap: 8px; max-width: 32rem; }
+form > label, legend { margin-top: 16px; font-weight: 600; }
+form p { margin: 0; }
+fieldset { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; }
+input:not([type="radio"]), textarea { width: 100%; padding: 12px; border: 1px solid #6b7f77; border-radius: 6px; font: inherit; }
+form button { margin-top: 16px; justify-self: start; }
+
+footer { padding: 24px; background: #e9efe9; }
+footer h2 { margin-top: 0; font-size: 1.1rem; }
+address { font-style: normal; }

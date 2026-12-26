@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Join us | Harbour Road Runners</title>
+    <meta name="description" content="Tell us you are coming to your first run. It is free and takes a minute." />
+    <link rel="icon" href="images/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="site-header">
+      <a class="logo" href="index.html">Harbour Road Runners</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="sessions.html">Sessions</a></li>
+          <li><a href="join.html" aria-current="page">Join us</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <h1>Come to your first run</h1>
+      <p>Fill this in so the run leader knows to look out for you. Fields marked "optional" can stay empty.</p>
+
+      <!-- Replace the action with the address your form service gives you -->
+      <form action="https://example.com/your-form-address" method="post">
+        <label for="name">Your name</label>
+        <input id="name" name="name" autocomplete="name" required />
+
+        <label for="email">Email</label>
+        <p id="email-help" class="help">We only use this to tell you if a run is cancelled.</p>
+        <input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-help" required />
+
+        <fieldset>
+          <legend>Which session will you try?</legend>
+          <label><input type="radio" name="session" value="monday" required /> Monday, 3 km</label>
+          <label><input type="radio" name="session" value="wednesday" /> Wednesday, 6 km</label>
+          <label><input type="radio" name="session" value="saturday" /> Saturday, 5 or 10 km</label>
+        </fieldset>
+
+        <label for="notes">Anything we should know? (optional)</label>
+        <p id="notes-help" class="help">For example an injury, or a friend you are coming with.</p>
+        <textarea id="notes" name="notes" rows="4" aria-describedby="notes-help"></textarea>
+
+        <button type="submit">Tell us you are coming</button>
+      </form>
+    </main>
+
+    <footer>
+      <h2>Find us</h2>
+      <address>
+        The old boathouse, Harbour Road<br />
+        <a href="mailto:hello@example.com">hello@example.com</a>
+      </address>
+    </footer>
+  </body>
+</html>

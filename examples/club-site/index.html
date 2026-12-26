@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Harbour Road Runners | Free running club for beginners</title>
+    <meta name="description" content="A free, friendly running club by the harbour. Three sessions a week for every pace, starting from your very first run." />
+    <meta property="og:title" content="Harbour Road Runners" />
+    <meta property="og:description" content="Free group runs by the harbour, for every pace." />
+    <meta property="og:image" content="https://example.com/images/harbour-1200.jpg" />
+    <link rel="icon" href="images/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="site-header">
+      <a class="logo" href="index.html">Harbour Road Runners</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="index.html" aria-current="page">Home</a></li>
+          <li><a href="sessions.html">Sessions</a></li>
+          <li><a href="join.html">Join us</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <h1>Run with us, at your own pace</h1>
+      <p>We are a free running club that meets by the harbour three times a week. Nobody gets left behind.</p>
+      <p><a class="button" href="join.html">Come to your first run</a></p>
+
+      <img
+        src="images/harbour-600.jpg"
+        srcset="images/harbour-600.jpg 600w, images/harbour-1200.jpg 1200w"
+        sizes="(min-width: 960px) 912px, calc(100vw - 48px)"
+        width="1200" height="600"
+        alt="The harbour path at sunrise, with a lighthouse at the far end"
+        fetchpriority="high"
+      />
+
+      <section aria-labelledby="why">
+        <h2 id="why">Why people join</h2>
+        <ul>
+          <li>It is free, and it stays free</li>
+          <li>Every run has a leader at the front and one at the back</li>
+          <li>There is coffee afterwards</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="questions">
+        <h2 id="questions">Questions we hear a lot</h2>
+        <details name="faq">
+          <summary>I have never run before. Can I come?</summary>
+          <p>Yes. The Monday group mixes walking and running, and most people in it started from zero.</p>
+        </details>
+        <details name="faq">
+          <summary>What should I bring?</summary>
+          <p>Running shoes and water. In winter, bring a light or something bright to wear.</p>
+        </details>
+        <details name="faq">
+          <summary>What if it rains?</summary>
+          <p>We run in rain. If there is a storm warning we cancel by <time datetime="16:00">4 pm</time> and email everyone.</p>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <h2>Find us</h2>
+      <address>
+        The old boathouse, Harbour Road<br />
+        <a href="mailto:hello@example.com">hello@example.com</a>
+      </address>
+    </footer>
+  </body>
+</html>

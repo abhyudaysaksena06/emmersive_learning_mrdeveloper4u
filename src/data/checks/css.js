@@ -22,6 +22,38 @@ export default {
     { id: 'padding', label: 'the padding is at least 12px on every side', expr: `(() => { const s = getComputedStyle(document.querySelector('.profile-card')); return ['Top', 'Right', 'Bottom', 'Left'].every(d => parseFloat(s['padding' + d]) >= 12) })()` },
     { id: 'centered', label: 'the card is centered on a wide page', expr: `(() => { const c = document.querySelector('.profile-card'); document.body.style.width = '3000px'; const b = document.body.getBoundingClientRect(), r = c.getBoundingClientRect(); const ok = Math.abs((r.left - b.left) - (b.right - r.right)) < 2 && r.left - b.left > 50; document.body.style.width = ''; return ok })()` },
   ] },
+  'cascade-specificity': { file,
+    starter: `/* the note should be #1d4ed8 */
+.note { color: #1d4ed8; }
+.content p { color: #64748b; }
+
+/* the active link should be bold */
+.active { font-weight: 700; }
+.link { font-weight: 400; }
+
+/* the link in the box should have the colour of its text */
+.box { color: #be123c; }
+`,
+    html: `<div class="content">\n  <p>A normal paragraph</p>\n  <p class="note">An important note</p>\n</div>\n<a class="link" href="#">Home</a>\n<a class="link active" href="#">Shop</a>\n<div class="box">Text with a <a href="#">link</a></div>`,
+    tests: [
+      { id: 'note', label: 'the note is blue, and the normal paragraph is still grey', expr: `getComputedStyle(document.querySelector('.note')).color === 'rgb(29, 78, 216)' && getComputedStyle(document.querySelector('.content p')).color === 'rgb(100, 116, 139)'` },
+      { id: 'active', label: 'only the active link is bold', expr: `[...document.querySelectorAll('.link')].map(l => getComputedStyle(l).fontWeight).join() === '400,700'` },
+      { id: 'inherit', label: 'the link in the box follows the text', expr: `(() => { const b = document.querySelector('.box'), a = b.querySelector('a'), c = () => getComputedStyle(a).color; const now = c() === 'rgb(190, 18, 60)'; b.style.color = 'rgb(1, 2, 3)'; const follows = c() === 'rgb(1, 2, 3)'; b.style.color = ''; return now && follows })()` },
+      { id: 'clean', label: 'no !important and no ids', expr: `!${rules}.some(r => /!important/.test(r.cssText) || /#/.test(r.selectorText ?? ''))` },
+    ] },
+  'grid': { file, starter,
+    html: `<style>.card { background: #bae6fd; padding: 24px; }</style>\n<div class="gallery">\n  <div class="card">1</div>\n  <div class="card">2</div>\n  <div class="card">3</div>\n  <div class="card">4</div>\n  <div class="card">5</div>\n  <div class="card">6</div>\n</div>`,
+    tests: [
+      { id: 'grid', label: 'the gallery is a grid with a gap', expr: `(() => { const s = getComputedStyle(document.querySelector('.gallery')); return s.display === 'grid' && parseFloat(s.columnGap) > 0 })()` },
+      { id: 'desktop', label: 'on a wide page there are 3 columns', expr: `(() => { const b = document.body; b.style.width = '1400px'; const n = getComputedStyle(document.querySelector('.gallery')).gridTemplateColumns.split(' ').length; b.style.width = ''; return n === 3 })()` },
+      { id: 'reflow', label: 'in a narrow space there are fewer columns, with no media query for them', expr: `(() => { const g = document.querySelector('.gallery'); g.style.width = '480px'; const n = getComputedStyle(g).gridTemplateColumns.split(' ').length; g.style.width = ''; return n === 2 })()` },
+      { id: 'span', label: 'the first card spans 2 columns, only on screens with room for it', expr: `(() => { const all = [...document.styleSheets].flatMap(s => [...s.cssRules]); const spans = r => /span 2|1 \\/ 3/.test(r.cssText); return all.some(r => r instanceof CSSMediaRule && spans(r)) && !all.some(r => r instanceof CSSStyleRule && spans(r)) })()` },
+    ] },
+  'responsive': { file, starter, html: card, tests: [
+    { id: 'base', label: 'without a media query the card fills the width', expr: `(() => { const top = [...document.styleSheets].flatMap(s => [...s.cssRules]).filter(r => r instanceof CSSStyleRule && r.selectorText.includes('.profile-card')); return top.length > 0 && !top.some(r => /px|rem|em/.test(r.style.width) || r.style.maxWidth) })()` },
+    { id: 'side', label: 'there is space on both sides', expr: `(() => { const b = getComputedStyle(document.body), c = getComputedStyle(document.querySelector('.profile-card')); return parseFloat(b.paddingLeft) + parseFloat(b.marginLeft) >= 12 && document.documentElement.scrollWidth <= document.documentElement.clientWidth })()` },
+    { id: 'query', label: 'from 480px, the card is 320px wide', expr: `[...document.styleSheets].flatMap(s => [...s.cssRules]).some(r => r instanceof CSSMediaRule && /min-width:\\s*480px|width\\s*>=\\s*480px/.test(r.conditionText) && [...r.cssRules].some(x => x.selectorText.includes('.profile-card') && (x.style.width === '320px' || x.style.maxWidth === '320px')))` },
+  ] },
   'units-display': { file, starter,
     html: `<header>My site</header>\n<div class="profile-card">\n  <span class="badge">NEW</span>\n  <h2>Ada Lovelace</h2>\n  <p>Learning CSS one box at a time.</p>\n</div>`,
     tests: [

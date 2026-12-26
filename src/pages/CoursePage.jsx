@@ -43,6 +43,22 @@ function Explain({ items }) {
   )
 }
 
+// The result of a code block. `html` and `css` default to the block's own code, so a
+// lesson only supplies the other half. No scripts run in here, so the frame cannot size
+// itself: `height` is for wide screens and `phone` for narrow ones, where text wraps more.
+// The base keeps "#" links inside the demo instead of loading this app in the frame.
+function LiveResult({ b }) {
+  const { html = b.code, css = b.lang === 'css' ? b.code : '', height = 160, phone = height } = b.demo
+  return (
+    <figure className="my-4">
+      <figcaption className="mb-1.5 font-mono text-xs text-fog">live result, try it</figcaption>
+      <iframe title="Live result of the code above" sandbox="allow-forms" loading="lazy"
+        className="h-(--phone) w-full rounded-lg border border-line bg-white sm:h-(--wide)" style={{ '--phone': `${phone}px`, '--wide': `${height}px` }}
+        srcDoc={`<!DOCTYPE html><html lang="en"><base href="about:srcdoc"><meta name="viewport" content="width=device-width"><style>body{font-family:system-ui,sans-serif;margin:16px;color:#1e293b}</style><style>${css}</style>${html}`} />
+    </figure>
+  )
+}
+
 // "Commit — a saved snapshot": the term being explained stands out
 function ListItem({ text }) {
   const at = text.indexOf(' — ')
@@ -59,7 +75,16 @@ function Block({ b }) {
       <>
         <CodeBlock code={b.code} lang={b.lang} file={b.file} />
         {b.explain && <Explain items={b.explain} />}
+        {b.demo && <LiveResult b={b} />}
       </>
+    )
+    case 'img': return (
+      <figure className="my-4">
+        <a href={b.src} target="_blank" rel="noreferrer" aria-label={`${b.alt} (opens full size in a new tab)`}>
+          <img src={b.src} alt={b.alt} width={b.width} height={b.height} loading="lazy" className="h-auto rounded-lg border border-line" />
+        </a>
+        <figcaption className="mt-1.5 font-mono text-xs text-fog">{b.caption}</figcaption>
+      </figure>
     )
     case 'list': return (
       <ul className="mt-4 max-w-[70ch] space-y-2.5">

@@ -115,6 +115,9 @@ Refund from the Razorpay dashboard; a full refund ends the learner's access.
 `supabase/reports/tester-journeys.sql` shows how far each person in a test group got and what they
 started but never passed. Run it in the Supabase SQL Editor, and only for people who agreed to it.
 Type their email addresses there. Never save them in this repository, because it is public.
+A `code` block may carry `demo: { html?, css?, height, phone? }` to show its result below the code in a
+frame without scripts. `html` and `css` default to the block's own code; `phone` is the height on narrow
+screens. An `img` block shows a picture from `public/`.
 
 ## The three learning phases
 
@@ -167,6 +170,10 @@ React code in the lessons and the playground runs on React 19 from this site, no
 `public/sandbox/react.js`; `dev` and `build` do it for you. To offer another package, add it in
 `src/playground/react/runtime.jsx`. That file also explains the `$` helpers that React checks can use,
 such as `$.click('Save')` and `$.sees('Saved')`.
+## The HTML and CSS final projects
+
+`examples/club-site/` is the three-page website the HTML track ends in, and `examples/landing-page/` the
+landing page the CSS track ends in. Their lessons quote these files too, and `npm test` checks that they match.
 
 ## Stack
 
