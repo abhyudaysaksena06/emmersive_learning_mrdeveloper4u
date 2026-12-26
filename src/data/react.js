@@ -8,6 +8,7 @@ import { tanstackQuery, queryMutations, errorsSuspense, optimisticUi } from './r
 import { tsProps, tsHooks, tsData } from './react/typescript.js'
 import { accessibleComponents, testingComponents, testingAsync, debuggingReact, slowRenders, codeSplitting } from './react/quality.js'
 import { envDeploy, nextjsIntro, interviewReact } from './react/ship.js'
+import { dashboardPlan, dashboardData, dashboardList, dashboardEdit, dashboardShip } from './react/project.js'
 
 export default {
   id: 'react',
@@ -56,6 +57,10 @@ export default {
     {
       title: 'Ship & get hired',
       lessons: [envDeploy, nextjsIntro, interviewReact],
+    },
+    {
+      title: 'Final project: team dashboard',
+      lessons: [dashboardPlan, dashboardData, dashboardList, dashboardEdit, dashboardShip],
     },
   ],
 }
