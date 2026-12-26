@@ -6,6 +6,7 @@ import { LESSON_XP, loadProgress, recordQuiz, recordSteps, courseCompletion } fr
 import { reviewQueue } from '../lib/review.js'
 import CodeBlock from '../components/CodeBlock.jsx'
 import ExerciseRunner from '../components/ExerciseRunner.jsx'
+import GitExercise from '../components/GitExercise.jsx'
 import Quiz from '../components/Quiz.jsx'
 import { TrackLogo } from '../lib/logos.jsx'
 
@@ -38,6 +39,9 @@ function Block({ b }) {
   switch (b.t) {
     case 'h': return <h3 className="mt-8 font-display text-xl font-bold">{b.text}</h3>
     case 'p': return <p className="mt-4 leading-relaxed text-paper/90">{b.text}</p>
+    case 'link': return (
+      <p className="mt-4"><a href={b.href} download={b.download} target={b.download ? undefined : '_blank'} rel="noreferrer" className="text-accent underline">{b.text}</a></p>
+    )
     case 'code': return (
       <>
         <CodeBlock code={b.code} lang={b.lang} file={b.file} />
@@ -71,7 +75,8 @@ function Exercise({ ex, color, lessonKey, isPassed, onPass }) {
     <div className={`mt-10 rounded-xl border ${tc.border} ${tc.bg} p-6`}>
       <p className={`font-mono text-xs font-bold uppercase tracking-widest ${tc.text}`}>⌨️ Exercise</p>
       <p className="mt-3 leading-relaxed">{ex.task}</p>
-      {ex.tests && <ExerciseRunner ex={ex} lessonKey={lessonKey} color={color} isPassed={isPassed} onPass={onPass} />}
+      {ex.sim && <GitExercise ex={ex} lessonKey={lessonKey} isPassed={isPassed} onPass={onPass} />}
+      {ex.tests && !ex.sim && <ExerciseRunner ex={ex} lessonKey={lessonKey} color={color} isPassed={isPassed} onPass={onPass} />}
       <div className="mt-5 flex flex-wrap gap-3">
         <button onClick={() => setShowHint(v => !v)} className="rounded-lg border border-line bg-panel px-4 py-2 font-mono text-xs transition hover:bg-panel2">
           {showHint ? 'hide hint' : 'need a hint?'}

@@ -1,0 +1,6 @@
+:root { color-scheme: light dark; font: 1.125rem/1.6 system-ui, sans-serif; }
+main { max-width: 38rem; margin: 0 auto; padding: 2rem 1rem; }
+label { display: block; font-weight: 600; }
+input { width: 100%; box-sizing: border-box; padding: 0.6rem; font: inherit; }
+dt { margin-top: 1.25rem; font-weight: 700; }
+dd { margin: 0; }

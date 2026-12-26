@@ -1,0 +1,5 @@
+[
+  { "term": "branch", "meaning": "A movable name for a line of commits." },
+  { "term": "commit", "meaning": "A snapshot of the project, with a message and an author." },
+  { "term": "merge", "meaning": "Joining the work of two branches." }
+]
