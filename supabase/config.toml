@@ -1,0 +1,14 @@
+project_id = "immersive-learning"
+
+# Each function checks its callers itself; see functions/_shared/server.js.
+[functions.pay]
+verify_jwt = false
+entrypoint = "./functions/pay/index.js"
+
+[functions.pay-webhook]
+verify_jwt = false
+entrypoint = "./functions/pay-webhook/index.js"
+
+[functions.certificate]
+verify_jwt = false
+entrypoint = "./functions/certificate/index.js"

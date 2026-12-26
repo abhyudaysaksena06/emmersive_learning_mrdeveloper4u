@@ -159,3 +159,11 @@ body::before {
   .lesson-enter { animation: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/* ── printing a certificate: only the certificate, on one landscape page ── */
+@media print {
+  body:has(.certificate) :is(header, footer, .scroll-progress) { display: none; }
+  body:has(.certificate) { print-color-adjust: exact; background: none; }
+  body:has(.certificate)::before { display: none; }
+  @page { size: landscape; margin: 12mm; }
+}

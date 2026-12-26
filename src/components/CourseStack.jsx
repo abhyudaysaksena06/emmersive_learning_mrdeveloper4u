@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion'
+import { isPaidTrack, plan } from '../../supabase/functions/_shared/plan.js'
 import { courses, lessonCount } from '../data/index.js'
 import { courseCompletion } from '../lib/progress.js'
 import { TRACK_LOGOS, BrandLogo } from '../lib/logos.jsx'
@@ -175,7 +176,7 @@ export default function CourseStack() {
       name: c.name,
       tagline: c.tagline,
       level: c.level,
-      meta: `${lessonCount(c)} lessons`,
+      meta: `${lessonCount(c)} lessons${plan.onSale ? (isPaidTrack(c.id) ? ' · full access' : ' · free') : ''}`,
       pct: courseCompletion(c.id, lessonCount(c)),
       to: `/learn/${c.id}`,
       cta: 'Start the track',
