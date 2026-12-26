@@ -16,14 +16,20 @@ npm test         # progress, XP and review rules
 | Route | What it is |
 |---|---|
 | `/` | 3D landing page (drag the floating course cubes) |
-| `/learn/:courseId` | 7 course tracks, 80+ lessons with theory, code, exercises, and a quiz that completes the lesson and earns XP |
+| `/learn` | All courses in order, with the learner's progress and a button to carry on |
+| `/learn/:courseId` | Opens the lesson the learner is up to. 7 course tracks, 80+ lessons with theory, code, exercises, and a quiz that completes the lesson and earns XP |
 | `/playground` | **Phase 1 sandbox**: 3-pane workspace — mission steps · Monaco editor · live sandboxed preview with console, DOM-tree and event-loop visualizers. Steps unlock only when auto-checked tests pass. |
 | `/quizzes` | Ready-made quizzes to play for fun, one question at a time. They pay no XP |
 | `/review` | Quiz questions you missed, brought back three days later until you get them right |
 | `/practice` | **Phase 3**: guide to keeping exercise solutions in your own Git repo, with links to every exercise |
 | `/ai` | AI × development workflow with copy-paste prompts |
 
-Progress lives in `localStorage`, so no account is needed. `src/lib/progress.js` describes its shape.
+Progress lives in `localStorage`, so no account is needed. `src/lib/progress.js` describes its shape,
+and `src/lib/next.js` decides which lesson "Continue" opens.
+
+Colors are the tokens at the top of `src/index.css`, once for the light theme and once for the dark one.
+Every text color there has a contrast of at least 4.5 against `ink` and `panel`; keep that when changing one.
+In lesson text, `` `backticks` `` show as inline code, and code blocks get their syntax colors from `lang` or the file name.
 
 ## Accounts
 
