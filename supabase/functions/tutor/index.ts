@@ -1,8 +1,11 @@
 // The AI tutor. Reads a signed-in learner's code for one exercise and returns a
-// hint. The Anthropic key lives in the project's secrets and never reaches the browser.
-import Anthropic from '@anthropic-ai/sdk'
+// hint. It runs on Groq's free plan; the key lives in the project's secrets and
+// never reaches the browser. Whenever this returns an error, the page shows the
+// task's written hint instead.
 import { withSupabase } from '@supabase/server'
 import { buildPrompt, givesAnswer, readWork, REWRITE, SYSTEM } from './hint.js'
+
+type Work = Exclude<ReturnType<typeof readWork>, string>
 
 const setting = (name: string, fallback: number) => {
   const value = parseInt(Deno.env.get(name) ?? '', 10)
@@ -10,26 +13,31 @@ const setting = (name: string, fallback: number) => {
 }
 const fail = (error: string, status: number) => Response.json({ error }, { status })
 
-async function writeHint(client: Anthropic, work: Exclude<ReturnType<typeof readWork>, string>) {
-  const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: 'user', content: buildPrompt(work) }]
+async function writeHint(apiKey: string, work: Work) {
+  const messages = [{ role: 'system', content: SYSTEM }, { role: 'user', content: buildPrompt(work) }]
   for (let attempt = 0; attempt < 2; attempt++) {
-    const response = await client.beta.messages.create({
-      model: Deno.env.get('TUTOR_MODEL') || 'claude-opus-5-6',
-      max_tokens: 4000,
-      output_config: { effort: 'low' },
-      // another model answers if a safety filter declines harmless beginner code
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
-      system: SYSTEM,
-      messages,
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: Deno.env.get('TUTOR_MODEL') || 'openai/gpt-oss-120b',
+        messages,
+        reasoning_effort: 'low',
+        include_reasoning: false,
+        max_completion_tokens: 2000,
+      }),
+      signal: AbortSignal.timeout(20_000),
     })
-    if (response.stop_reason !== 'end_turn') {
-      console.warn('No hint', response.stop_reason)
+    // 429 means the free plan's limit is used up for this minute or this day
+    if (!response.ok) throw new Error(`Groq answered ${response.status}: ${(await response.text()).slice(0, 300)}`)
+    const choice = (await response.json()).choices?.[0]
+    const hint = (choice?.message?.content ?? '').trim()
+    if (choice?.finish_reason !== 'stop' || !hint) {
+      console.warn('No hint', choice?.finish_reason)
       return null
     }
-    const hint = response.content.map(b => b.type === 'text' ? b.text : '').join('').trim()
-    if (hint && !givesAnswer(hint, work)) return hint
-    messages.push({ role: 'assistant', content: response.content }, { role: 'user', content: REWRITE })
+    if (!givesAnswer(hint, work)) return hint
+    messages.push({ role: 'assistant', content: hint }, { role: 'user', content: REWRITE })
   }
   console.warn('No hint: both tries contained code')
   return null
@@ -38,7 +46,7 @@ async function writeHint(client: Anthropic, work: Exclude<ReturnType<typeof read
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
     if (req.method !== 'POST') return fail('bad_request', 405)
-    const apiKey = Deno.env.get('ANTHROPIC_API_KEY')
+    const apiKey = Deno.env.get('GROQ_API_KEY')
     if (!apiKey) return fail('off', 503)
 
     const work = readWork(await req.json().catch(() => null))
@@ -47,7 +55,7 @@ export default {
     const { data: taken, error } = await ctx.supabaseAdmin.rpc('take_tutor_hint', {
       learner: ctx.userClaims!.id,
       daily_limit: setting('TUTOR_DAILY_HINTS', 10),
-      monthly_limit: setting('TUTOR_MONTHLY_HINTS', 1000),
+      monthly_limit: setting('TUTOR_MONTHLY_HINTS', 3000),
     })
     if (error) {
       console.error('Could not count the hint', error)
@@ -56,13 +64,12 @@ export default {
     if (taken.limit) return fail(taken.limit, 429)
 
     try {
-      const hint = await writeHint(new Anthropic({ apiKey, timeout: 30_000, maxRetries: 1 }), work)
-      // still counted: the model was paid for even though nothing usable came back
+      const hint = await writeHint(apiKey, work)
+      // still counted, because it used up some of the free plan
       if (!hint) return fail('no_hint', 502)
       return Response.json({ hint, left: taken.left })
     } catch (e) {
-      // the learner got nothing and it cost nothing, so give the hint back
-      console.error('The model call failed', e instanceof Anthropic.APIError ? `${e.status} ${e.message}` : e)
+      console.error('The model call failed', e)
       await ctx.supabaseAdmin.from('tutor_hints').delete().eq('id', taken.id)
       return fail('failed', 502)
     }

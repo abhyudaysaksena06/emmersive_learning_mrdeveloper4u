@@ -272,7 +272,7 @@ export default function PlaygroundPage() {
                           )
                         })}
                       </div>
-                      {!isTerminal && <TutorHint key={stepKey(mission, s)} getWork={getWork} passed={allPass} />}
+                      {!isTerminal && <TutorHint key={stepKey(mission, s)} getWork={getWork} passed={allPass} written={s.hint} offerWritten />}
                     </>
                   )}
                 </li>

@@ -48,7 +48,7 @@ test('pasting the real answer to any task is caught', () => {
 test('what a browser sends is trimmed, and unusable requests are refused', () => {
   assert.equal(readWork(null), 'bad_request')
   assert.equal(readWork({ task: 'x', files: [] }), 'bad_request')
-  assert.equal(readWork({ task: 'x', files: [{ name: 'a', code: 'y'.repeat(20_001) }] }), 'too_long')
+  assert.equal(readWork({ task: 'x', files: [{ name: 'a', code: 'y'.repeat(12_001) }] }), 'too_long')
   assert.equal(readWork({ task: 'x', files: [{ name: 'a', code: '' }], logs: Array(50).fill('z') }).logs.length, 10)
 })
 
@@ -58,4 +58,12 @@ test('each hint is more direct than the last, up to level 3', () => {
   assert.match(prompt(['a']), /level 2 hint/)
   assert.match(prompt(['a', 'b', 'c']), /level 3 hint/)
   assert.match(prompt([]), /FAILS: the card is centered/)
+})
+
+test('every code step has a written hint, and none gives the answer away', () => {
+  for (const m of missions.filter(m => m.type === 'code')) for (const s of m.steps) {
+    assert.ok(s.hint, `${m.id}: ${s.title} has no hint`)
+    const w = readWork({ task: s.text, files: Object.entries(m.files).map(([name, code]) => ({ name, code })) })
+    assert.equal(givesAnswer(s.hint, w), false, `${m.id}: ${s.title}`)
+  }
 })

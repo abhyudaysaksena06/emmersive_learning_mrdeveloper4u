@@ -1,7 +1,7 @@
 // What the tutor is told, what it is sent, and the check that keeps answers
 // out of its hints. Plain JavaScript with no imports, so `npm test` covers it.
 
-const MAX_CODE = 20_000
+const MAX_CODE = 12_000 // Groq's free plan reads about 8,000 tokens a minute
 
 export const SYSTEM = `You are the tutor on a website that teaches web development to beginners. A learner is stuck on one small coding task. You see the task, the automatic checks, the learner's own code and any console output. Write one hint that helps them find the next step themselves.
 

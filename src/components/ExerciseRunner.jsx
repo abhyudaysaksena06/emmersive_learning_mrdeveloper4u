@@ -123,7 +123,7 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
         ))}
       </ul>
 
-      <TutorHint key={lessonKey} getWork={getWork} passed={!!passedNow} />
+      <TutorHint key={lessonKey} getWork={getWork} passed={!!passedNow} written={ex.hint} />
 
       {srcDoc && (
         // the frame always exists while running, since the checks happen inside it
