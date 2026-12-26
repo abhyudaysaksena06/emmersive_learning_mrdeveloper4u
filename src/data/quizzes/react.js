@@ -1,4 +1,7 @@
+import more from './react-more.js'
+
 export default {
+  ...more,
   'vite-setup': [
     { q: 'What does `npm run dev` do?',
       a: ['Starts a local server that updates as you save', 'Creates the optimized `dist/` folder', 'Installs the project\'s packages', 'Puts your site on the internet'],
@@ -20,17 +23,6 @@ export default {
     { q: 'You want to return two sibling elements without an extra div. What do you use?',
       a: ['A fragment: `<>...</>`', 'Two `return` lines', 'A comma between them', '`className` on both'],
       why: 'A component returns one root. A fragment groups elements without adding one to the page.' },
-  ],
-  'props': [
-    { q: 'Which way do props flow?',
-      a: ['From parent to child', 'From child to parent', 'Both ways', 'Between siblings'],
-      why: 'The parent passes them in and the child only reads them.' },
-    { q: 'Why does each item in a `.map()` list need a `key`?',
-      a: ['So React can track items between renders', 'So the item can be styled', 'So the list is sorted', 'So the child can read `props.key`'],
-      why: 'Keys tell React which item is which when the list changes.' },
-    { q: 'Which makes the best `key`?',
-      a: ['A stable id from the data', 'The array index', '`Math.random()`', 'The same text for every item'],
-      why: 'An id follows its item when the list is reordered. An index does not, and a random key changes every render.' },
   ],
   'usestate': [
     { q: 'You write `count++` instead of using `setCount`. What happens on screen?',
