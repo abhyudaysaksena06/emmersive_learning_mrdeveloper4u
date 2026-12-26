@@ -1,5 +1,5 @@
 import { Routes, Route, useLocation } from 'react-router-dom'
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import Navbar from './components/Navbar.jsx'
 import Footer from './components/Footer.jsx'
 import { ScrollProgress } from './components/fx.jsx'
@@ -11,6 +11,8 @@ import PlaygroundPage from './pages/PlaygroundPage.jsx'
 import ReviewPage from './pages/ReviewPage.jsx'
 import AccountPage from './pages/AccountPage.jsx'
 import { startAccount } from './lib/account.js'
+
+const PlaygroundWorkspace = lazy(() => import('./pages/PlaygroundWorkspace.jsx'))
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -33,6 +35,7 @@ export default function App() {
           <Route path="/ai" element={<AIPage />} />
           <Route path="/practice" element={<PracticePage />} />
           <Route path="/playground" element={<PlaygroundPage />} />
+          <Route path="/playground/:itemId" element={<Suspense fallback={<p role="status" className="p-10 text-center">Opening…</p>}><PlaygroundWorkspace /></Suspense>} />
           <Route path="/review" element={<ReviewPage />} />
           <Route path="/account" element={<AccountPage />} />
         </Routes>

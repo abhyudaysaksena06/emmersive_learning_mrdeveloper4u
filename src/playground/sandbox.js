@@ -97,6 +97,9 @@ ${LIBRARY[mode] ?? ''}
       orig(...args);
     };
   });
+  // Pop-ups are blocked in the frame, so show their text instead of nothing.
+  window.alert = (text) => window.__quiet || send({ type: 'console', level: 'info', text: 'alert: ' + text });
+
   // __quiet is set while React checks restart the app, which would repeat every message
   window.addEventListener('error', e => window.__quiet || send({ type: 'console', level: 'error', text: e.message, ...placeOf(e.error, e.lineno) }));
   window.addEventListener('unhandledrejection', e => window.__quiet || send({ type: 'console', level: 'error', text: 'Uncaught (in promise) ' + e.reason, ...placeOf(e.reason) }));
