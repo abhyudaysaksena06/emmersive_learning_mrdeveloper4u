@@ -155,6 +155,19 @@ notifications, and the lesson JSON schema.
 separate Vite and TypeScript app with its own tests. The project lessons quote its code, and `npm test`
 fails if the two drift apart, so change both together.
 
+## The React final project
+
+`examples/team-dashboard/` works the same way for the React track: a Vite, React and TypeScript app with
+unit, component and browser tests. `src/data/react.test.js` checks that its lessons show the same code.
+
+## How React exercises run
+
+React code in the lessons and the playground runs on React 19 from this site, not from a CDN.
+`npm run build:sandbox` bundles React, React Router, TanStack Query, Zustand and Testing Library into
+`public/sandbox/react.js`; `dev` and `build` do it for you. To offer another package, add it in
+`src/playground/react/runtime.jsx`. That file also explains the `$` helpers that React checks can use,
+such as `$.click('Save')` and `$.sees('Saved')`.
+
 ## Stack
 
 Vite · React 19 · Tailwind CSS v4 · Three.js · react-router · @monaco-editor/react
