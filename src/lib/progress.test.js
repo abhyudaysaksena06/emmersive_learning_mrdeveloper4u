@@ -2,7 +2,7 @@ import { beforeEach, mock, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { courses, flatLessons } from '../data/index.js'
 import { missions, stepKey } from '../playground/missions.js'
-import { loadProgress, mergeProgress, nextReviewDate, recordQuiz, recordReview, recordSteps, replaceProgress, reviewKey } from './progress.js'
+import { loadProgress, mergeProgress, nextReviewDate, recordFun, recordQuiz, recordReview, recordSteps, replaceProgress, reviewKey } from './progress.js'
 import { reviewQueue } from './review.js'
 
 const store = new Map()
@@ -61,6 +61,14 @@ test('a missed question comes back on the third morning, and a right answer clea
   assert.deepEqual(reviewQueue(), { due: [], next: null })
 })
 
+test('a fun quiz keeps the best score and pays no XP', () => {
+  recordFun('git-rescue', 7)
+  const p = recordFun('git-rescue', 4)
+  assert.equal(p.fun['git-rescue'], 7)
+  assert.equal(p.xp, 0)
+  assert.deepEqual(p.review, {})
+})
+
 test('a question that no longer exists is skipped', () => {
   recordReview({ 'git/gone#Old question?': false })
   assert.deepEqual(reviewQueue(), { due: [], next: null })
@@ -81,11 +89,11 @@ test('every playground step has its own key', () => {
 })
 
 test('merging two devices keeps the best of both and gives the same answer either way round', () => {
-  const laptop = { done: { 'css/a': 5, 'css/b': 9 }, quiz: { 'css/a': 2 }, steps: { 'm/x': 4 }, review: { q: { due: 50, at: 1 } } }
-  const phone = { done: { 'css/a': 3 }, quiz: { 'css/a': 3, 'css/c': 1 }, steps: {}, review: { q: { due: null, at: 2 } } }
+  const laptop = { done: { 'css/a': 5, 'css/b': 9 }, quiz: { 'css/a': 2 }, steps: { 'm/x': 4 }, review: { q: { due: 50, at: 1 } }, fun: { 'git-rescue': 9 } }
+  const phone = { done: { 'css/a': 3 }, quiz: { 'css/a': 3, 'css/c': 1 }, steps: {}, review: { q: { due: null, at: 2 } }, fun: { 'git-rescue': 6 } }
   const merged = mergeProgress(laptop, phone)
   assert.deepEqual(merged, {
-    done: { 'css/a': 3, 'css/b': 9 }, quiz: { 'css/a': 3, 'css/c': 1 }, steps: { 'm/x': 4 }, review: { q: { due: null, at: 2 } },
+    done: { 'css/a': 3, 'css/b': 9 }, quiz: { 'css/a': 3, 'css/c': 1 }, steps: { 'm/x': 4 }, review: { q: { due: null, at: 2 } }, fun: { 'git-rescue': 9 },
   })
   assert.deepEqual(mergeProgress(phone, laptop), merged)
   assert.equal(replaceProgress(merged).xp, 60)

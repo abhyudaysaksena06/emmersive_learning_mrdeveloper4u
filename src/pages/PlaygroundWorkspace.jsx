@@ -8,6 +8,7 @@ import { downloadPage } from '../playground/download.js'
 import { useSandbox } from '../playground/useSandbox.js'
 import { courseMap } from '../data/index.js'
 import { STEP_XP, loadProgress, recordSteps } from '../lib/progress.js'
+import { usePageTitle } from '../lib/usePage.js'
 import { useAccount } from '../lib/account.js'
 import DomTreeViz from '../components/DomTreeViz.jsx'
 import EventLoopViz from '../components/EventLoopViz.jsx'
@@ -59,6 +60,7 @@ function Workspace({ item }) {
   const panesRef = useRef(null)
   const editorRef = useRef(null)
   const track = courseMap[item.track]
+  usePageTitle(item.kind === 'project' ? state.name || item.heading : item.title)
 
   const isTerminal = item.type === 'terminal'
   const isProject = item.kind === 'project'
@@ -379,7 +381,7 @@ function Workspace({ item }) {
 function StepBar({ isTerminal, allPass, finished, checking, asked, helped, next, item, onCheck, onNext, onAgain, onKeep }) {
   if (finished) return (
     <div>
-      <p role="status" className="font-display font-bold text-js">
+      <p role="status" className="font-display font-bold text-good">
         ✓ {item.kind === 'mission' ? 'Mission complete!' : 'Solved!'}
         {helped && <span className="font-body text-sm font-normal text-paper"> You had the solution open, so try it once more from memory.</span>}
       </p>

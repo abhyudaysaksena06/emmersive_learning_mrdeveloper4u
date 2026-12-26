@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { meaningOf } from '../../playground/diagnose.js'
 
 const MARK = { input: '›', result: '←', error: '✗', warn: '!', log: ' ', info: ' ' }
-const TONE = { error: 'text-[#f2a08a]', warn: 'text-[#e8c37a]', input: 'text-[#a99b87]', result: 'text-[#b8d3a8]' }
+const TONE = { error: 'text-[#f2a08a]', warn: 'text-[#e8c37a]', input: 'text-[#a89a86]', result: 'text-[#b8d3a8]' }
 
 function Place({ place, onJump }) {
   if (!place.file) return null
@@ -49,7 +49,7 @@ export default function Console({ logs, problems, onJump, onEvaluate, onClear })
             <Place place={p} onJump={onJump} />
           </p>
         ))}
-        {!logs.length && !problems.length && <p className="text-[#a99b87]">Anything you console.log shows up here.</p>}
+        {!logs.length && !problems.length && <p className="text-[#a89a86]">Anything you console.log shows up here.</p>}
         {logs.map((l, i) => {
           const meaning = l.level === 'error' && meaningOf(l.text)
           return (
@@ -69,8 +69,8 @@ export default function Console({ logs, problems, onJump, onEvaluate, onClear })
         <input value={input} onChange={e => setInput(e.target.value)} onKeyDown={onKeyDown}
           aria-label="Try a line of JavaScript" placeholder="try a line of JavaScript, like 2 + 2"
           autoComplete="off" autoCapitalize="off" spellCheck={false}
-          className="min-w-0 flex-1 bg-transparent py-2 text-base outline-none placeholder:text-[#a99b87] lg:text-[13px]" />
-        <button type="button" onClick={onClear} className="py-2 text-xs text-[#a99b87] hover:text-white">clear</button>
+          className="min-w-0 flex-1 bg-transparent py-2 text-base outline-none placeholder:text-[#a89a86] lg:text-[13px]" />
+        <button type="button" onClick={onClear} className="py-2 text-xs text-[#a89a86] hover:text-white">clear</button>
       </form>
     </div>
   )

@@ -17,7 +17,7 @@ export default function Checks({ tests, results, asked }) {
         const failed = asked && r && !r.pass
         const reason = failed && why(r)
         return (
-          <li key={t.id} className={`flex gap-2 text-[13px] leading-snug ${failed ? 'font-bold text-accent' : r?.pass ? 'font-bold' : ''}`}>
+          <li key={t.id} className={`flex gap-2 text-[13px] leading-snug ${failed ? 'font-bold text-accent' : r?.pass ? 'font-bold text-good' : ''}`}>
             <span aria-hidden="true" className="font-mono">{r?.pass ? '✓' : failed ? '✗' : '○'}</span>
             <span className="min-w-0">
               <span className="sr-only">{r?.pass ? 'Passed: ' : failed ? 'Not yet: ' : 'To do: '}</span>

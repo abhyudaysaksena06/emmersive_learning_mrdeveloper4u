@@ -3,6 +3,7 @@ import CodeBlock from '../components/CodeBlock.jsx'
 import { Reveal } from '../components/fx.jsx'
 import { courses, flatLessons } from '../data/index.js'
 import { TrackLogo } from '../lib/logos.jsx'
+import { usePageTitle } from '../lib/usePage.js'
 
 const folderOf = (course, i) => `${String(i + 1).padStart(2, '0')}-${course.id}`
 
@@ -23,6 +24,7 @@ git commit -m "Solve the flexbox navbar exercise"
 git push`
 
 export default function PracticePage() {
+  usePageTitle('Practice')
   return (
     <div className="mx-auto max-w-4xl px-6 py-14">
       <Reveal>

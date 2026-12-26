@@ -13,7 +13,7 @@ export function TitleText({ fill }) {
 
 export default function InkTitle() {
   return (
-    <div className="relative mt-8 w-full">
+    <div className="relative mt-5 w-full">
       <h1 className="sr-only">Immersive Learning</h1>
       <svg data-ink-title viewBox="0 0 1200 470" className="w-full select-none" aria-hidden="true">
         <TitleText fill="var(--color-paper)" />

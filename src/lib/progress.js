@@ -1,9 +1,10 @@
-// Learner progress, kept in localStorage as four maps:
+// Learner progress, kept in localStorage as five maps:
 //   done    { "course/lesson": completedAt }
 //   quiz    { "course/lesson": best score }
 //   steps   { "missionId/firstTestId": passedAt }           playground steps, and
 //           { "lesson/course/lesson": passedAt }            checked lesson exercises
 //   review  { "course/lesson#question": { due, at } }       missed questions
+//   fun     { quizId: best score }                         quizzes played for fun, no XP
 // Times are in ms. A cleared review question stays in the map with due: null, so
 // that when two copies are merged the entry with the latest `at` can win.
 // XP is always worked out from done and steps and never stored as its own number.
@@ -16,13 +17,13 @@ const REVIEW_AFTER_DAYS = 3
 export function loadProgress() {
   let saved
   try { saved = JSON.parse(localStorage.getItem(KEY)) } catch { /* fresh start */ }
-  const p = { done: {}, quiz: {}, steps: {}, review: {}, ...saved }
+  const p = { done: {}, quiz: {}, steps: {}, review: {}, fun: {}, ...saved }
   p.xp = Object.keys(p.done).length * LESSON_XP + Object.keys(p.steps).length * STEP_XP
   return p
 }
 
-function save({ done, quiz, steps, review }) {
-  localStorage.setItem(KEY, JSON.stringify({ done, quiz, steps, review }))
+function save({ done, quiz, steps, review, fun }) {
+  localStorage.setItem(KEY, JSON.stringify({ done, quiz, steps, review, fun }))
   window.dispatchEvent(new Event('progress-change'))
   return loadProgress()
 }
@@ -39,6 +40,7 @@ export const mergeProgress = (a, b) => ({
   quiz: mergeMaps(a.quiz, b.quiz, Math.max),
   steps: mergeMaps(a.steps, b.steps, Math.min),
   review: mergeMaps(a.review, b.review, (x, y) => (y.at > x.at ? y : x)),
+  fun: mergeMaps(a.fun, b.fun, Math.max),
 })
 
 // For account sync, which works out the merged progress itself.
@@ -78,6 +80,14 @@ export function recordReview(answers) {
   for (const [key, right] of Object.entries(answers)) {
     p.review[key] = { due: right ? null : nextReviewDate(now), at: now }
   }
+  return save(p)
+}
+
+// Quizzes played for fun only keep a best score. They pay no XP, so replaying them
+// cannot be used to collect it, and missed questions are not added to the review.
+export function recordFun(quizId, score) {
+  const p = loadProgress()
+  p.fun[quizId] = Math.max(score, p.fun[quizId] ?? 0)
   return save(p)
 }
 

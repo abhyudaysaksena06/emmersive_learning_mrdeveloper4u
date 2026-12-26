@@ -5,6 +5,11 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Immersive Learning — learn Git, HTML, CSS, JavaScript, React, Tailwind and Three.js from scratch, the fun way." />
+    <meta name="theme-color" content="#e9e4d5" />
+    <script>
+      // before the first paint, so an evening visit never flashes the light page
+      try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark' } catch {}
+    </script>
     <title>Immersive Learning — become a web developer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

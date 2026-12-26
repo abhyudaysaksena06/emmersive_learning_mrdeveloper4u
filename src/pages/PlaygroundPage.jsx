@@ -6,6 +6,7 @@ import { courses } from '../data/index.js'
 import { STEP_XP, loadProgress } from '../lib/progress.js'
 import { LEVELS, PROJECT_KINDS, findItem, items, newProjectId, statusOf } from '../playground/catalog.js'
 import { recentSaves, savedProjects } from '../playground/saves.js'
+import { usePageTitle } from '../lib/usePage.js'
 import { stepKey } from '../playground/missions.js'
 
 const chip = (on) => `inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 font-mono text-xs transition ${on ? 'border-js/50 bg-js/10 font-bold text-js' : 'border-line bg-panel hover:bg-panel2'}`
@@ -26,7 +27,7 @@ function ItemCard({ item, saved, paid }) {
         <span className="flex items-center gap-2 font-mono text-xs">
           <TrackLogo id={item.track} size={14} />
           {item.level ? LEVELS[item.level] : `${total} steps`} · {total * STEP_XP} XP
-          {status === 'done' && <span className="ml-auto font-bold text-js">✓ done</span>}
+          {status === 'done' && <span className="ml-auto font-bold text-good">✓ done</span>}
           {status === 'started' && <span className="ml-auto font-bold">{passed} of {total}</span>}
         </span>
         <span className="mt-2 font-display text-lg font-bold leading-snug">{item.kind === 'mission' ? item.heading.replace(/^Mission \d+ · /, '') : item.title}</span>
@@ -38,6 +39,7 @@ function ItemCard({ item, saved, paid }) {
 }
 
 export default function PlaygroundPage() {
+  usePageTitle('Playground')
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const [{ paid, saves, order, projects }, setSaved] = useState(read)

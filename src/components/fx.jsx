@@ -179,11 +179,11 @@ export function TypingTerminal({ lines, className = '' }) {
         <span className="size-2.5 rounded-full bg-git" />
         <span className="size-2.5 rounded-full bg-css" />
         <span className="size-2.5 rounded-full bg-threejs" />
-        <span className="ml-3 font-mono text-[11px] text-[#8a7d6b]">~/your-future — zsh</span>
+        <span className="ml-3 font-mono text-[11px] text-[#a89a86]">~/your-future — zsh</span>
       </div>
       <div className="min-h-52 p-5 font-mono text-[13px] leading-relaxed">
         {shown.map((l, i) => (
-          <p key={i} className={lines[i]?.tone === 'ok' ? 'text-accent2' : lines[i]?.tone === 'dim' ? 'text-[#8a7d6b]' : 'text-[#ddd5c5]'}>
+          <p key={i} className={lines[i]?.tone === 'ok' ? 'text-accent2' : lines[i]?.tone === 'dim' ? 'text-[#a89a86]' : 'text-[#ddd5c5]'}>
             {l}
             {i === shown.length - 1 && <span className="cursor-blink text-accent2">▊</span>}
           </p>

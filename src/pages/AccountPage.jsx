@@ -6,6 +6,7 @@ import { signInProviders } from '../lib/supabase.js'
 import {
   changePassword, connect, deleteAccount, sendReset, signIn, signInWith, signOut, signUp, syncNow, useAccount,
 } from '../lib/account.js'
+import { usePageTitle } from '../lib/usePage.js'
 
 const PROVIDER_NAMES = { github: 'GitHub', google: 'Google' }
 const primary = 'rounded-lg bg-accent px-5 py-2.5 font-display font-semibold text-ink transition hover:scale-105 disabled:opacity-40 disabled:hover:scale-100'
@@ -156,7 +157,7 @@ function SignedIn({ user, sync }) {
         <p role="status" className="mt-2 leading-relaxed">{SYNC_TEXT[sync]}</p>
         <ErrorText>{error}</ErrorText>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link to="/learn/git" className={primary}>Keep learning</Link>
+          <Link to="/learn" className={primary}>Keep learning</Link>
           {sync === 'error' && <button type="button" onClick={syncNow} className={secondary}>try saving again</button>}
           <button type="button" disabled={busy} onClick={() => run(signOut)} className={secondary}>sign out</button>
         </div>
@@ -182,6 +183,7 @@ function SignedIn({ user, sync }) {
 }
 
 export default function AccountPage() {
+  usePageTitle('Account')
   const { ready, user, sync, recovering } = useAccount()
 
   // Also finishes a sign-in that arrives from an email link or GitHub.
@@ -191,7 +193,7 @@ export default function AccountPage() {
     <div className="mx-auto max-w-4xl px-6 py-14">
       <Reveal>
         <p className="font-mono text-sm text-js">// your account</p>
-        <h1 className="mt-3 font-display text-5xl font-bold leading-[1.02] tracking-tight sm:text-7xl">
+        <h1 className="mt-3 font-display text-[clamp(2.4rem,13vw,3rem)] font-bold leading-[1.02] tracking-tight sm:text-7xl">
           Learn here. <br /><span className="italic text-js">Continue anywhere.</span>
         </h1>
       </Reveal>
