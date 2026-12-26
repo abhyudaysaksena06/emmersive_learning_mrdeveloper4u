@@ -120,7 +120,7 @@ export default function PlaygroundPage() {
 
       <section className="mt-12">
         <h2 className="font-display text-2xl font-bold">Build your own</h2>
-        <p className="mt-1">A blank project with a live preview. It is saved, and most kinds can be downloaded as a web page.</p>
+        <p className="mt-1">A blank project with a live preview. It is saved, and you can download it to your computer.</p>
         <div className="mt-5 flex flex-wrap gap-2">
           {Object.entries(PROJECT_KINDS).map(([kind, p]) => (
             <button key={kind} type="button" onClick={() => navigate(`/playground/${newProjectId(kind)}`)} className={chip(false)}>

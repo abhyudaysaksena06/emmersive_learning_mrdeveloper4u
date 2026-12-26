@@ -9,8 +9,8 @@ const trackOf = (m) => m.track ?? (m.type === 'terminal' ? 'git' : TRACK_OF_MODE
 
 export const LEVELS = { 1: 'warm-up', 2: 'core', 3: 'stretch' }
 
-const asItem = ({ text, hint, start, tests, solution, ...c }) => ({
-  ...c, type: 'code', kind: 'challenge', heading: c.title, steps: [{ title: c.title, text, hint, snippet: start, tests, solution }],
+const asItem = ({ text, hint, start, tests, solution, cmd, edits, ...c }) => ({
+  type: 'code', ...c, kind: 'challenge', heading: c.title, steps: [{ title: c.title, text, hint, snippet: start, tests, solution, cmd, edits }],
 })
 
 export const items = [
