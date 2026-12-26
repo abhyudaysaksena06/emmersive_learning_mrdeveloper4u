@@ -3,7 +3,7 @@
 // Each section is [heading, ...paragraphs]; a paragraph that is an array is a list.
 import { business, plan, priceText } from '../../supabase/functions/_shared/plan.js'
 
-const UPDATED = '24 December 2026'
+const UPDATED = '26 December 2026'
 
 export const missing = (text, what) => text || `[${what} not filled in yet]`
 const seller = missing(business.sellerName, 'seller name')
@@ -35,7 +35,7 @@ export const policies = {
         'Supabase stores accounts, progress and purchases, in Mumbai, India.',
         'Vercel delivers the website.',
         'Razorpay takes payments, under its own privacy policy.',
-        'Anthropic, the company behind Claude, writes the AI tutor\'s hints. When you ask for one, we send it the task, your code, the check results and the console output. We do not send your name or email address, so leave personal details out of your code.',
+        'Groq, a company in the United States, runs the AI that writes the tutor\'s hints. When you ask for one, we send it the task, your code, the check results and the console output. We do not send your name or email address, so leave personal details out of your code. Groq does not normally keep what we send, but may store it in the United States for up to 30 days, or longer if the law requires, to fix faults or look into misuse.',
         'Google Fonts and jsDelivr deliver fonts and code tools. Like any website you load from, they can see your IP address.',
       ]],
       ['How long we keep it',
