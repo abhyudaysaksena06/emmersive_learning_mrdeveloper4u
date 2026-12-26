@@ -9,6 +9,7 @@ import { usePageTitle, useProgress } from '../lib/usePage.js'
 import CodeBlock from '../components/CodeBlock.jsx'
 import ExerciseRunner from '../components/ExerciseRunner.jsx'
 import LessonMenu from '../components/LessonMenu.jsx'
+import LessonResources from '../components/LessonResources.jsx'
 import Quiz from '../components/Quiz.jsx'
 import Rich from '../components/Rich.jsx'
 import NotFoundPage from './NotFoundPage.jsx'
@@ -218,6 +219,8 @@ export default function CoursePage() {
           <Quiz key={lessonKey} questions={current.quiz} color={course.color} best={progress.quiz?.[lessonKey]} isDone={isDone}
             onResult={missed => recordQuiz(lessonKey, current.quiz, missed)} next={next} />
         )}
+
+        <LessonResources course={course} lessonId={current.id} />
 
         {/* ── footer nav ── */}
         <nav aria-label="Previous and next lesson" className="mt-10 border-t border-line pt-6">

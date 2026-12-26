@@ -203,3 +203,19 @@ body::before {
   .lesson-enter { animation: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/* Show code exactly as it is typed. The font would otherwise join === into one sign. */
+code, pre { font-variant-ligatures: none; }
+
+/* ── printing (the cheat sheets) ── */
+@media print {
+  header, footer, .scroll-progress, a[href="#main"], body::before { display: none; }
+  /* dark ink on white paper, whichever theme is on */
+  :root, :root[data-theme="dark"] {
+    --color-ink: #fff;
+    --color-panel: #fff;
+    --color-paper: #000;
+    --color-line: #ccc;
+    --color-accent: #a8321f;
+  }
+}

@@ -11,6 +11,7 @@ const links = [
   { to: '/playground', label: 'Playground' },
   { to: '/practice', label: 'Practice' },
   { to: '/quizzes', label: 'Quizzes' },
+  { to: '/resources', label: 'Resources' },
   { to: '/ai', label: 'AI' },
 ]
 

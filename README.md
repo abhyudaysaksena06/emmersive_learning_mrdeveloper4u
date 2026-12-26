@@ -23,6 +23,7 @@ npm test         # progress, XP and review rules
 | `/quizzes` | Ready-made quizzes to play for fun, one question at a time. They pay no XP |
 | `/review` | Quiz questions you missed, brought back three days later until you get them right |
 | `/practice` | **Phase 3**: guide to keeping exercise solutions in your own Git repo, with links to every exercise |
+| `/resources` | A cheat sheet, common problems, links and project briefs for each track, plus a glossary and one search across all of them. Data: `src/data/resources/` |
 | `/ai` | AI × development workflow with copy-paste prompts |
 
 Progress lives in `localStorage`, so no account is needed. `src/lib/progress.js` describes its shape,

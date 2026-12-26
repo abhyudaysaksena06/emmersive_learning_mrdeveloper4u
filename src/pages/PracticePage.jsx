@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import CodeBlock from '../components/CodeBlock.jsx'
 import { Reveal } from '../components/fx.jsx'
 import { courses, flatLessons } from '../data/index.js'
+import { resources } from '../data/resources/index.js'
 import { TrackLogo } from '../lib/logos.jsx'
 import { usePageTitle } from '../lib/usePage.js'
 
@@ -73,6 +74,21 @@ export default function PracticePage() {
           )
         })}
       </div>
+
+      <h2 className="mt-14 font-display text-2xl font-bold">Build something of your own</h2>
+      <p className="mt-2 max-w-2xl leading-relaxed">
+        Finished a track? Pick a project. Each one has a checklist and no solution, so what you make is really yours.
+      </p>
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+        {courses.map(course => (
+          <li key={course.id} className="rounded-xl border border-line bg-panel p-5">
+            <Link to={`/resources/${course.id}#projects`} className="inline-flex items-center gap-3 text-js underline">
+              <TrackLogo id={course.id} size={16} /> {course.name} projects
+            </Link>
+            <p className="mt-2 text-sm leading-relaxed">{resources[course.id].projects.map(p => p.title).join(' · ')}</p>
+          </li>
+        ))}
+      </ul>
 
       <div className="mt-12 rounded-xl border border-js/30 bg-js/5 p-6">
         <h3 className="font-display font-bold">Suggested rhythm</h3>

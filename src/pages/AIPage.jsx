@@ -44,6 +44,76 @@ Then we'll implement it one component at a time.`,
   },
 ]
 
+// AI-written code that looks fine. Each has mistakes a learner can find with what the tracks teach.
+const reviews = [
+  {
+    title: 'A sign-up form', lang: 'html', level: 'HTML',
+    ask: 'Make me a newsletter sign-up form.',
+    code: `<form action="/subscribe" method="post">
+  <input type="text" placeholder="Your email">
+  <div class="button" onclick="submitForm()">Subscribe</div>
+</form>`,
+    count: 'Four mistakes',
+    mistakes: [
+      'The field has no name, so the browser sends nothing.',
+      'There is no label. The placeholder disappears as soon as someone types.',
+      'type="text" should be type="email", which checks the address and shows the right phone keyboard.',
+      'The button is a div, so the keyboard cannot reach it. submitForm does not exist either. <button> does the job with no JavaScript.',
+    ],
+  },
+  {
+    title: 'Loading a user', lang: 'js', level: 'JavaScript',
+    ask: 'Write a function that shows a user’s name from our API.',
+    code: `async function showUser(id) {
+  const res = await fetch('/api/users/' + id)
+  const user = res.json()
+  document.querySelector('#name').innerHTML = user.name
+}`,
+    count: 'Three mistakes',
+    mistakes: [
+      'await is missing before res.json(), so user is a promise and the page shows “undefined”.',
+      'res.ok is never checked. fetch does not fail on a 404, so a missing user looks like a success.',
+      'innerHTML runs any HTML inside the name. Someone could put harmful code in their profile. textContent is safe.',
+    ],
+  },
+  {
+    title: 'A search list', lang: 'jsx', level: 'React',
+    ask: 'Make a component that searches products as I type.',
+    code: `function Search() {
+  const [query, setQuery] = useState('')
+  const [items, setItems] = useState([])
+
+  useEffect(() => {
+    fetch('/api/products?q=' + query)
+      .then(res => res.json())
+      .then(setItems)
+  })
+
+  return (
+    <>
+      <input onChange={e => setQuery(e.target.value)} />
+      {items.map((item, i) => <Product key={i} item={item} />)}
+    </>
+  )
+}`,
+    count: 'Four mistakes',
+    mistakes: [
+      'The effect has no dependency list. It runs after every draw, and each answer causes another draw, so it asks the server forever. It needs [query].',
+      'A slow answer to an old search can replace a newer one. The effect needs a clean-up that ignores or cancels the old request.',
+      'The query goes into the address as it is, so typing & breaks the search. Use encodeURIComponent(query).',
+      'The key is the index. When the list changes, React mixes up the items. Use item.id.',
+    ],
+  },
+]
+
+const secrets = [
+  ['Never paste', 'Passwords, API keys, access tokens, .env files, private keys, or real names, emails and orders of customers.'],
+  ['Paste this instead', 'The same code with stand-ins, such as API_KEY = "xxx" and user@example.com. The AI does not need the real value to help.'],
+  ['Check before you send', 'Error messages and logs often contain tokens and email addresses. Read them first.'],
+  ['At work, ask first', 'Many companies have rules on which AI tools may see their code.'],
+  ['If a key slips out', 'Cancel it and make a new one straight away, on the site that gave it to you. Deleting the chat is not enough.'],
+]
+
 const tools = [
   ['Claude / ChatGPT / Gemini', 'Conversational tutor, rubber duck, code reviewer, doc summarizer.'],
   ['Claude Code / Cursor / Copilot', 'In-editor agents & autocomplete. Enormous speedup — after you know the fundamentals.'],
@@ -118,6 +188,43 @@ export default function AIPage() {
           </li>
         ))}
       </ol>
+
+      {/* find the mistakes */}
+      <h2 className="mt-16 font-display text-2xl font-bold">Practise: find the mistakes</h2>
+      <p className="mt-2 max-w-2xl leading-relaxed">
+        An AI could easily hand you any of these. They look right, and they are not ready to ship.
+        Write down what you would change, then open the answers.
+      </p>
+      <div className="mt-6 space-y-8">
+        {reviews.map(r => (
+          <div key={r.title} className="rounded-xl border border-ai/30 bg-ai/5 p-6">
+            <p className="font-mono text-xs font-bold uppercase tracking-widest text-ai">{r.level}</p>
+            <h3 className="mt-2 font-display text-lg font-bold">{r.title}</h3>
+            <p className="mt-1 text-sm">The prompt was: “{r.ask}”</p>
+            <CodeBlock code={r.code} lang={r.lang} />
+            <details>
+              <summary className="cursor-pointer font-semibold">{r.count}. Show the answers</summary>
+              <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed">
+                {r.mistakes.map(m => <li key={m}>{m}</li>)}
+              </ol>
+            </details>
+          </div>
+        ))}
+      </div>
+
+      {/* secrets */}
+      <h2 className="mt-16 font-display text-2xl font-bold">Keep secrets out of prompts</h2>
+      <p className="mt-2 max-w-2xl leading-relaxed">
+        Whatever you paste leaves your computer. It may be stored, and you cannot take it back.
+      </p>
+      <dl className="mt-6 space-y-4">
+        {secrets.map(([title, body]) => (
+          <div key={title} className="rounded-xl border border-line bg-panel p-4">
+            <dt className="font-display font-bold">{title}</dt>
+            <dd className="mt-1 text-sm leading-relaxed">{body}</dd>
+          </div>
+        ))}
+      </dl>
 
       {/* tools */}
       <h2 className="mt-16 font-display text-2xl font-bold">The current toolbox</h2>

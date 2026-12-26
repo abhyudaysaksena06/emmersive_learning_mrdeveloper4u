@@ -3,7 +3,7 @@ import { Marquee } from './fx.jsx'
 import { courses } from '../data/index.js'
 
 const cols = [
-  { label: 'Menu', items: [['Home', '/'], ['Courses', '/learn'], ['Playground', '/playground'], ['Practice', '/practice'], ['Quizzes', '/quizzes'], ['Review', '/review'], ['AI', '/ai'], ['Account', '/account']] },
+  { label: 'Menu', items: [['Home', '/'], ['Courses', '/learn'], ['Playground', '/playground'], ['Practice', '/practice'], ['Quizzes', '/quizzes'], ['Resources', '/resources'], ['Review', '/review'], ['AI', '/ai'], ['Account', '/account']] },
   { label: 'Tracks', items: courses.map(c => [c.name, `/learn/${c.id}`]) },
 ]
 

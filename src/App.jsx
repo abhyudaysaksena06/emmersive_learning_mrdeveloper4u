@@ -17,6 +17,8 @@ const PlaygroundPage = lazy(() => import('./pages/PlaygroundPage.jsx'))
 const PlaygroundWorkspace = lazy(() => import('./pages/PlaygroundWorkspace.jsx'))
 const QuizzesPage = lazy(() => import('./pages/QuizzesPage.jsx'))
 const FunQuizPage = lazy(() => import('./pages/FunQuizPage.jsx'))
+const ResourcesPage = lazy(() => import('./pages/ResourcesPage.jsx'))
+const TrackResourcesPage = lazy(() => import('./pages/TrackResourcesPage.jsx'))
 const ReviewPage = lazy(() => import('./pages/ReviewPage.jsx'))
 const AccountPage = lazy(() => import('./pages/AccountPage.jsx'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'))
@@ -62,6 +64,8 @@ export default function App() {
             <Route path="/playground/:itemId" element={<PlaygroundWorkspace />} />
             <Route path="/quizzes" element={<QuizzesPage />} />
             <Route path="/quizzes/:quizId" element={<FunQuizPage />} />
+            <Route path="/resources" element={<ResourcesPage />} />
+            <Route path="/resources/:courseId" element={<TrackResourcesPage />} />
             <Route path="/review" element={<ReviewPage />} />
             <Route path="/account" element={<AccountPage />} />
             <Route path="*" element={<NotFoundPage />} />
