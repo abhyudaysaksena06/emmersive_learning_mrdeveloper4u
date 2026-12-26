@@ -16,7 +16,7 @@ npm test         # progress, XP and review rules
 | Route | What it is |
 |---|---|
 | `/` | 3D landing page (drag the floating course cubes) |
-| `/learn/:courseId` | 7 course tracks, 80+ lessons with theory, code, exercises, and a quiz that completes the lesson and earns XP |
+| `/learn/:courseId` | 7 course tracks, 120+ lessons with theory, code, exercises, and a quiz that completes the lesson and earns XP |
 | `/playground` | **Phase 1 sandbox**: 3-pane workspace — mission steps · Monaco editor · live sandboxed preview with console, DOM-tree and event-loop visualizers. Steps unlock only when auto-checked tests pass. |
 | `/review` | Quiz questions you missed, brought back three days later until you get them right |
 | `/practice` | **Phase 3**: guide to keeping exercise solutions in your own Git repo, with links to every exercise |
@@ -71,6 +71,14 @@ notifications, and the lesson JSON schema.
 `examples/job-tracker/` is the finished job application tracker that the JavaScript track ends in: a
 separate Vite and TypeScript app with its own tests. The project lessons quote its code, and `npm test`
 fails if the two drift apart, so change both together.
+
+## The Tailwind final project
+
+`examples/ui-kit/` is the finished component kit that the Tailwind track ends in: a separate Vite and React
+app with its own tests. Its project lessons quote it in the same way, and `npm test` checks them too.
+
+Tailwind exercises and missions use `src/data/tailwind/check.js`, which can ask what an element looks like
+at another width, in dark mode, on hover or on focus.
 
 ## Stack
 

@@ -1,0 +1,72 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* 1. What each role looks like in each theme */
+:root {
+  color-scheme: light;
+  --canvas: var(--color-slate-50);
+  --surface: var(--color-white);
+  --ink: var(--color-slate-900);
+  --muted: var(--color-slate-600);
+  --line: var(--color-slate-200);
+  --field-line: var(--color-slate-500);
+  --accent: var(--color-indigo-600);
+  --accent-hover: var(--color-indigo-700);
+  --on-accent: var(--color-white);
+  --danger: var(--color-red-700);
+  --danger-hover: var(--color-red-800);
+  --on-danger: var(--color-white);
+  --success: var(--color-emerald-700);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: var(--color-slate-950);
+  --surface: var(--color-slate-900);
+  --ink: var(--color-slate-100);
+  --muted: var(--color-slate-400);
+  --line: var(--color-slate-800);
+  --field-line: var(--color-slate-500);
+  --accent: var(--color-indigo-400);
+  --accent-hover: var(--color-indigo-300);
+  --on-accent: var(--color-slate-950);
+  --danger: var(--color-red-400);
+  --danger-hover: var(--color-red-300);
+  --on-danger: var(--color-slate-950);
+  --success: var(--color-emerald-400);
+}
+
+/* 2. Utilities for those roles: bg-surface, text-muted, border-line … */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field-line: var(--field-line);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-on-danger: var(--on-danger);
+  --color-success: var(--success);
+}
+
+/* 3. Shape, shared by both themes */
+@theme {
+  --radius-control: 0.5rem;
+  --radius-card: 0.875rem;
+}
+
+/* 4. One focus style for everything */
+@utility focus-ring {
+  @apply outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink;
+  }
+}

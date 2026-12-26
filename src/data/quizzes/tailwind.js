@@ -1,3 +1,5 @@
+import more from './tailwind-more.js'
+
 export default {
   'setup-philosophy': [
     { q: 'What does utility-first mean?',
@@ -65,4 +67,5 @@ export default {
       a: ['For tiny patterns that are truly global', 'For every component you write', 'For all responsive styles', 'For any list of more than two classes'],
       why: 'Used everywhere, it recreates the separate stylesheets that utilities let you avoid.' },
   ],
+  ...more,
 }
