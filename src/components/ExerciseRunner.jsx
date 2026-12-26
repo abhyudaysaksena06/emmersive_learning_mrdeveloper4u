@@ -6,6 +6,8 @@ import { trackClasses } from '../lib/colors.js'
 import TutorHint from './TutorHint.jsx'
 
 const LANGS = { 'index.html': 'html', 'styles.css': 'css', 'main.js': 'javascript', 'app.jsx': 'javascript', 'app.tsx': 'typescript' }
+// Preview widths for responsive exercises (ex.widths). undefined fills the column.
+const WIDTHS = [['Fit', undefined], ['Phone', 375], ['Tablet', 768], ['Laptop', 1280]]
 
 // The editor doesn't have React's types, so it would mark correct TypeScript as wrong.
 const quietTypes = (monaco) => {
@@ -27,6 +29,7 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
   const [srcDoc, setSrcDoc] = useState('')
   const [results, setResults] = useState(null)
   const [logs, setLogs] = useState([])
+  const [width, setWidth] = useState()
   const frameRef = useRef(null)
   const runButton = useRef(null)
   const runId = useRef(0)
@@ -144,12 +147,25 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
 
       <TutorHint key={lessonKey} getWork={getWork} passed={!!passedNow} written={ex.hint} />
 
+      {srcDoc && ex.widths && (
+        <div role="group" aria-label="Preview width" className="mt-4 flex flex-wrap gap-2">
+          {WIDTHS.map(([label, px]) => (
+            <button key={label} type="button" aria-pressed={width === px} onClick={() => setWidth(px)}
+              className={`rounded-lg border border-line px-3 py-1.5 font-mono text-xs transition hover:bg-panel2 ${width === px ? 'bg-panel2 font-bold' : 'bg-panel'}`}>
+              {label}{px && ` ${px}px`}
+            </button>
+          ))}
+        </div>
+      )}
       {srcDoc && (
         // the frame always exists while running, since the checks happen inside it
-        <iframe ref={frameRef} title="Exercise preview" sandbox={isReact ? 'allow-scripts allow-forms' : 'allow-scripts'} srcDoc={srcDoc}
-          // React checks click and type for real, which only works in a frame that has the focus
-          onLoad={e => { if (isReact) e.target.focus({ preventScroll: true }) }}
-          className={hasPreview ? `mt-4 ${is3d ? 'h-96' : 'h-64'} w-full rounded-lg border border-line bg-white` : 'h-0 w-full'} />
+        <div className={hasPreview ? 'mt-4 overflow-x-auto' : ''}>
+          <iframe ref={frameRef} title="Exercise preview" sandbox={isReact ? 'allow-scripts allow-forms' : 'allow-scripts'} srcDoc={srcDoc}
+            // React checks click and type for real, which only works in a frame that has the focus
+            onLoad={e => { if (isReact) e.target.focus({ preventScroll: true }) }}
+            style={{ width }}
+            className={hasPreview ? `${ex.widths || is3d ? 'h-96' : 'h-64'} w-full max-w-none rounded-lg border border-line bg-white` : 'h-0 w-full'} />
+        </div>
       )}
       {logs.length > 0 && (
         <div className="slim-scroll mt-4 max-h-48 overflow-y-auto rounded-lg border border-line bg-panel p-3 font-mono text-xs">

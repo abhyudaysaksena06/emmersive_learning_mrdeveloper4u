@@ -182,6 +182,13 @@ starts when the learner presses the button. Checks run inside the learner's own 
 
 `examples/product-viewer/` is the finished final project, a 3D product page with its own tests. The project
 lessons quote its code, and `npm test` fails if the two drift apart, so change both together.
+## The Tailwind final project
+
+`examples/ui-kit/` is the finished component kit that the Tailwind track ends in: a separate Vite and React
+app with its own tests. Its project lessons quote it in the same way, and `npm test` checks them too.
+
+Tailwind exercises and missions use `src/data/tailwind/check.js`, which can ask what an element looks like
+at another width, in dark mode, on hover or on focus.
 
 ## Stack
 

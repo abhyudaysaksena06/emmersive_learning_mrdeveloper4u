@@ -15,6 +15,7 @@ import { solutions } from './solutions.js'
 import { reactMissions } from './reactMissions.js'
 import { htmlCssMissions } from './htmlCssMissions.js'
 import { threeMissions } from './threeMissions.js'
+import { tailwindMissions } from './tailwindMissions.js'
 
 const written = [
   {
@@ -329,6 +330,7 @@ const written = [
   ...reactMissions,
   ...htmlCssMissions,
   ...threeMissions,
+  ...tailwindMissions,
 ]
 
 // The older missions keep their solutions in solutions.js.
