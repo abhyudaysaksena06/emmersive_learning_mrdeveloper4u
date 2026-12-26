@@ -1,4 +1,7 @@
+import more from './threejs-more.js'
+
 export default {
+  ...more,
   'scene-camera-renderer': [
     { q: 'What does the renderer do?',
       a: ['Paints what the camera sees onto a canvas', 'Holds the objects and lights', 'Decides where the viewer stands', 'Loads 3D models from files'],
@@ -62,7 +65,7 @@ export default {
       a: ['One `Points` object with many random positions', 'A thousand small sphere meshes', 'A photo of space as the background', 'A group of point lights'],
       why: 'One Points object draws all the stars together, which is far cheaper than a mesh for each.' },
     { q: 'What makes the scene turn slowly by itself?',
-      a: ['`controls.autoRotate = true`', '`controls.enableDamping = true`', '`scene.fog`', '`clock.getElapsedTime()`'],
+      a: ['`controls.autoRotate = true`', '`controls.enableDamping = true`', '`scene.fog`', '`timer.getElapsed()`'],
       why: 'autoRotate orbits the camera, and autoRotateSpeed sets how fast.' },
   ],
 }

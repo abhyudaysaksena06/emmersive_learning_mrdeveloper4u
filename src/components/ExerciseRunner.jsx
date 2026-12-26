@@ -64,6 +64,7 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
   const passedNow = results && ex.tests.every(t => results[t.id])
   // plain JavaScript exercises have nothing to look at, only console output
   const hasPreview = file !== 'main.js' || !!ex.html
+  const is3d = ex.mode === 'module'
 
   return (
     <div className="mt-5">
@@ -76,7 +77,7 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
       <div className="overflow-hidden rounded-lg border border-[#3a2f27] bg-code">
         <p className="border-b border-[#3a2f27] bg-code2 px-4 py-2 font-mono text-xs text-[#ddd5c5]">📄 {file}</p>
         <Editor
-          height="260px"
+          height={is3d ? '420px' : '260px'}
           path={`${lessonKey}/${file}`}
           language={LANGS[file]}
           value={code}
@@ -118,7 +119,7 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
       {srcDoc && (
         // the frame always exists while running, since the checks happen inside it
         <iframe ref={frameRef} title="Exercise preview" sandbox="allow-scripts" srcDoc={srcDoc}
-          className={hasPreview ? 'mt-4 h-64 w-full rounded-lg border border-line bg-white' : 'h-0 w-full'} />
+          className={hasPreview ? `mt-4 ${is3d ? 'h-96' : 'h-64'} w-full rounded-lg border border-line bg-white` : 'h-0 w-full'} />
       )}
       {logs.length > 0 && (
         <div className="slim-scroll mt-4 max-h-48 overflow-y-auto rounded-lg border border-line bg-panel p-3 font-mono text-xs">
