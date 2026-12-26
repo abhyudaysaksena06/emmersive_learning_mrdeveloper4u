@@ -10,7 +10,8 @@
     "prebuild": "npm run build:sandbox",
     "build": "vite build",
     "lint": "oxlint",
-    "test": "node --test \"src/**/*.test.js\" \"supabase/**/*.test.js\"",
+    "check-links": "node scripts/check-links.js",
+    "test": "node --test \"src/**/*.test.js\" \"scripts/**/*.test.js\" \"supabase/**/*.test.js\"",
     "preview": "vite preview"
   },
   "dependencies": {

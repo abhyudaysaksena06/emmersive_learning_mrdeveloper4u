@@ -9,6 +9,7 @@ npm install
 npm run dev      # → http://localhost:5173
 npm run build    # production build in dist/
 npm test         # progress, XP and review rules
+npm run check-links  # opens every outside link in the resources
 ```
 
 ## What's inside
@@ -56,6 +57,8 @@ playground step or lesson exercise whose tests pass, once each.
 Quiz questions live in `src/data/quizzes/<course>.js`, keyed by lesson id. The first
 answer in each list is the correct one; the page shuffles them. Every lesson
 needs a quiz, because passing it is the only way to complete the lesson (`npm test` checks this).
+Give it one to three "Go deeper" links too, under `lessons` in `src/data/resources/<course>.js`. `npm run check-links`
+fails if one of the pages is gone. GitHub runs it every Monday and on pull requests that change the resources.
 
 Fun quizzes live in `src/data/fun/`. They only save a best score, so they never complete a lesson
 or add to the review.

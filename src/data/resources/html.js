@@ -1,4 +1,4 @@
-import { mdn, mdnLearn } from './sites.js'
+import { githubDocs, mdn, mdnLearn } from './sites.js'
 
 export default {
   cheats: [
@@ -141,11 +141,34 @@ export default {
   lessons: {
     'first-page': [['MDN: basic HTML syntax', mdnLearn('Core/Structuring_content/Basic_HTML_syntax')]],
     'text-links-images': [['MDN: creating links', mdnLearn('Core/Structuring_content/Creating_links')], ['MDN: images in HTML', mdnLearn('Core/Structuring_content/HTML_images')]],
+    'links-paths': [['MDN: dealing with files', mdnLearn('Getting_started/Environment_setup/Dealing_with_files')], ['web.dev: links', 'https://web.dev/learn/html/links']],
     'attributes-divs': [['MDN: attributes that work on every tag', mdn('Web/HTML/Reference/Global_attributes')]],
+    'text-meaning': [['MDN: advanced text features', mdnLearn('Core/Structuring_content/Advanced_text_features')], ['web.dev: inline text', 'https://web.dev/learn/html/inline-text']],
     'semantic-html': [['MDN: structuring documents', mdnLearn('Core/Structuring_content/Structuring_documents')]],
     forms: [['MDN: your first form', mdnLearn('Extensions/Forms/Your_first_form')], ['MDN: form validation', mdnLearn('Extensions/Forms/Form_validation')], ['web.dev: Learn Forms', 'https://web.dev/learn/forms']],
+    'form-data': [['MDN: sending form data', mdnLearn('Extensions/Forms/Sending_and_retrieving_form_data')], ['web.dev: the form element', 'https://web.dev/learn/forms/form-element']],
+    'form-controls': [['MDN: the HTML5 input types', mdnLearn('Extensions/Forms/HTML5_input_types')], ['MDN: autocomplete values', mdn('Web/HTML/Reference/Attributes/autocomplete')]],
+    'form-validation': [['MDN: form validation', mdnLearn('Extensions/Forms/Form_validation')], ['web.dev: validation', 'https://web.dev/learn/forms/validation']],
+    'form-errors': [['W3C: tell people about errors', 'https://www.w3.org/WAI/tutorials/forms/notifications/'], ['W3C: form instructions', 'https://www.w3.org/WAI/tutorials/forms/instructions/']],
     'tables-media': [['MDN: table basics', mdnLearn('Core/Structuring_content/HTML_table_basics')], ['MDN: video and audio', mdnLearn('Core/Structuring_content/HTML_video_and_audio')]],
+    'accessible-tables': [['MDN: table accessibility', mdnLearn('Core/Structuring_content/Table_accessibility')], ['W3C: tables with two headers', 'https://www.w3.org/WAI/tutorials/tables/two-headers/']],
+    'responsive-images': [['MDN: responsive images', mdn('Web/HTML/Guides/Responsive_images')], ['web.dev: images', 'https://web.dev/learn/html/images']],
+    'figures-embeds': [['MDN: embedding other content', mdnLearn('Core/Structuring_content/General_embedding_technologies')], ['MDN: the figure element', mdn('Web/HTML/Reference/Elements/figure')]],
+    'svg-icons': [['MDN: vector graphics in HTML', mdnLearn('Core/Structuring_content/Including_vector_graphics_in_HTML')], ['W3C: which images need alt text?', 'https://www.w3.org/WAI/tutorials/images/decision-tree/']],
+    'details-disclosure': [['MDN: the details element', mdn('Web/HTML/Reference/Elements/details')], ['web.dev: details and summary', 'https://web.dev/learn/html/details']],
+    'dialog-popover': [['MDN: the dialog element', mdn('Web/HTML/Reference/Elements/dialog')], ['MDN: the popover attribute', mdn('Web/HTML/Reference/Global_attributes/popover')]],
     accessibility: [['MDN: HTML and accessibility', mdnLearn('Core/Accessibility/HTML')], ['W3C: easy accessibility checks', 'https://www.w3.org/WAI/test-evaluate/preliminary/']],
+    'aria-names-states': [['MDN: WAI-ARIA basics', mdnLearn('Core/Accessibility/WAI-ARIA_basics')], ['W3C: patterns for common widgets', 'https://www.w3.org/WAI/ARIA/apg/patterns/']],
+    'keyboard-screen-readers': [['web.dev: focus', 'https://web.dev/learn/html/focus'], ['MDN: accessibility tools and screen readers', mdnLearn('Core/Accessibility/Tooling')]],
     'head-meta': [['MDN: what goes in the head', mdnLearn('Core/Structuring_content/Webpage_metadata')]],
+    'search-structured-data': [['Google: SEO starter guide', 'https://developers.google.com/search/docs/fundamentals/seo-starter-guide'], ['Google: how structured data works', 'https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data'], ['The Open Graph protocol', 'https://ogp.me/']],
+    'fast-loading': [['MDN: HTML performance', mdnLearn('Extensions/Performance/HTML')], ['Test a page: PageSpeed Insights', 'https://pagespeed.web.dev/']],
+    'check-validate': [['MDN: debugging HTML', mdnLearn('Core/Structuring_content/Debugging_HTML')], ['Check your code: html-validate', 'https://html-validate.org/']],
+    'publish-site': [['GitHub: create a Pages site', githubDocs('pages/getting-started-with-github-pages/creating-a-github-pages-site')], ['MDN: publishing your website', mdnLearn('Getting_started/Your_first_website/Publishing_your_website')]],
+    'project-plan': [['MDN: what will your website look like?', mdnLearn('Getting_started/Your_first_website/What_will_your_website_look_like')]],
+    'project-home': [['web.dev: headings and sections', 'https://web.dev/learn/html/headings-and-sections'], ['web.dev: metadata', 'https://web.dev/learn/html/metadata']],
+    'project-timetable': [['W3C: caption and summary', 'https://www.w3.org/WAI/tutorials/tables/caption-summary/'], ['MDN: the time element', mdn('Web/HTML/Reference/Elements/time')]],
+    'project-form': [['MDN: how to structure a web form', mdnLearn('Extensions/Forms/How_to_structure_a_web_form')], ['web.dev: test your form with people', 'https://web.dev/learn/forms/usability-testing']],
+    'project-launch': [['W3C: easy checks for accessibility', 'https://www.w3.org/WAI/test-evaluate/preliminary/'], ['GitHub: fix 404 errors on Pages', githubDocs('pages/getting-started-with-github-pages/troubleshooting-404-errors-for-github-pages-sites')]],
   },
 }

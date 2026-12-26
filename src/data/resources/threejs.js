@@ -1,4 +1,6 @@
-import { threeDocs, threeManual } from './sites.js'
+import { jsInfo, mdn, threeDocs, threeManual } from './sites.js'
+
+const r3f = (page) => `https://r3f.docs.pmnd.rs/${page}`
 
 export default {
   cheats: [
@@ -147,9 +149,48 @@ export default {
   lessons: {
     'scene-camera-renderer': [['Three.js manual: fundamentals', threeManual('fundamentals')], ['Three.js docs: PerspectiveCamera', threeDocs('PerspectiveCamera')]],
     meshes: [['Three.js manual: shapes you can make', threeManual('primitives')], ['Three.js manual: materials', threeManual('materials')]],
+    'position-rotation-scale': [['Three.js docs: Object3D', threeDocs('Object3D')], ['Three.js manual: matrix transformations', threeManual('matrix-transformations')]],
     'animation-loop': [['Three.js manual: responsive design', threeManual('responsive')], ['Three.js docs: Timer', threeDocs('Timer')]],
+    'resize-pixel-ratio': [['Three.js manual: responsive design', threeManual('responsive')], ['Three.js manual: rendering on demand', threeManual('rendering-on-demand')]],
+    'debug-black-screen': [['Three.js manual: debugging JavaScript', threeManual('debugging-javascript')]],
+    'cameras-field-of-view': [['Three.js manual: cameras', threeManual('cameras')], ['Three.js docs: PerspectiveCamera', threeDocs('PerspectiveCamera')]],
     'lights-materials': [['Three.js manual: lights', threeManual('lights')], ['Three.js manual: shadows', threeManual('shadows')]],
+    'glass-toon-transparent': [['Three.js docs: MeshPhysicalMaterial', threeDocs('MeshPhysicalMaterial')], ['Three.js manual: transparency', threeManual('transparency')]],
+    textures: [['Three.js manual: textures', threeManual('textures')], ['Free textures: Poly Haven', 'https://polyhaven.com/']],
+    'environment-lighting': [['Three.js manual: backgrounds and skyboxes', threeManual('backgrounds')], ['Three.js manual: colour management', threeManual('color-management')]],
+    shadows: [['Three.js manual: shadows', threeManual('shadows')]],
     'orbit-controls': [['Three.js docs: OrbitControls', threeDocs('OrbitControls')], ['Three.js manual: groups and the scene graph', threeManual('scenegraph')]],
+    'groups-pivots': [['Three.js manual: the scene graph', threeManual('scenegraph')], ['Three.js docs: Group', threeDocs('Group')]],
+    'click-hover': [['Three.js manual: picking', threeManual('picking')], ['Three.js docs: Raycaster', threeDocs('Raycaster')]],
+    'drag-objects': [['Three.js docs: DragControls', threeDocs('DragControls')], ['Three.js docs: Raycaster', threeDocs('Raycaster')]],
+    'smooth-motion': [['Three.js docs: MathUtils', threeDocs('MathUtils')], ['Three.js docs: Timer', threeDocs('Timer')]],
+    'keyboard-character': [['MDN: keyboard events', mdn('Web/API/KeyboardEvent/code')], ['Three.js manual: making a game', threeManual('game')]],
+    'scroll-camera': [['MDN: scrollY', mdn('Web/API/Window/scrollY')], ['MDN: reduced motion', mdn('Web/CSS/Reference/At-rules/@media/prefers-reduced-motion')]],
     'showcase-project': [['Three.js manual: loading glTF models', threeManual('load-gltf')], ['Free models: Poly Haven', 'https://polyhaven.com/']],
+    'loading-models': [['Three.js manual: loading glTF models', threeManual('load-gltf')], ['Three.js docs: GLTFLoader', threeDocs('GLTFLoader')]],
+    'loading-screen': [['Three.js docs: LoadingManager', threeDocs('LoadingManager')], ['MDN: the progress element', mdn('Web/HTML/Reference/Elements/progress')]],
+    'model-animation': [['Three.js manual: animation system', threeManual('animation-system')], ['Three.js docs: AnimationMixer', threeDocs('AnimationMixer')]],
+    'preparing-models': [['glTF Transform: shrink a model', 'https://gltf-transform.dev/cli'], ['Look inside a model: glTF Viewer', 'https://gltf-viewer.donmccurdy.com/']],
+    'custom-geometry': [['Three.js manual: custom geometry', threeManual('custom-buffergeometry')], ['Three.js docs: BufferGeometry', threeDocs('BufferGeometry')]],
+    'text-labels': [['Three.js manual: HTML labels in 3D', threeManual('align-html-elements-to-3d')], ['Three.js docs: CSS2DRenderer', threeDocs('CSS2DRenderer')]],
+    particles: [['Three.js docs: Points', threeDocs('Points')], ['Three.js examples', 'https://threejs.org/examples/']],
+    instancing: [['Three.js docs: InstancedMesh', threeDocs('InstancedMesh')], ['Three.js manual: optimise lots of objects', threeManual('optimize-lots-of-objects')]],
+    'first-shader': [['The Book of Shaders', 'https://thebookofshaders.com/'], ['Three.js docs: ShaderMaterial', threeDocs('ShaderMaterial')]],
+    'waves-glow-shaders': [['The Book of Shaders: noise', 'https://thebookofshaders.com/11/'], ['The Book of Shaders: shaping functions', 'https://thebookofshaders.com/05/']],
+    'post-processing': [['Three.js manual: post-processing', threeManual('post-processing')], ['Three.js docs: UnrealBloomPass', threeDocs('UnrealBloomPass')]],
+    'physics-collisions': [['Rapier: getting started', 'https://rapier.rs/docs/user_guides/javascript/getting_started_js/'], ['Three.js manual: physics', threeManual('physics')]],
+    'mini-game': [['Three.js manual: making a game', threeManual('game')], ['Three.js docs: Box3', threeDocs('Box3')]],
+    performance: [['Three.js manual: optimise lots of objects', threeManual('optimize-lots-of-objects')], ['React Three Fiber: scaling performance', r3f('advanced/scaling-performance')]],
+    'clean-up-memory': [['Three.js manual: how to dispose of objects', threeManual('how-to-dispose-of-objects')], ['Three.js manual: cleaning up', threeManual('cleanup')]],
+    'fallbacks-accessibility': [['Three.js manual: check for WebGL', threeManual('webgl-compatibility-check')], ['MDN: the canvas element', mdn('Web/HTML/Reference/Elements/canvas')]],
+    'organise-3d-code': [['JavaScript.info: modules', jsInfo('modules-intro')], ['Discover three.js: tips and tricks', 'https://discoverthreejs.com/tips-and-tricks']],
+    'react-three-fiber': [['React Three Fiber: your first scene', r3f('getting-started/your-first-scene')], ['React Three Fiber: Canvas', r3f('api/canvas')]],
+    'r3f-models-events': [['React Three Fiber: loading models', r3f('tutorials/loading-models')], ['React Three Fiber: events and interaction', r3f('tutorials/events-and-interaction')], ['gltfjsx: a model as a component', 'https://github.com/pmndrs/gltfjsx']],
+    'webgpu-tsl': [['Three.js manual: WebGPURenderer', threeManual('webgpurenderer')], ['Three.js docs: TSL', threeDocs('TSL')]],
+    'project-plan': [['See what is possible: Three.js examples', 'https://threejs.org/examples/'], ['Three.js manual: fundamentals', threeManual('fundamentals')]],
+    'project-model': [['Free models: Poly Haven', 'https://polyhaven.com/'], ['Look inside a model: glTF Viewer', 'https://gltf-viewer.donmccurdy.com/']],
+    'project-stage': [['Three.js manual: lights', threeManual('lights')], ['Three.js docs: OrbitControls', threeDocs('OrbitControls')]],
+    'project-options': [['W3C: how radio buttons should behave', 'https://www.w3.org/WAI/ARIA/apg/patterns/radio/'], ['Three.js docs: MeshStandardMaterial', threeDocs('MeshStandardMaterial')]],
+    'project-ship': [['Test a page: PageSpeed Insights', 'https://pagespeed.web.dev/'], ['Vite: publish a static site', 'https://vite.dev/guide/static-deploy']],
   },
 }
