@@ -1,4 +1,6 @@
 // JavaScript lessons: npm, Vite, linting, unit tests and browser tests.
+import { todoFiles } from './essentials.js'
+
 export const npmViteLinting = {
   id: 'npm-vite-linting',
   title: 'npm, Vite & linting',
@@ -46,18 +48,53 @@ npm run dev`, explain: [
     { t: 'code', lang: 'bash', code: `npm init @eslint/config@latest
 npx eslint .` },
     { t: 'p', text: 'A formatter such as Prettier handles spacing and quotes, so nobody argues about them in a review. Turn on "format on save" in your editor and forget about it.' },
+    { t: 'h', text: 'Now on your own computer' },
+    { t: 'p', text: 'Create a plain Vite project and move your to-do app into it: the HTML into index.html and the code into src/main.js, with <script type="module" src="/src/main.js"> to connect them. Add ESLint, run it and fix what it reports. Then run npm run build and npm run preview, and try the finished version. The later lessons use this project.' },
     { t: 'tip', text: 'Before you install a package, look at its page on npmjs.com. Was it updated this year? Do many people use it? Could you write it yourself in ten lines? Every package is code that you now depend on.' },
   ],
   exercise: {
-    task: 'Create a plain Vite project, move your to-do app into it, and add ESLint. Run the linter, fix what it reports, then run npm run build and npm run preview to try the finished version.',
-    hint: 'Put your HTML in index.html and your code in src/main.js. The script tag needs type="module" and src="/src/main.js".',
-    solution: `npm create vite@latest todo-app -- --template vanilla
-cd todo-app
-npm install
-npm init @eslint/config@latest
-npx eslint .
-npm run build
-npm run preview`,
+    task: 'A teammate made this package.json by hand, and it has four problems. Repair it. npm run build should build with Vite and npm run lint should run ESLint. Tools that are needed only while working belong in devDependencies. date-fns has to accept newer versions, but only while they start with 4. The project uses import, so it needs the right type. Keep the versions as they are.',
+    hint: 'Compare it with the file in this lesson, key by key. Vite and ESLint are tools; date-fns is code that your visitors run. A small character in front of a version decides how much newer it may be.',
+    mode: 'program',
+    file: 'package.json',
+    starter: `{
+  "name": "todo-app",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite"
+  },
+  "dependencies": {
+    "date-fns": "4.1.0",
+    "vite": "^8.0.0",
+    "eslint": "^10.0.0"
+  }
+}
+`,
+    tests: [
+      { id: 'npm-vite-linting-1', label: 'it is valid JSON, and the name and dev script are unchanged', expr: `(() => { const p = JSON.parse($.source); return p.name === 'todo-app' && p.scripts.dev === 'vite' })()` },
+      { id: 'npm-vite-linting-2', label: 'npm run build and npm run lint run the right commands', expr: `(() => { const { scripts } = JSON.parse($.source); return scripts.build === 'vite build' && /^eslint( \\.)?$/.test(scripts.lint) })()` },
+      { id: 'npm-vite-linting-3', label: 'the tools are in devDependencies, and only there', expr: `(() => { const p = JSON.parse($.source); return p.devDependencies.vite === '^8.0.0' && p.devDependencies.eslint === '^10.0.0' && Object.keys(p.dependencies).join() === 'date-fns' })()` },
+      { id: 'npm-vite-linting-4', label: 'date-fns may be newer, but has to start with 4', expr: `JSON.parse($.source).dependencies['date-fns']`, equals: '^4.1.0' },
+      { id: 'npm-vite-linting-5', label: 'the project is marked as using modules', expr: `JSON.parse($.source).type`, equals: 'module' },
+    ],
+    solution: `{
+  "name": "todo-app",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "date-fns": "^4.1.0"
+  },
+  "devDependencies": {
+    "vite": "^8.0.0",
+    "eslint": "^10.0.0"
+  }
+}`,
   },
 }
 
@@ -114,32 +151,51 @@ async function loadUser(id, get = fetch) { /* … */ }   // easy: pass a fake ge
     { t: 'tip', text: 'A test that has never failed proves nothing. Break the code on purpose once and watch the test go red.' },
   ],
   exercise: {
-    task: 'Shipping costs 5 for orders below 50 and is free from 50 upwards. An empty order, with a total of 0, also costs 0. Write testShipping(shipping), which throws an Error if the function it is given breaks any of these rules. The checker will try it on one correct version and on three with bugs.',
-    hint: 'Use the small check helper once per rule, and pick the edges: 0, a small order, 49, 50 and a large order.',
-    starter: `function check(actual, expected) {
-  if (actual !== expected) throw new Error(\`expected \${expected}, got \${actual}\`);
-}
-
-function testShipping(shipping) {
-  check(shipping(20), 5);
+    task: 'Shipping costs 5 for orders below 50 and is free from 50 upwards. An empty order, with a total of 0, also costs 0. Write a real test file for shipping(total), with at least three tests. Your tests have to pass on the correct version, and then the checker puts bugs into shipping.js to see if you catch them.',
+    hint: 'Pick the edges: 0, a small order, 49, 50 and a large order. Give each rule its own test with a sentence as its name.',
+    mode: 'program',
+    file: 'shipping.test.js',
+    files: {
+      'shipping.js': `export function shipping(total) {
+  if (total === 0) return 0;
+  if (total >= 50) return 0;
+  return 5;
 }`,
+    },
+    starter: `import { describe, expect, it } from "vitest";
+import { shipping } from "./shipping.js";
+
+describe("shipping", () => {
+  it("costs 5 for a small order", () => {
+    expect(shipping(20)).toBe(5);
+  });
+});
+`,
     tests: [
-      { id: 'unit-tests-1', label: 'the correct version passes', expr: `(() => { testShipping(t => t === 0 || t >= 50 ? 0 : 5); try { testShipping(() => -1); return false } catch { return true } })()` },
-      { id: 'unit-tests-2', label: 'catches a version that charges at exactly 50', expr: `(() => { try { testShipping(t => t === 0 || t > 50 ? 0 : 5); return false } catch { return true } })()` },
-      { id: 'unit-tests-3', label: 'catches a version that charges for an empty order', expr: `(() => { try { testShipping(t => t >= 50 ? 0 : 5); return false } catch { return true } })()` },
-      { id: 'unit-tests-4', label: 'catches a version that is never free for large orders', expr: `(() => { try { testShipping(t => t === 0 || t === 50 ? 0 : 5); return false } catch { return true } })()` },
+      { id: 'unit-tests-1', label: 'you have at least three tests, and they pass on the correct version', expr: `$.testsPass(3)` },
+      { id: 'unit-tests-2', label: 'catches a version that charges at exactly 50', expr: `$.testsCatch('shipping.js', 'total >= 50', 'total > 50')` },
+      { id: 'unit-tests-3', label: 'catches a version that charges for an empty order', expr: `$.testsCatch('shipping.js', 'if (total === 0) return 0;', '')` },
+      { id: 'unit-tests-4', label: 'catches a version that is never free for large orders', expr: `$.testsCatch('shipping.js', 'total >= 50', 'total === 50')` },
+      { id: 'unit-tests-5', label: 'catches a version that is free a little too early', expr: `$.testsCatch('shipping.js', 'total >= 50', 'total >= 49')` },
     ],
-    solution: `function check(actual, expected) {
-  if (actual !== expected) throw new Error(\`expected \${expected}, got \${actual}\`);
-}
+    solution: `import { describe, expect, it } from "vitest";
+import { shipping } from "./shipping.js";
 
-function testShipping(shipping) {
-  check(shipping(0), 0);
-  check(shipping(1), 5);
-  check(shipping(49), 5);
-  check(shipping(50), 0);
-  check(shipping(200), 0);
-}`,
+describe("shipping", () => {
+  it("costs 5 for orders below 50", () => {
+    expect(shipping(1)).toBe(5);
+    expect(shipping(49)).toBe(5);
+  });
+
+  it("is free from exactly 50 upwards", () => {
+    expect(shipping(50)).toBe(0);
+    expect(shipping(200)).toBe(0);
+  });
+
+  it("costs nothing for an empty order", () => {
+    expect(shipping(0)).toBe(0);
+  });
+});`,
   },
 }
 
@@ -161,7 +217,7 @@ test("a new task survives a reload", async ({ page }) => {
 
   await page.getByLabel("New task").fill("Learn testing");
   await page.getByRole("button", { name: "Add" }).click();
-  await expect(page.getByRole("listitem")).toHaveText("Learn testing");
+  await expect(page.getByRole("listitem")).toContainText("Learn testing");
 
   await page.reload();
   await expect(page.getByText("Learn testing")).toBeVisible();
@@ -169,7 +225,7 @@ test("a new task survives a reload", async ({ page }) => {
       'async ({ page }) — each test gets its own fresh browser page, with empty storage',
       'getByLabel("New task") — finds the field by its label, as a person would',
       'getByRole("button", { name: "Add" }) — finds a real button with that name',
-      'await expect(…).toHaveText(…) — keeps checking for a few seconds until it is true',
+      'await expect(…).toContainText(…) — keeps checking for a few seconds until it is true',
       'page.reload() — proves that the task was really saved',
     ]},
     { t: 'h', text: 'Find things the way people do' },
@@ -187,28 +243,62 @@ await expect(page.getByText("Could not load")).toBeVisible();`, explain: [
     ]},
     { t: 'h', text: 'Let a robot run them' },
     { t: 'p', text: 'A service such as GitHub Actions can run your linter and tests for every pull request. That is called continuous integration, or CI. A red cross then stops broken code before it reaches the main branch. You will set this up in the final project.' },
+    { t: 'h', text: 'Now on your own computer' },
+    { t: 'p', text: 'When your tests pass in the exercise, put the same file in the e2e folder of your Vite project and run it in a real browser with npx playwright test. Set baseURL in the config to the address of your app, so that page.goto("/") opens it.' },
     { t: 'tip', text: 'Watch a test run with npx playwright test --ui. You can step through it and see the page at every moment.' },
   ],
   exercise: {
-    task: 'Write a browser test for your to-do app: add two tasks, delete the first one, and check that only the second one is left, also after a reload.',
-    hint: 'Find the row with page.getByRole("listitem").filter({ hasText: "First" }), then find the button inside that row. toHaveText with an array checks the whole list.',
+    task: 'Write browser tests for the to-do app from your mini-project. One test adds two tasks, deletes the first one, and checks that only the second one is left, also after a reload. Another ticks a task and checks that the page says "0 left". They run here in a small copy of Playwright, and the checker then breaks the app to see if you notice.',
+    hint: 'Find a row with getByRole("listitem") and filter it with hasText. toHaveCount checks how many there are. The Delete button is named after its task. Check again after the reload.',
+    mode: 'program',
+    file: 'todo.spec.js',
+    html: todoFiles['index.html'],
+    files: { 'main.js': todoFiles['main.js'] },
+    starter: `import { expect, test } from "@playwright/test";
+
+test("a new task appears in the list", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("New task").fill("First");
+  await page.getByRole("button", { name: "Add" }).click();
+  await expect(page.getByRole("listitem")).toContainText("First");
+});
+`,
+    tests: [
+      { id: 'browser-tests-1', label: 'you have at least two tests, and they pass on the working app', expr: `$.testsPass(2)` },
+      { id: 'browser-tests-2', label: 'they notice when Delete does nothing', expr: `$.testsCatch('main.js', 't !== todo', 'true')` },
+      { id: 'browser-tests-3', label: 'they notice when Delete removes every task', expr: `$.testsCatch('main.js', 't !== todo', 'false')` },
+      { id: 'browser-tests-4', label: 'they notice when deleting is forgotten after a reload', expr: `$.testsCatch('main.js', "todos = todos.filter(t => t !== todo);\\n      save();", 'todos = todos.filter(t => t !== todo);')` },
+      { id: 'browser-tests-5', label: 'they notice when finished tasks are still counted', expr: `$.testsCatch('main.js', 'todos.filter(t => !t.done).length', 'todos.length')` },
+    ],
     solution: `import { expect, test } from "@playwright/test";
 
-test("deleting a task keeps the others", async ({ page }) => {
-  await page.goto("http://localhost:5173");
+async function add(page, task) {
+  await page.getByLabel("New task").fill(task);
+  await page.getByRole("button", { name: "Add" }).click();
+}
 
-  for (const task of ["First", "Second"]) {
-    await page.getByRole("textbox").fill(task);
-    await page.getByRole("textbox").press("Enter");
-  }
+test("deleting a task keeps the others", async ({ page }) => {
+  await page.goto("/");
+  await add(page, "First");
+  await add(page, "Second");
 
   const first = page.getByRole("listitem").filter({ hasText: "First" });
-  await first.getByRole("button").click();
+  await first.getByRole("button", { name: "Delete" }).click();
   await expect(page.getByRole("listitem")).toHaveCount(1);
+  await expect(page.getByRole("listitem")).toContainText("Second");
 
   await page.reload();
   await expect(page.getByRole("listitem")).toHaveCount(1);
   await expect(page.getByRole("listitem")).toContainText("Second");
+});
+
+test("a finished task no longer counts", async ({ page }) => {
+  await page.goto("/");
+  await add(page, "Learn testing");
+  await expect(page.getByText("1 left")).toBeVisible();
+
+  await page.getByRole("checkbox", { name: "Learn testing" }).check();
+  await expect(page.getByText("0 left")).toBeVisible();
 });`,
   },
 }

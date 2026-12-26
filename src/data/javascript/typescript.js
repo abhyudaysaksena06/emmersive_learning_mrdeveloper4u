@@ -51,38 +51,59 @@ function keep(jobs: Job[], test: Filter): Job[] {
     ]},
     { t: 'h', text: 'Two escape hatches to avoid' },
     { t: 'p', text: 'any switches the checker off for a value, and the trouble spreads to everything that value touches. as Job says "trust me", and TypeScript does, even when you are wrong. When you feel the urge to use one, the next lesson has a better answer.' },
-    { t: 'tip', text: 'Try it with nothing to install at typescriptlang.org/play. Paste some of your own JavaScript and see what it finds.' },
-    { t: 'h', text: 'The code for the exercise' },
-    { t: 'code', lang: 'ts', code: `function longCourses(courses, minHours) {
+    { t: 'tip', text: 'On a computer, the editor in the exercise underlines type errors as you type. Rest the mouse on a red line to read the message. For your own experiments, use typescriptlang.org/play.' },
+  ],
+  exercise: {
+    task: 'Add types to this code. Make a type called Course with a title (text), hours (number) and an optional teacher (text). Label every parameter and what each function returns. The labels bring two real bugs to light: a course can have no teacher, and one course in the list has its hours as text. Fix both. A missing teacher is shown as "unknown".',
+    hint: 'An optional property has a ? before the colon, and a list of courses is Course[]. For the missing teacher, combine ?. with ??.',
+    mode: 'program',
+    file: 'main.ts',
+    starter: `export function longCourses(courses, minHours) {
   return courses.filter(c => c.hours >= minHours);
 }
 
-function label(course) {
+export function label(course) {
   return \`\${course.title} by \${course.teacher.toUpperCase()}\`;
 }
 
-longCourses([{ title: "CSS", hours: "ten" }], 5);` },
-  ],
-  exercise: {
-    task: 'Add types to this code. Make a type called Course with a title (text), hours (number) and an optional teacher (text). Label the parameters and return types so that the last line shows an error.',
-    hint: 'An optional property has a ? before the colon. A list of courses is Course[].',
+export const courses = [
+  { title: "CSS", hours: "ten", teacher: "Lin" },
+  { title: "Git", hours: 6 },
+];
+
+for (const course of longCourses(courses, 5)) {
+  console.log(label(course));
+}
+`,
+    tests: [
+      { id: 'ts-basics-1', label: 'Course has a title, hours and an optional teacher', expr: `(() => { const body = $.source.match(/(?:type\\s+Course\\s*=|interface\\s+Course)\\s*\\{([^}]*)\\}/)?.[1] ?? ''; return /\\btitle\\s*:\\s*string/.test(body) && /\\bhours\\s*:\\s*number/.test(body) && /\\bteacher\\s*\\?\\s*:\\s*string/.test(body) })()` },
+      { id: 'ts-basics-2', label: 'both functions say what they take and give back', expr: `/longCourses\\s*\\(\\s*courses\\s*:\\s*(Course\\[\\]|Array<Course>)\\s*,\\s*minHours\\s*:\\s*number\\s*,?\\s*\\)\\s*:\\s*(Course\\[\\]|Array<Course>)/.test($.source) && /label\\s*\\(\\s*course\\s*:\\s*Course\\s*\\)\\s*:\\s*string/.test($.source)` },
+      { id: 'ts-basics-3', label: 'the list of courses is labelled, and every hours value is a number', expr: `/courses\\s*:\\s*(Course\\[\\]|Array<Course>)\\s*=/.test($.source) && $.exports.courses.length > 1 && $.exports.courses.every(c => typeof c.hours === 'number')` },
+      { id: 'ts-basics-4', label: 'label works with and without a teacher', expr: `[$.exports.label({ title: 'CSS', hours: 10, teacher: 'Lin' }), $.exports.label({ title: 'Git', hours: 6 })]`, equals: ['CSS by LIN', 'Git by unknown'] },
+      { id: 'ts-basics-5', label: 'no any and no "trust me" with as', expr: `!/:\\s*any\\b|\\bas\\s+\\w|@ts-/.test($.source)` },
+    ],
     solution: `type Course = {
   title: string;
   hours: number;
   teacher?: string;
 };
 
-function longCourses(courses: Course[], minHours: number): Course[] {
+export function longCourses(courses: Course[], minHours: number): Course[] {
   return courses.filter(c => c.hours >= minHours);
 }
 
-// TypeScript also found a real bug here: teacher can be missing
-function label(course: Course): string {
+export function label(course: Course): string {
   return \`\${course.title} by \${course.teacher?.toUpperCase() ?? "unknown"}\`;
 }
 
-// error: Type 'string' is not assignable to type 'number'
-longCourses([{ title: "CSS", hours: "ten" }], 5);`,
+export const courses: Course[] = [
+  { title: "CSS", hours: 10, teacher: "Lin" },
+  { title: "Git", hours: 6 },
+];
+
+for (const course of longCourses(courses, 5)) {
+  console.log(label(course));
+}`,
   },
 }
 
@@ -162,15 +183,47 @@ first(["a", "b"]);    // string | undefined` },
     { t: 'tip', text: 'unknown is the honest version of any. Both accept everything, but unknown makes you check before you use it.' },
   ],
   exercise: {
-    task: 'Payments arrive from an API as unknown data. A payment has an id (text), an amount (number) and a status, which is "paid" or "failed". Write the Payment type, a function isPayment(value: unknown) that checks all three, and statusText(payment), which uses a switch.',
-    hint: 'Copy the shape of isJob. For the status, check v.status === "paid" || v.status === "failed".',
+    task: 'Payments arrive from an API as unknown data. A payment has an id (text), an amount (number) and a status, which is "paid" or "failed". Write the Payment type, isPayment(value), which checks all three, and statusText(payment), which uses a switch and gives "Paid 20" or "Payment failed". Then finish getPayments(): it throws when the data is not a list, and leaves out damaged items.',
+    hint: 'Copy the shape of isJob, including what it says it returns. For the status, compare with both words. For the list, check Array.isArray first and then filter.',
+    mode: 'program',
+    file: 'main.ts',
+    server: { '/api/payments': [{ id: 'p1', amount: 20, status: 'paid' }, { id: 'p2', amount: '20', status: 'paid' }, null, { id: 'p3', amount: 5, status: 'failed' }] },
+    starter: `// type Payment = …
+
+export function isPayment(value: unknown) {
+  return true;
+}
+
+export function statusText(payment): string {
+  return "";
+}
+
+export async function getPayments() {
+  const res = await fetch("/api/payments");
+  if (!res.ok) throw new Error(\`The server answered with \${res.status}\`);
+  const data = await res.json();
+  return data;
+}
+
+getPayments().then((payments) => {
+  for (const payment of payments) console.log(statusText(payment));
+});
+`,
+    tests: [
+      { id: 'ts-unions-api-1', label: 'Payment has the three fields, and status is one of two words', expr: `(() => { const body = $.source.match(/(?:type\\s+Payment\\s*=|interface\\s+Payment)\\s*\\{([^}]*)\\}/)?.[1] ?? ''; return /\\bid\\s*:\\s*string/.test(body) && /\\bamount\\s*:\\s*number/.test(body) && /\\bstatus\\s*:\\s*(['"])(paid|failed)\\1\\s*\\|\\s*(['"])(?!\\2)(paid|failed)\\3/.test(body) })()` },
+      { id: 'ts-unions-api-2', label: 'isPayment accepts good payments and tells TypeScript so', expr: `/isPayment\\s*\\(\\s*value\\s*:\\s*unknown\\s*\\)\\s*:\\s*value\\s+is\\s+Payment/.test($.source) && ['paid', 'failed'].every(status => $.exports.isPayment({ id: 'a', amount: 0, status }) === true)` },
+      { id: 'ts-unions-api-3', label: 'isPayment refuses everything else, also null', expr: `[null, undefined, 'paid', {}, { id: 1, amount: 2, status: 'paid' }, { id: 'a', amount: '2', status: 'paid' }, { id: 'a', amount: 2, status: 'open' }, { id: 'a', amount: 2 }].every(v => $.exports.isPayment(v) === false)` },
+      { id: 'ts-unions-api-4', label: 'statusText has the right words for both', expr: `[$.exports.statusText({ id: 'a', amount: 20, status: 'paid' }), $.exports.statusText({ id: 'b', amount: 5, status: 'failed' })]`, equals: ['Paid 20', 'Payment failed'] },
+      { id: 'ts-unions-api-5', label: 'getPayments leaves out damaged items', expr: `$.exports.getPayments().then(list => list.map(p => p.id))`, equals: ['p1', 'p3'] },
+      { id: 'ts-unions-api-6', label: 'getPayments throws when the data is not a list', expr: `(async () => { $.server['/api/payments'] = { error: 'nope' }; try { await $.exports.getPayments(); return false } catch (e) { return e instanceof Error && !(e instanceof TypeError) } })()` },
+    ],
     solution: `type Payment = {
   id: string;
   amount: number;
   status: "paid" | "failed";
 };
 
-function isPayment(value: unknown): value is Payment {
+export function isPayment(value: unknown): value is Payment {
   if (typeof value !== "object" || value === null) return false;
   const v = value as Record<string, unknown>;
   return (
@@ -180,12 +233,24 @@ function isPayment(value: unknown): value is Payment {
   );
 }
 
-function statusText(payment: Payment): string {
+export function statusText(payment: Payment): string {
   switch (payment.status) {
     case "paid": return \`Paid \${payment.amount}\`;
     case "failed": return "Payment failed";
   }
-}`,
+}
+
+export async function getPayments(): Promise<Payment[]> {
+  const res = await fetch("/api/payments");
+  if (!res.ok) throw new Error(\`The server answered with \${res.status}\`);
+  const data: unknown = await res.json();
+  if (!Array.isArray(data)) throw new Error("Expected a list");
+  return data.filter(isPayment);
+}
+
+getPayments().then((payments) => {
+  for (const payment of payments) console.log(statusText(payment));
+});`,
   },
 }
 
@@ -244,18 +309,28 @@ list.addEventListener("click", (e) => {
     { t: 'h', text: 'Avoid the shortcuts' },
     { t: 'p', text: 'An exclamation mark after a value, as in input!.value, says "this is never null". as any says "stop checking". Both make the red line go away and leave the bug. If you must use one while converting, write a comment that says why, and come back to it.' },
     { t: 'tip', text: 'If the checker complains about code that works, ask when it would not work. An empty list? A missing element? It has often found the case you forgot.' },
-    { t: 'h', text: 'The code for the exercise' },
-    { t: 'code', lang: 'ts', code: `export function load() {
+  ],
+  exercise: {
+    task: 'Convert storage.js to storage.ts, with strict turned on. Write and export a Todo type, check saved items with isTodo, and label what load and save take and give back. Damaged data, or data that is not a list, gives an empty list instead of a crash. Single items that are damaged are left out.',
+    hint: 'Store the result of JSON.parse in a variable labelled unknown. Then check that it is an array and filter it with isTodo. JSON.parse throws when the text is not JSON.',
+    mode: 'program',
+    file: 'storage.ts',
+    starter: `export function load() {
   return JSON.parse(localStorage.getItem("todos")) ?? [];
 }
 
 export function save(todos) {
   localStorage.setItem("todos", JSON.stringify(todos));
-}` },
-  ],
-  exercise: {
-    task: 'Convert this storage file from JavaScript to TypeScript with strict turned on. Write a Todo type and an isTodo check, and make sure that damaged data gives an empty list.',
-    hint: 'JSON.parse returns any, so store its result in a variable labelled unknown. Then check that it is an array and filter it with isTodo.',
+}
+`,
+    tests: [
+      { id: 'ts-convert-1', label: 'Todo is exported and has text and done', expr: `(() => { const body = $.source.match(/export\\s+(?:type\\s+Todo\\s*=|interface\\s+Todo)\\s*\\{([^}]*)\\}/)?.[1] ?? ''; return /\\btext\\s*:\\s*string/.test(body) && /\\bdone\\s*:\\s*boolean/.test(body) })()` },
+      { id: 'ts-convert-2', label: 'load, save and isTodo are labelled', expr: `/load\\s*\\(\\s*\\)\\s*:\\s*(Todo\\[\\]|Array<Todo>)/.test($.source) && /save\\s*\\(\\s*todos\\s*:\\s*(Todo\\[\\]|Array<Todo>)\\s*\\)/.test($.source) && /isTodo\\s*\\(\\s*\\w+\\s*:\\s*unknown\\s*\\)\\s*:\\s*\\w+\\s+is\\s+Todo/.test($.source)` },
+      { id: 'ts-convert-3', label: 'what you save comes back, and a first visit gives an empty list', expr: `(() => { const first = $.exports.load(); $.exports.save([{ text: 'Learn', done: true }]); return [first, $.exports.load()] })()`, equals: [[], [{ text: 'Learn', done: true }]] },
+      { id: 'ts-convert-4', label: 'damaged data gives an empty list', expr: `['{oops', 'null', '{"text":"a"}', '5'].map(text => { localStorage.setItem('todos', text); return $.exports.load() })`, equals: [[], [], [], []] },
+      { id: 'ts-convert-5', label: 'damaged items are left out and the good ones stay', expr: `(() => { localStorage.setItem('todos', '[null,{"text":"a"},{"text":1,"done":true},{"text":"ok","done":false}]'); return $.exports.load() })()`, equals: [{ text: 'ok', done: false }] },
+      { id: 'ts-convert-6', label: 'no any, and no ! to silence an error', expr: `!/\\bany\\b|\\w!\\.|\\)!|@ts-/.test($.source.replace(/\\/\\/.*/g, ''))` },
+    ],
     solution: `export type Todo = { text: string; done: boolean };
 
 function isTodo(value: unknown): value is Todo {

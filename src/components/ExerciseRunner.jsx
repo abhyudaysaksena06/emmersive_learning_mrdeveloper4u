@@ -14,6 +14,15 @@ const loadDraft = (lessonKey) => {
   try { return JSON.parse(localStorage.getItem(storeKey(lessonKey)))?.code } catch { return undefined }
 }
 
+function GivenFile({ title, source }) {
+  return (
+    <details className="mb-3 text-sm">
+      <summary className="cursor-pointer font-mono text-xs">{title}</summary>
+      <pre className="code-scroll mt-2 overflow-x-auto rounded-lg bg-code p-3 font-mono text-xs text-[#ddd5c5]">{source}</pre>
+    </details>
+  )
+}
+
 // Editor and automatic checks for a lesson exercise that has `tests`.
 // The code only runs when the learner asks, so saved code that hangs the page
 // can't hang it again on the next visit.
@@ -28,6 +37,8 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
   const runButton = useRef(null)
   const runId = useRef(0)
   const tc = trackClasses[color]
+  const isProgram = ex.mode === 'program'
+  const given = Object.entries(ex.files ?? {})
 
   useEffect(() => {
     const onMessage = (e) => {
@@ -65,7 +76,8 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
     setResults(null)
     setSrcDoc(buildSrcDoc({
       files: { 'index.html': ex.html ?? '', ...ex.files, [file]: code },
-      tests: ex.tests, runId: String(runId.current), mode: ex.mode,
+      tests: ex.tests, runId: String(runId.current), mode: ex.mode, server: ex.server,
+      ...(isProgram && { entry: file }),
     }))
   }
 
@@ -78,28 +90,28 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
 
   const passedNow = results && ex.tests.every(t => results[t.id])
   // plain JavaScript exercises have nothing to look at, only console output
-  const isReact = file.startsWith('app.')
-  const hasPreview = file !== 'main.js' || !!ex.html
+  // checks that click and type like a person need a frame that has forms and the focus
+  const actsLikeUser = file.startsWith('app.') || isProgram
+  const hasPreview = !!ex.html || (isProgram ? /\.(test|spec)\./.test(file) : file !== 'main.js')
   const is3d = ex.mode === 'module'
 
   return (
     <div className="mt-5">
       {ex.html && file !== 'index.html' && (
-        <details className="mb-3 text-sm">
-          <summary className="cursor-pointer font-mono text-xs">the HTML you're working with</summary>
-          <pre className="code-scroll mt-2 overflow-x-auto rounded-lg bg-code p-3 font-mono text-xs text-[#ddd5c5]">{ex.html}</pre>
-        </details>
+        <GivenFile title="the HTML you're working with" source={ex.html} />
       )}
-      {Object.entries(ex.files ?? {}).map(([name, source]) => (
-        <details key={name} className="mb-3 text-sm">
-          <summary className="cursor-pointer font-mono text-xs">{name}, a file you can import</summary>
-          <pre className="code-scroll mt-2 overflow-x-auto rounded-lg bg-code p-3 font-mono text-xs text-[#ddd5c5]">{source}</pre>
+      {given.length > 3 ? (
+        <details className="mb-3 text-sm">
+          <summary className="cursor-pointer font-mono text-xs">the other {given.length} files of the app</summary>
+          <div className="ml-4 mt-3">{given.map(([name, source]) => <GivenFile key={name} title={name} source={source} />)}</div>
         </details>
+      ) : given.map(([name, source]) => (
+        <GivenFile key={name} title={isProgram ? `${name}, already written` : `${name}, a file you can import`} source={source} />
       ))}
       <div className="overflow-hidden rounded-lg border border-[#3a2f27] bg-code">
         <p className="border-b border-[#3a2f27] bg-code2 px-4 py-2 font-mono text-xs text-[#ddd5c5]">📄 {file}</p>
-        <div style={{ height: is3d ? 420 : isReact ? 380 : 260 }}>
-          <CodeEditor id={lessonKey} file={file} value={code} problems={NO_PROBLEMS} onChange={edit} onCheck={run} />
+        <div style={{ height: is3d ? 420 : actsLikeUser ? 380 : 260 }}>
+          <CodeEditor id={lessonKey} file={file} value={code} problems={NO_PROBLEMS} onChange={edit} onCheck={run} given={ex.files} />
         </div>
       </div>
 
@@ -138,11 +150,11 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
       {srcDoc && (
         // the frame always exists while running, since the checks happen inside it
         <div className={hasPreview ? 'mt-4 overflow-x-auto' : ''}>
-          <iframe ref={frameRef} title="Exercise preview" sandbox={isReact ? 'allow-scripts allow-forms' : 'allow-scripts'} srcDoc={srcDoc}
-            // React checks click and type for real, which only works in a frame that has the focus
-            onLoad={e => { if (isReact) e.target.focus({ preventScroll: true }) }}
+          <iframe ref={frameRef} title="Exercise preview" sandbox={actsLikeUser ? 'allow-scripts allow-forms' : 'allow-scripts'} srcDoc={srcDoc}
+            // these checks click and type for real, which only works in a frame that has the focus
+            onLoad={e => { if (actsLikeUser) e.target.focus({ preventScroll: true }) }}
             style={{ width }}
-            className={hasPreview ? `${ex.widths || is3d ? 'h-96' : 'h-64'} w-full max-w-none rounded-lg border border-line bg-white` : 'h-0 w-full'} />
+            className={hasPreview ? `${ex.widths || is3d || given.length > 3 ? 'h-96' : 'h-64'} w-full max-w-none rounded-lg border border-line bg-white` : 'h-0 w-full'} />
         </div>
       )}
       {logs.length > 0 && (
