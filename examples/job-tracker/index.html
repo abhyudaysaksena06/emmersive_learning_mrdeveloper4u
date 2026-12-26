@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Keep track of the jobs you have applied for." />
+    <title>Job application tracker</title>
+  </head>
+  <body>
+    <header>
+      <h1>Job applications</h1>
+      <button type="button" id="add">Add application</button>
+    </header>
+
+    <main>
+      <p id="summary"></p>
+
+      <form id="filters" role="search">
+        <label>Search <input type="search" name="search" autocomplete="off" /></label>
+        <label>Status
+          <select name="status">
+            <option value="all">All</option>
+            <option value="applied">Applied</option>
+            <option value="interview">Interview</option>
+            <option value="offer">Offer</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </label>
+        <label>Sort
+          <select name="sort">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="company">Company A to Z</option>
+          </select>
+        </label>
+      </form>
+
+      <p id="message" role="status"></p>
+      <button type="button" id="retry" hidden>Try again</button>
+      <ul id="list"></ul>
+    </main>
+
+    <dialog id="dialog" aria-labelledby="dialog-title">
+      <form id="editor" novalidate>
+        <h2 id="dialog-title">Add application</h2>
+
+        <label for="company">Company</label>
+        <input id="company" name="company" aria-describedby="company-error" />
+        <p class="error" id="company-error"></p>
+
+        <label for="role">Job title</label>
+        <input id="role" name="role" aria-describedby="role-error" />
+        <p class="error" id="role-error"></p>
+
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          <option value="applied">Applied</option>
+          <option value="interview">Interview</option>
+          <option value="offer">Offer</option>
+          <option value="rejected">Rejected</option>
+        </select>
+
+        <label for="appliedOn">Date applied</label>
+        <input id="appliedOn" name="appliedOn" type="date" aria-describedby="appliedOn-error" />
+        <p class="error" id="appliedOn-error"></p>
+
+        <label for="link">Link to the job post (optional)</label>
+        <input id="link" name="link" type="url" aria-describedby="link-error" />
+        <p class="error" id="link-error"></p>
+
+        <label for="notes">Notes (optional)</label>
+        <textarea id="notes" name="notes" rows="3"></textarea>
+
+        <div class="actions">
+          <button type="submit">Save</button>
+          <button type="button" id="cancel">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,8 +1,10 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion'
-import { courses, lessonCount } from '../data/index.js'
+import { isPaidTrack, plan } from '../../supabase/functions/_shared/plan.js'
+import { courses, lessonCount } from '../data/outline.js'
 import { courseCompletion } from '../lib/progress.js'
+import { useProgress } from '../lib/usePage.js'
 import { TRACK_LOGOS, BrandLogo } from '../lib/logos.jsx'
 
 /* Per-track card atmosphere — one terracotta ramp on cream. */
@@ -68,7 +70,7 @@ function StackCard({ item, i, total, progress }) {
         <div
           aria-hidden
           className="absolute inset-0 opacity-[0.06]"
-          style={{ backgroundImage: 'linear-gradient(#2c241d 1px, transparent 1px), linear-gradient(90deg, #2c241d 1px, transparent 1px)', backgroundSize: '56px 56px' }}
+          style={{ backgroundImage: 'linear-gradient(var(--color-paper) 1px, transparent 1px), linear-gradient(90deg, var(--color-paper) 1px, transparent 1px)', backgroundSize: '56px 56px' }}
         />
         {/* colossal ghost index */}
         <span aria-hidden className="pointer-events-none absolute -bottom-14 -left-2 select-none font-display text-[11rem] font-700 leading-none text-paper/[0.07] sm:text-[17rem]">
@@ -127,6 +129,7 @@ function StackCard({ item, i, total, progress }) {
             >
               <Link
                 to={item.to}
+                aria-label={`${item.cta}: ${item.name}`}
                 className="group mt-9 inline-flex items-center gap-3 rounded-full bg-accent px-7 py-3.5 font-display text-ink transition-transform duration-300 hover:scale-105"
               >
                 {item.cta}
@@ -166,6 +169,7 @@ function StackCard({ item, i, total, progress }) {
 
 export default function CourseStack() {
   const ref = useRef(null)
+  useProgress() // draws the cards again when progress arrives from the account
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
 
   const items = [
@@ -175,10 +179,10 @@ export default function CourseStack() {
       name: c.name,
       tagline: c.tagline,
       level: c.level,
-      meta: `${lessonCount(c)} lessons`,
+      meta: `${lessonCount(c)} lessons${plan.onSale ? (isPaidTrack(c.id) ? ' · full access' : ' · free') : ''}`,
       pct: courseCompletion(c.id, lessonCount(c)),
       to: `/learn/${c.id}`,
-      cta: 'Start the track',
+      cta: courseCompletion(c.id, lessonCount(c)) > 0 ? 'Continue the track' : 'Start the track',
       logos: TRACK_LOGOS[c.id],
     })),
     {

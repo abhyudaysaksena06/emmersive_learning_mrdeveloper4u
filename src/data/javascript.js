@@ -1,10 +1,20 @@
+import { conditionalsLoops, arraysObjects, dom, events } from './javascript/basics.js'
+import { operatorsTruthiness, destructuringSpread, scopeClosures, copiesReferences, objectsClasses } from './javascript/foundations.js'
+import { sortingNested, mapSet, datesNumbers, textPatterns } from './javascript/data.js'
+import { readingErrors, devtoolsBreakpoints, errorHandling } from './javascript/bugs.js'
+import { eventDelegation, formsSafeRendering, storageUrls, keyboardWidgets } from './javascript/browser.js'
+import { eventLoop, parallelRequests, sendingDataAuth, requestStates } from './javascript/apis.js'
+import { npmViteLinting, unitTests, browserTests } from './javascript/team.js'
+import { tsBasics, tsUnionsApi, tsConvert } from './javascript/typescript.js'
+import { projectPlan, projectData, projectInterface, projectLoading, projectShip } from './javascript/project.js'
+
 export default {
   id: 'javascript',
   name: 'JavaScript',
   color: 'js',
   emoji: '⚡',
   tagline: 'The language that makes the web think, react, and move.',
-  level: 'Beginner → Intermediate',
+  level: 'Beginner → Portfolio project',
   modules: [
     {
       title: 'Language fundamentals',
@@ -31,26 +41,18 @@ export default {
             ]},
           ],
           exercise: {
-            task: 'In the console: create const variables for your name and goal, a let for daysPracticed, then log a sentence combining all three with a template literal.',
+            task: 'Create a const called myName, a const called goal and a let called daysPracticed, then log a sentence combining all three with a template literal.',
             hint: 'Backticks ` and ${...} for interpolation.',
+            starter: `// const myName, const goal, let daysPracticed\n`,
+            tests: [
+              { id: 'variables-types-1', label: 'one logged sentence has your name, goal and days', expr: `[myName, goal, daysPracticed].every(v => String(v).length > 0 && window.__logs.some(l => l.includes(myName) && l.includes(goal) && l.includes(String(daysPracticed))))` },
+              { id: 'variables-types-2', label: 'daysPracticed is a number', expr: `typeof daysPracticed === 'number'` },
+            ],
             solution: `const myName = "Sam";\nconst goal = "frontend developer";\nlet daysPracticed = 3;\nconsole.log(\`\${myName} has practiced \${daysPracticed} days toward becoming a \${goal}\`);`,
           },
         },
-        {
-          id: 'conditionals-loops',
-          title: 'Conditionals & loops',
-          minutes: 12,
-          blocks: [
-            { t: 'code', lang: 'js', code: `const score = 85;\n\nif (score >= 90) {\n  console.log("A grade");\n} else if (score >= 75) {\n  console.log("B grade");\n} else {\n  console.log("Keep practicing");\n}\n\n// always compare with === (checks type too). 5 == "5" is true; 5 === "5" is false.` },
-            { t: 'h', text: 'Loops' },
-            { t: 'code', lang: 'js', code: `for (let i = 1; i <= 5; i++) {\n  console.log(\`rep \${i}\`);\n}\n\nconst topics = ["html", "css", "js"];\nfor (const topic of topics) {   // the loop you'll use most\n  console.log(topic.toUpperCase());\n}\n\nlet lives = 3;\nwhile (lives > 0) { lives--; }` },
-          ],
-          exercise: {
-            task: 'FizzBuzz — the classic: print 1 to 30, but multiples of 3 print "Fizz", of 5 "Buzz", of both "FizzBuzz".',
-            hint: 'Check the "both" case first (i % 15 === 0).',
-            solution: `for (let i = 1; i <= 30; i++) {\n  if (i % 15 === 0) console.log("FizzBuzz");\n  else if (i % 3 === 0) console.log("Fizz");\n  else if (i % 5 === 0) console.log("Buzz");\n  else console.log(i);\n}`,
-          },
-        },
+        conditionalsLoops,
+        operatorsTruthiness,
         {
           id: 'functions',
           title: 'Functions & arrow functions',
@@ -70,6 +72,11 @@ export default {
           exercise: {
             task: 'Write calculateXP(lessons, bonus = 0) that returns lessons * 25 + bonus, as an arrow function. Test it with and without a bonus.',
             hint: 'One expression — you can skip the braces and return.',
+            starter: `const calculateXP = () => 0;\n`,
+            tests: [
+              { id: 'functions-1', label: 'calculateXP(4) is 100', expr: `calculateXP(4) === 100` },
+              { id: 'functions-2', label: 'calculateXP(4, 50) is 150', expr: `calculateXP(4, 50) === 150` },
+            ],
             solution: `const calculateXP = (lessons, bonus = 0) => lessons * 25 + bonus;\ncalculateXP(4);       // 100\ncalculateXP(4, 50);   // 150`,
           },
         },
@@ -86,75 +93,34 @@ export default {
           exercise: {
             task: 'Write a function initials(fullName) that returns the initials: initials("ada lovelace") → "A.L." — handle extra spaces and any casing.',
             hint: 'trim → split(" ") → take [0] of each part → toUpperCase → join with dots.',
+            starter: `const initials = (fullName) => "";\n`,
+            tests: [
+              { id: 'strings-numbers-1', label: '"ada lovelace" gives "A.L."', expr: `initials("ada lovelace") === "A.L."` },
+              { id: 'strings-numbers-2', label: 'extra spaces do not matter', expr: `initials("  grace   brewster hopper ") === "G.B.H."` },
+            ],
             solution: `const initials = (fullName) =>\n  fullName.trim().split(/\\s+/)\n    .map(w => w[0].toUpperCase())\n    .join(".") + ".";\ninitials("ada lovelace");   // "A.L."`,
           },
         },
-        {
-          id: 'arrays-objects',
-          title: 'Arrays, objects & modern methods',
-          minutes: 15,
-          blocks: [
-            { t: 'code', lang: 'js', code: `const student = {\n  name: "Ada",\n  xp: 150,\n  topics: ["html", "css"],\n};\nstudent.xp += 25;                 // dot access\nconst { name, xp } = student;     // destructuring\n\nconst courses = [\n  { title: "HTML", hours: 6, done: true },\n  { title: "CSS", hours: 10, done: false },\n  { title: "JS", hours: 20, done: false },\n];` },
-            { t: 'h', text: 'The big three: map, filter, reduce' },
-            { t: 'code', lang: 'js', code: `// map: transform every item → new array\nconst titles = courses.map(c => c.title);        // ["HTML","CSS","JS"]\n\n// filter: keep items that pass the test\nconst todo = courses.filter(c => !c.done);       // CSS, JS\n\n// reduce: boil array down to one value\nconst total = courses.reduce((sum, c) => sum + c.hours, 0);  // 36\n\n// friends: find, some, includes, sort\ncourses.find(c => c.title === "CSS");` },
-            { t: 'tip', text: 'map/filter/reduce return NEW arrays instead of mutating — that habit will pay off massively in React.' },
-          ],
-          exercise: {
-            task: 'From the courses array: (1) array of titles of unfinished courses, (2) total hours remaining, (3) does any course take more than 15 hours?',
-            hint: 'Chain filter→map for (1); filter→reduce for (2); some for (3).',
-            solution: `const unfinished = courses.filter(c => !c.done).map(c => c.title);\nconst hoursLeft = courses.filter(c => !c.done).reduce((s, c) => s + c.hours, 0);\nconst hasBigCourse = courses.some(c => c.hours > 15);`,
-          },
-        },
+        arraysObjects,
       ],
+    },
+    {
+      title: 'Deeper into the language',
+      lessons: [destructuringSpread, scopeClosures, copiesReferences, objectsClasses],
+    },
+    {
+      title: 'Working with real data',
+      lessons: [sortingNested, mapSet, datesNumbers, textPatterns],
+    },
+    {
+      title: 'Finding & fixing bugs',
+      lessons: [readingErrors, devtoolsBreakpoints, errorHandling],
     },
     {
       title: 'JavaScript in the browser',
       lessons: [
-        {
-          id: 'dom',
-          title: 'The DOM: reading & changing the page',
-          minutes: 15,
-          blocks: [
-            { t: 'p', text: 'The DOM (Document Object Model) is the live, in-memory version of your HTML. JavaScript can find any element, change it, delete it, or create new ones — that is how pages come alive.' },
-            { t: 'code', lang: 'js', code: `// find elements\nconst title = document.querySelector("h1");          // first match, CSS selectors!\nconst cards = document.querySelectorAll(".card");    // all matches\n\n// change them\ntitle.textContent = "Level 2 unlocked";\ntitle.style.color = "tomato";\ntitle.classList.add("glow");       // prefer toggling classes over inline styles\n\n// create & insert\nconst li = document.createElement("li");\nli.textContent = "New quest";\ndocument.querySelector("ul").append(li);`, explain: [
-              'document — the whole page, as an object JS can touch',
-              'querySelector("h1") — finds the FIRST element matching a CSS selector (same syntax as CSS!)',
-              'querySelectorAll(".card") — finds ALL matches, as a list you can loop over',
-              '.textContent = … — replaces the text inside the element',
-              '.style.color = … — sets an inline style (fine for quick tests)',
-              '.classList.add("glow") — adds a CSS class — the cleaner way to change looks',
-              'createElement("li") — builds a new element in memory (not on the page yet)',
-              '.append(li) — attaches it inside the <ul>, and NOW it appears on screen',
-            ]},
-          ],
-          exercise: {
-            task: 'On any page of yours: select the h1 and append " ✅" to it, then add a new list item to your ul — all from the console.',
-            hint: 'textContent += for appending text.',
-            solution: `const h1 = document.querySelector("h1");\nh1.textContent += " ✅";\nconst li = document.createElement("li");\nli.textContent = "Learned the DOM";\ndocument.querySelector("ul")?.append(li);`,
-          },
-        },
-        {
-          id: 'events',
-          title: 'Events: responding to the user',
-          minutes: 15,
-          blocks: [
-            { t: 'p', text: 'Events fire when things happen — clicks, keys, form submits, scrolling. You attach listeners: "when THIS happens, run THAT function."' },
-            { t: 'code', lang: 'js', code: `const btn = document.querySelector("#counter");\nlet count = 0;\n\nbtn.addEventListener("click", () => {\n  count++;\n  btn.textContent = \`Clicked \${count} times\`;\n});\n\n// forms: stop the page reload, read the values\nconst form = document.querySelector("form");\nform.addEventListener("submit", (e) => {\n  e.preventDefault();\n  const name = form.querySelector("#name").value;\n  console.log(\`Welcome, \${name}\`);\n});\n\n// keyboard\ndocument.addEventListener("keydown", (e) => {\n  if (e.key === "Escape") console.log("closing modal…");\n});`, explain: [
-              'addEventListener("click", fn) — "when THIS element is clicked, run THAT function"',
-              '() => { count++; … } — the callback: runs on every click; the variable outside remembers between clicks',
-              '"submit" — fires when the form sends (Enter key or submit button)',
-              '(e) — the event object: details about what just happened',
-              'e.preventDefault() — cancels the browser default (forms reload the page without this!)',
-              '.value — the current text inside an input field',
-              'e.key === "Escape" — which keyboard key was pressed, by name',
-            ]},
-          ],
-          exercise: {
-            task: 'Build a click counter: an HTML button + a paragraph showing the count. Bonus: a reset button.',
-            hint: 'Keep count in a let variable; update the paragraph textContent on every click.',
-            solution: `<button id="inc">+1</button>\n<button id="reset">reset</button>\n<p id="out">0</p>\n<script>\n  let n = 0;\n  const out = document.querySelector("#out");\n  document.querySelector("#inc").addEventListener("click", () => out.textContent = ++n);\n  document.querySelector("#reset").addEventListener("click", () => out.textContent = n = 0);\n</script>`,
-          },
-        },
+        dom,
+        events,
         {
           id: 'todo-project',
           title: 'Mini-project: to-do list',
@@ -170,10 +136,14 @@ export default {
             solution: `// inside the forEach in render():\nconst del = document.createElement("button");\ndel.textContent = "✕";\ndel.addEventListener("click", (e) => {\n  e.stopPropagation();          // don't also toggle done\n  todos.splice(i, 1);\n  save(); render();\n});\nli.append(del);`,
           },
         },
+        eventDelegation,
+        formsSafeRendering,
+        storageUrls,
+        keyboardWidgets,
       ],
     },
     {
-      title: 'Async JavaScript',
+      title: 'Async JavaScript & APIs',
       lessons: [
         {
           id: 'async-await',
@@ -187,6 +157,11 @@ export default {
           exercise: {
             task: 'Write an async function that logs "loading...", waits 2 seconds, then logs "done!" — using the wait helper.',
             hint: 'Mark the function async, await wait(2000) between the logs.',
+            starter: `const wait = (ms) => new Promise(res => setTimeout(res, ms));\n\n// write load() and call it\n`,
+            tests: [
+              { id: 'async-await-1', label: 'loading... appears first', expr: `window.__logs[0] === 'loading...'` },
+              { id: 'async-await-2', label: 'done! appears about 2 seconds later', expr: `window.__logs.includes('loading...') && !window.__logs.includes('done!') && new Promise(res => setTimeout(() => res(window.__logs.includes('done!')), 2300))` },
+            ],
             solution: `const wait = (ms) => new Promise(res => setTimeout(res, ms));\nasync function load() {\n  console.log("loading...");\n  await wait(2000);\n  console.log("done!");\n}\nload();`,
           },
         },
@@ -216,6 +191,10 @@ export default {
             solution: `async function getPokemon(name) {\n  const res = await fetch(\`https://pokeapi.co/api/v2/pokemon/\${name}\`);\n  if (!res.ok) throw new Error(res.status);\n  const p = await res.json();\n  console.log(p.name, p.weight, p.abilities[0].ability.name);\n}\ngetPokemon("pikachu");`,
           },
         },
+        eventLoop,
+        parallelRequests,
+        sendingDataAuth,
+        requestStates,
         {
           id: 'modules',
           title: 'Modules: organizing real projects',
@@ -233,6 +212,18 @@ export default {
           },
         },
       ],
+    },
+    {
+      title: 'Working like a team',
+      lessons: [npmViteLinting, unitTests, browserTests],
+    },
+    {
+      title: 'TypeScript',
+      lessons: [tsBasics, tsUnionsApi, tsConvert],
+    },
+    {
+      title: 'Final project: job application tracker',
+      lessons: [projectPlan, projectData, projectInterface, projectLoading, projectShip],
     },
   ],
 }

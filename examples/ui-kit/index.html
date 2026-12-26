@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A small set of accessible React components in light and dark."
+    />
+    <title>UI kit</title>
+    <script>
+      // Runs before the first paint, so a dark-mode visitor never sees a white flash.
+      let theme
+      try {
+        theme = localStorage.getItem('theme')
+      } catch {
+        // storage is blocked: fall through to the system setting
+      }
+      const systemDark = matchMedia('(prefers-color-scheme: dark)').matches
+      document.documentElement.dataset.theme = theme ?? (systemDark ? 'dark' : 'light')
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

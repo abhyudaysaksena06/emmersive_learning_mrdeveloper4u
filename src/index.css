@@ -10,28 +10,64 @@
   --color-panel: #f1ede1;    /* raised surface — lighter cream */
   --color-panel2: #e0dac8;   /* recessed surface */
   --color-line: #d3c6ae;     /* warm tan hairline */
-  --color-fog: #94836f;      /* muted warm taupe — secondary text */
+  --color-fog: #66584a;      /* muted warm taupe — secondary text */
   --color-paper: #2c241d;    /* primary text — deep espresso ink */
 
-  --color-accent: #c6432e;   /* terracotta / vermilion — THE accent */
+  --color-accent: #a8321f;   /* terracotta / vermilion — THE accent */
   --color-accent2: #d97d5a;  /* softer clay */
 
   /* dark code islands, warm-tinted so they harmonize with cream */
   --color-code: #241c17;
   --color-code2: #2f2620;
 
-  /* seven tracks as one monochrome terracotta ramp (light → deep brick) */
-  --color-git: #e0a47e;
-  --color-html: #d6845c;
-  --color-css: #cc6a42;
-  --color-js: #c6512e;
-  --color-react: #b8432e;
-  --color-tailwind: #9e3a2a;
-  --color-threejs: #843026;
-  --color-ai: #b34a55;
+  --color-good: #35633f;     /* right answers and passed checks */
+
+  /* logos whose brand color would vanish on one of the two themes */
+  --color-logo-css: #663399;
+
+  /* Seven tracks as one terracotta ramp (light → deep brick). They are used for text
+     and as button backgrounds, so each needs a contrast of 4.5 against ink and panel. */
+  --color-git: #91431a;
+  --color-html: #983f1c;
+  --color-css: #97381d;
+  --color-js: #a0361b;
+  --color-react: #96301f;
+  --color-tailwind: #85301f;
+  --color-threejs: #702a20;
+  --color-ai: #97374a;
 }
 
-html { scroll-behavior: smooth; }
+/* ── evening theme: the same paper after dark ──
+   ink stays "the page background", so text-ink on an accent button turns dark by itself. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-ink: #1c1613;
+  --color-panel: #26201b;
+  --color-panel2: #332b25;
+  --color-line: #473c33;
+  --color-fog: #b5a48f;
+  --color-paper: #ece5d6;
+  --color-accent: #f08a6c;
+  --color-accent2: #eaa184;
+  --color-good: #8fc79a;
+  --color-code: #14100d;
+  --color-code2: #211a16;
+  --color-logo-css: #a97fd6;
+  --color-git: #eab08a;
+  --color-html: #e8a27c;
+  --color-css: #e8966f;
+  --color-js: #ee8b66;
+  --color-react: #ee8470;
+  --color-tailwind: #ea8272;
+  --color-threejs: #e58a7c;
+  --color-ai: #ea8f9b;
+}
+[data-theme="dark"] body::before { display: none; }
+
+html { scroll-behavior: smooth; color-scheme: light; }
+
+/* one focus ring everywhere, drawn only for keyboard users */
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 
 body {
   background: var(--color-ink);
@@ -54,7 +90,7 @@ body::before {
 /* let real content sit above the tooth */
 #root { position: relative; z-index: 2; }
 
-::selection { background: #c6432e22; color: var(--color-accent); }
+::selection { background: color-mix(in srgb, var(--color-accent) 22%, transparent); }
 
 /* ── scroll progress hairline ── */
 .scroll-progress {
@@ -82,7 +118,6 @@ body::before {
   to   { opacity: 1; transform: none; }
 }
 .hero-word {
-  display: inline-block;
   opacity: 0;
   animation: rise 1s cubic-bezier(.16, 1, .3, 1) forwards;
   animation-delay: var(--d, 0ms);
@@ -140,6 +175,15 @@ body::before {
   background: currentColor;
 }
 
+/* ── syntax colors on the dark code islands (highlight.js class names) ── */
+.hljs-comment, .hljs-quote { color: #a3937f; font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-name, .hljs-doctag { color: #f2997e; }
+.hljs-string, .hljs-regexp, .hljs-addition, .hljs-template-variable { color: #b7cd8d; }
+.hljs-number, .hljs-symbol, .hljs-bullet, .hljs-meta { color: #e8b86d; }
+.hljs-title, .hljs-section, .hljs-selector-class, .hljs-selector-id, .hljs-built_in { color: #f0d193; }
+.hljs-attr, .hljs-attribute, .hljs-property, .hljs-variable, .hljs-type, .hljs-selector-pseudo { color: #9cc4c9; }
+.hljs-deletion { color: #f2997e; }
+
 /* ── scrollbars (light) ── */
 .slim-scroll::-webkit-scrollbar { width: 6px; }
 .slim-scroll::-webkit-scrollbar-thumb { background: var(--color-line); border-radius: 3px; }
@@ -158,4 +202,27 @@ body::before {
   .hero-word { animation: none; opacity: 1; }
   .lesson-enter { animation: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* Show code exactly as it is typed. The font would otherwise join === into one sign. */
+code, pre { font-variant-ligatures: none; }
+
+/* ── printing (the cheat sheets) ── */
+@media print {
+  header, footer, .scroll-progress, a[href="#main"], body::before { display: none; }
+  /* dark ink on white paper, whichever theme is on */
+  :root, :root[data-theme="dark"] {
+    --color-ink: #fff;
+    --color-panel: #fff;
+    --color-paper: #000;
+    --color-line: #ccc;
+    --color-accent: #a8321f;
+  }
+}
+
+/* a certificate prints alone, on one landscape page */
+@page certificate { size: landscape; margin: 12mm; }
+@media print {
+  .certificate { page: certificate; }
+  body:has(.certificate) { print-color-adjust: exact; background: none; }
 }

@@ -4,53 +4,173 @@
 //
 // Modes:
 //   plain    — html + css + classic <script> (default)
-//   tailwind — injects the Tailwind v4 browser CDN build
-//   react    — injects React + ReactDOM UMD + Babel standalone; app.jsx runs as JSX
+//   tailwind — adds the Tailwind v4 browser build
+//   react    — React 19 with real imports; see react/runtime.jsx. The other script files can be
+//              imported by app.jsx (or app.tsx), and its default export is shown
 //   module   — main.js runs as an ES module with an import map for three.js
+//
+// Names declared in a module are invisible to other scripts, so module mode adds
+// __scope(), an eval that runs inside the learner's module. Tests go through it
+// and can use the learner's own scene, camera and so on by name.
+//
+// `npm run build:sandbox` puts the libraries in public/sandbox.
+//
+// A test is { id, label, expr }. It passes when expr is truthy or, when the test has an
+// `equals` key, when expr gives that value; then the learner also sees what it gave instead.
+// expr may use atWidth(px) to try the page at another width (playground only).
 
-const CDN = {
-  tailwind: `<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"><\/script>`,
-  react: `<script crossorigin src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.development.js"><\/script>
-<script crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.development.js"><\/script>
-<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"><\/script>`,
-  module: `<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}<\/script>`,
+import { guardCode, guardHtml } from './loopGuard.js'
+import { inspect } from './inspect.js'
+
+const LIBRARY = {
+  tailwind: `<script src="/sandbox/tailwind.js"><\/script>`,
+  module: `<script type="importmap">{"imports":{"three":"/sandbox/three/three.module.js","three/addons/":"/sandbox/three/addons/"}}<\/script>`,
 }
 
-export function buildSrcDoc({ files, tests, runId, mode = 'plain' }) {
-  const html = files['index.html'] ?? ''
-  const css = files['styles.css'] ?? ''
-  const js = files['main.js'] ?? ''
-  const jsx = files['app.jsx'] ?? ''
+// "<" is escaped so that code containing a closing script tag stays inside the script
+const inScript = (value) => JSON.stringify(value).replaceAll('<', '\\u003c')
 
-  const testPayload = JSON.stringify(tests.map(t => ({ id: t.id, expr: t.expr })))
-  // CDN modes need time to fetch/compile before tests can assert anything.
-  const testDelay = mode === 'plain' ? 60 : 600
+function reactFiles(files) {
+  const scripts = Object.fromEntries(Object.entries(files).filter(([name]) => /\.[jt]sx?$/.test(name)))
+  return `${inScript(scripts)}, ${inScript('app.tsx' in files ? 'app.tsx' : 'app.jsx')}`
+}
+
+// a closing tag inside a string would end the learner's script early
+const keepInside = (js) => js.replace(/<\/(script)/gi, '<\\/$1')
+
+// The learner's other files are already part of the page. Their tags would fetch them from this
+// site, which answers with its own page: checks cannot read that as a stylesheet, and as a script
+// it is an error. These attributes keep the tags in place without loading anything.
+const skipOwnFiles = (html) => html
+  .replace(/<link\b(?=[^>]*\shref=["']?(\.?\/)?styles\.css\b)/gi, '<link disabled')
+  .replace(/<script\b(?=[^>]*\ssrc=["']?(\.?\/)?main\.js\b)/gi, '<script nomodule')
+
+const defaultMode = (files) => ('app.jsx' in files || 'app.tsx' in files ? 'react' : 'plain')
+
+// live: the preview runs while the learner types, so the checks must not move the focus
+export function buildSrcDoc({ files, tests, runId, live = false, mode = defaultMode(files) }) {
+  const html = skipOwnFiles(guardHtml(files['index.html'] ?? '', 'index.html'))
+  const css = files['styles.css'] ?? ''
+  const js = guardCode(files['main.js'] ?? '', { file: 'main.js', module: mode === 'module' })
+
+  const testPayload = inScript(tests.map(({ id, expr, equals }) => ({ id, expr, equals })))
+  // Tailwind and Three.js need a moment to compile or draw before tests can assert anything.
+  const testDelay = mode === 'plain' || mode === 'react' ? 60 : 600
+
+  // the first 3D frame can take seconds on a slow device without anything being wrong
+  const guardLimit = mode === 'module' ? 5000 : 1000
 
   const userScript =
-    mode === 'react' ? `<script type="text/babel" data-presets="react">\n${jsx}\n<\/script>` :
-    mode === 'module' ? `<script type="module">\n${js}\n<\/script>` :
-    `<script>\n${js}\n<\/script>`
+    mode === 'react' ? `<script src="/sandbox/react.js"><\/script>\n<script>__sandboxReact.run(${reactFiles(files)}, ${live})<\/script>` :
+    mode === 'module' ? `<script type="module" onerror="console.error('Three.js could not be loaded. Check your internet connection, then run this again.')">window.__scope = (__code) => eval(__code);\n${keepInside(js)}\n<\/script>` :
+    `<script>\n${keepInside(js)}\n<\/script>`
 
-  return `<!DOCTYPE html>
+  const page = `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
-${CDN[mode] ?? ''}
+${LIBRARY[mode] ?? ''}
 <style>${css}<\/style>
 <script>
+// kept inside a function, so that learners can use any variable name they like
+(() => {
   window.__logs = [];
   const RUN_ID = ${JSON.stringify(runId)};
+  const PLACES = __PLACES__;
+  ${inspect}
   const send = (m) => parent.postMessage(Object.assign({ __sandbox: true, runId: RUN_ID }, m), '*');
+  // A loop that logs can print thousands of lines a second: pass on 100 per second.
+  let windowStart = 0, sent = 0;
+  const hasRoom = () => {
+    const now = performance.now();
+    if (now - windowStart > 1000) { windowStart = now; sent = 0 }
+    sent++;
+    if (sent === 101) send({ type: 'console', level: 'warn', text: '… too much output, some lines are hidden' });
+    return sent <= 100;
+  };
   ['log','warn','error','info'].forEach(level => {
     const orig = console[level].bind(console);
     console[level] = (...args) => {
-      const text = args.map(a => { try { return typeof a === 'object' ? JSON.stringify(a) : String(a) } catch { return String(a) } }).join(' ');
+      if (!window.__quiet && !hasRoom()) return;
+      // React's warnings use placeholders: console.error('Each child…%s', …)
+      if (typeof args[0] === 'string') {
+        args = [args[0].replace(/%[sdifoOc]/g, (p) => args.length > 1 ? (p === '%c' ? (args.splice(1, 1), '') : String(args.splice(1, 1)[0])) : p), ...args.slice(1)];
+      }
+      const text = args.map(a => { try { return a instanceof Error ? String(a) : typeof a === 'object' ? JSON.stringify(a) : String(a) } catch { return String(a) } }).join(' ');
       window.__logs.push(text);
-      send({ type: 'console', level, text });
+      if (window.__quiet) return;
+      const failed = args.find(a => a instanceof Error);
+      send({ type: 'console', level, text: args.map(a => typeof a === 'string' ? a : inspect(a)).join(' '), ...(level === 'error' && placeOf(failed ?? args[0])) });
       orig(...args);
     };
   });
-  window.addEventListener('error', e => send({ type: 'console', level: 'error', text: e.message }));
+  // Pop-ups are blocked in the frame, so show their text instead of nothing.
+  window.alert = (text) => window.__quiet || send({ type: 'console', level: 'info', text: 'alert: ' + text });
+
+  // __quiet is set while React checks restart the app, which would repeat every message
+  window.addEventListener('error', e => window.__quiet || send({ type: 'console', level: 'error', text: e.message, ...placeOf(e.error, e.lineno) }));
+  // React reports errors this way; from our own script file they would read "Script error."
+  window.reportError = (e) => console.error(e);
+  window.addEventListener('unhandledrejection', e => window.__quiet || send({ type: 'console', level: 'error', text: 'Uncaught (in promise) ' + e.reason, ...placeOf(e.reason) }));
+
+  // code typed into the console
+  window.addEventListener('message', async (e) => {
+    if (e.source !== parent || typeof e.data?.__evaluate !== 'string') return;
+    try {
+      const value = await (window.__scope ?? eval)(e.data.__evaluate);
+      send({ type: 'console', level: 'result', text: inspect(value, 1) });
+    } catch (err) { send({ type: 'console', level: 'error', text: String(err) }) }
+  });
+
+  // The page as it is now, including what the learner's script added.
+  const sendTree = () => {
+    const copy = document.body.cloneNode(true);
+    copy.querySelectorAll('script, style').forEach(el => el.remove());
+    send({ type: 'tree', html: copy.innerHTML.slice(0, 40000) });
+  };
+  window.addEventListener('load', () => {
+    let waiting = 0;
+    sendTree();
+    new MutationObserver(() => {
+      if (!waiting) waiting = setTimeout(() => { waiting = 0; sendTree() }, 250);
+    }).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+  });
+
+  // Asks the page around the frame for another width, then waits until it has arrived.
+  window.atWidth = (width) => new Promise((resolve) => {
+    const done = () => { clearTimeout(limit); window.removeEventListener('resize', done); requestAnimationFrame(() => setTimeout(resolve, 30)) };
+    const limit = setTimeout(done, innerWidth === width ? 0 : 800);
+    window.addEventListener('resize', done);
+    send({ type: 'width', width });
+  });
+
+  // For tests of things that take a moment: waits until check() is true.
+  window.__until = async (check, ms = 3000) => {
+    const end = performance.now() + ms;
+    while (performance.now() < end) {
+      if (await check()) return true;
+      await new Promise(r => setTimeout(r, 50));
+    }
+    return false;
+  };
+
+  // Called by every loop and function in the learner's code (see loopGuard.js).
+  // The clock restarts whenever the browser gets control back, so timers,
+  // animation frames and loops that await something are never cut off.
+  window.__guard = (() => {
+    const LIMIT_MS = ${guardLimit};
+    let started = 0, calls = 0;
+    const channel = new MessageChannel();
+    channel.port1.onmessage = () => { started = 0 };
+    return (where) => {
+      if (calls++ % 16) return;
+      const now = performance.now();
+      if (!started) { started = now; channel.port2.postMessage(0); return }
+      if (now - started > LIMIT_MS) throw new Error('Stopped at ' + where + ': this code kept running for over ' + LIMIT_MS / 1000 + ' s without finishing. Check that your loop can end.');
+    };
+  })();
+  window.__compare = { inspect, same };
+})();
 <\/script>
 </head>
 <body>
@@ -60,18 +180,31 @@ ${userScript}
   window.addEventListener('load', () => setTimeout(async () => {
     const tests = ${testPayload};
     const results = [];
+    const { inspect, same } = window.__compare;
     for (const t of tests) {
       try {
-        let v = eval(t.expr);
+        await window.__sandboxReact?.beforeTest();
+        let v = (window.__scope ?? eval)(t.expr);
         if (v instanceof Promise) v = await v;
-        results.push({ id: t.id, pass: !!v });
+        results.push('equals' in t
+          ? { id: t.id, pass: same(v, t.equals), got: inspect(v, 1), wanted: inspect(t.equals, 1) }
+          : { id: t.id, pass: !!v });
       } catch (err) {
-        results.push({ id: t.id, pass: false, error: err.message });
+        results.push({ id: t.id, pass: false, error: err?.message ?? String(err) });
       }
     }
+    await window.__sandboxReact?.afterTests();
     parent.postMessage({ __sandbox: true, runId: ${JSON.stringify(runId)}, type: 'tests', results }, '*');
   }, ${testDelay}));
 <\/script>
 </body>
 </html>`
+
+  // Browsers count lines from the top of the whole document, so note where each file starts.
+  const lineOf = (text) => (text.trim() ? page.slice(0, page.indexOf(text)).split('\n').length : 0)
+  const places = [
+    { file: 'main.js', from: mode === 'react' ? 0 : lineOf(userScript) + 1, lines: js.split('\n').length },
+    { file: 'index.html', from: lineOf(html), lines: html.split('\n').length },
+  ].filter(p => p.from)
+  return page.replace('__PLACES__', () => JSON.stringify(places))
 }
