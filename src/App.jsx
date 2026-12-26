@@ -8,6 +8,8 @@ import CoursePage from './pages/CoursePage.jsx'
 import AIPage from './pages/AIPage.jsx'
 import PracticePage from './pages/PracticePage.jsx'
 import PlaygroundPage from './pages/PlaygroundPage.jsx'
+import QuizzesPage from './pages/QuizzesPage.jsx'
+import FunQuizPage from './pages/FunQuizPage.jsx'
 import ReviewPage from './pages/ReviewPage.jsx'
 import AccountPage from './pages/AccountPage.jsx'
 import { startAccount } from './lib/account.js'
@@ -33,6 +35,8 @@ export default function App() {
           <Route path="/ai" element={<AIPage />} />
           <Route path="/practice" element={<PracticePage />} />
           <Route path="/playground" element={<PlaygroundPage />} />
+          <Route path="/quizzes" element={<QuizzesPage />} />
+          <Route path="/quizzes/:quizId" element={<FunQuizPage />} />
           <Route path="/review" element={<ReviewPage />} />
           <Route path="/account" element={<AccountPage />} />
         </Routes>
