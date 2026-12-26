@@ -5,6 +5,8 @@ import { STEP_XP } from '../lib/progress.js'
 import { trackClasses } from '../lib/colors.js'
 
 const LANGS = { 'index.html': 'html', 'styles.css': 'css', 'main.js': 'javascript', 'app.jsx': 'javascript' }
+// Preview widths for responsive exercises (ex.widths). undefined fills the column.
+const WIDTHS = [['Fit', undefined], ['Phone', 375], ['Tablet', 768], ['Laptop', 1280]]
 const storeKey = (lessonKey) => `exercise-${lessonKey}`
 const loadDraft = (lessonKey) => {
   try { return JSON.parse(localStorage.getItem(storeKey(lessonKey)))?.code } catch { return undefined }
@@ -19,6 +21,7 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
   const [srcDoc, setSrcDoc] = useState('')
   const [results, setResults] = useState(null)
   const [logs, setLogs] = useState([])
+  const [width, setWidth] = useState()
   const frameRef = useRef(null)
   const runId = useRef(0)
   const tc = trackClasses[color]
@@ -115,10 +118,23 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
         ))}
       </ul>
 
+      {srcDoc && ex.widths && (
+        <div role="group" aria-label="Preview width" className="mt-4 flex flex-wrap gap-2">
+          {WIDTHS.map(([label, px]) => (
+            <button key={label} type="button" aria-pressed={width === px} onClick={() => setWidth(px)}
+              className={`rounded-lg border border-line px-3 py-1.5 font-mono text-xs transition hover:bg-panel2 ${width === px ? 'bg-panel2 font-bold' : 'bg-panel'}`}>
+              {label}{px && ` ${px}px`}
+            </button>
+          ))}
+        </div>
+      )}
       {srcDoc && (
         // the frame always exists while running, since the checks happen inside it
-        <iframe ref={frameRef} title="Exercise preview" sandbox="allow-scripts" srcDoc={srcDoc}
-          className={hasPreview ? 'mt-4 h-64 w-full rounded-lg border border-line bg-white' : 'h-0 w-full'} />
+        <div className={hasPreview ? 'mt-4 overflow-x-auto' : ''}>
+          <iframe ref={frameRef} title="Exercise preview" sandbox="allow-scripts" srcDoc={srcDoc}
+            style={{ width }}
+            className={hasPreview ? `${ex.widths ? 'h-96' : 'h-64'} w-full max-w-none rounded-lg border border-line bg-white` : 'h-0 w-full'} />
+        </div>
       )}
       {logs.length > 0 && (
         <div className="slim-scroll mt-4 max-h-48 overflow-y-auto rounded-lg border border-line bg-panel p-3 font-mono text-xs">

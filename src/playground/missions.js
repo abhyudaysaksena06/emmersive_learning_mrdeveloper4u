@@ -6,6 +6,7 @@
 // A step unlocks only when every test of the previous step passes.
 
 import { jsMissions } from './jsMissions.js'
+import { tailwindMissions } from './tailwindMissions.js'
 
 export const missions = [
   {
@@ -316,6 +317,7 @@ export const missions = [
     ],
   },
   ...jsMissions,
+  ...tailwindMissions,
 ]
 
 // Names a step in saved progress. It uses the step's first test id, so steps can be
