@@ -5,6 +5,7 @@ import { trackClasses } from '../lib/colors.js'
 import { LESSON_XP, loadProgress, recordQuiz, recordSteps, courseCompletion } from '../lib/progress.js'
 import { reviewQueue } from '../lib/review.js'
 import CodeBlock from '../components/CodeBlock.jsx'
+import Demo from '../components/Demo.jsx'
 import ExerciseRunner from '../components/ExerciseRunner.jsx'
 import Quiz from '../components/Quiz.jsx'
 import { TrackLogo } from '../lib/logos.jsx'
@@ -34,7 +35,7 @@ function Explain({ items }) {
   )
 }
 
-function Block({ b }) {
+function Block({ b, color }) {
   switch (b.t) {
     case 'h': return <h3 className="mt-8 font-display text-xl font-bold">{b.text}</h3>
     case 'p': return <p className="mt-4 leading-relaxed text-paper/90">{b.text}</p>
@@ -44,6 +45,7 @@ function Block({ b }) {
         {b.explain && <Explain items={b.explain} />}
       </>
     )
+    case 'demo': return <Demo {...b} color={color} />
     case 'list': return (
       <ul className="mt-4 space-y-2">
         {b.items.map((it, i) => (
@@ -181,7 +183,7 @@ export default function CoursePage() {
         <h1 className="mt-2 font-display text-3xl font-bold sm:text-4xl">{current.title}</h1>
 
         <div className="mt-4">
-          {current.blocks.map((b, i) => <Block key={i} b={b} />)}
+          {current.blocks.map((b, i) => <Block key={i} b={b} color={course.color} />)}
         </div>
 
         {current.exercise && (

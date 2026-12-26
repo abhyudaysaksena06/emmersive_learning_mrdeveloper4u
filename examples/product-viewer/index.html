@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Choose the colours of the Arc desk lamp and look at it from every side." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>💡</text></svg>" />
+    <title>Arc desk lamp</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <main>
+      <section class="stage" aria-label="Lamp preview">
+        <div id="viewer">
+          <img id="poster" src="/poster.jpg" width="1200" height="900" alt="The Arc desk lamp in coral and black" />
+        </div>
+        <div id="tools" role="group" aria-label="Move the view" hidden>
+          <button type="button" data-turn="-0.5">Turn left</button>
+          <button type="button" data-turn="0.5">Turn right</button>
+          <button type="button" data-zoom="0.8">Closer</button>
+          <button type="button" data-zoom="1.25">Further</button>
+        </div>
+        <p id="status" role="status"></p>
+        <button type="button" id="retry" hidden>Try again</button>
+      </section>
+
+      <form id="options">
+        <h1>Arc desk lamp</h1>
+        <p>A lamp for late work. About half a metre tall, in steel and painted aluminium, with a warm light.</p>
+        <fieldset id="shades"><legend>Shade</legend></fieldset>
+        <fieldset id="finishes"><legend>Metal</legend></fieldset>
+        <label class="switch"><input type="checkbox" name="on" /> Light on</label>
+        <p class="price" aria-live="polite">Price: <span id="price"></span></p>
+        <p class="note">Your choice is saved in the address, so you can share this exact lamp.</p>
+      </form>
+    </main>
+  </body>
+</html>
