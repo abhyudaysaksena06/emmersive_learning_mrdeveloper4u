@@ -9,6 +9,10 @@
 //              imported by app.jsx (or app.tsx), and its default export is shown
 //   module   — main.js runs as an ES module with an import map for three.js
 //
+// Names declared in a module are invisible to other scripts, so module mode adds
+// __scope(), an eval that runs inside the learner's module. Tests go through it
+// and can use the learner's own scene, camera and so on by name.
+//
 // `npm run build:sandbox` puts the libraries in public/sandbox.
 //
 // A test is { id, label, expr }. It passes when expr is truthy or, when the test has an
@@ -46,9 +50,12 @@ export function buildSrcDoc({ files, tests, runId, live = false, mode = defaultM
   // Tailwind and Three.js need a moment to compile or draw before tests can assert anything.
   const testDelay = mode === 'plain' || mode === 'react' ? 60 : 600
 
+  // the first 3D frame can take seconds on a slow device without anything being wrong
+  const guardLimit = mode === 'module' ? 5000 : 1000
+
   const userScript =
     mode === 'react' ? `<script src="/sandbox/react.js"><\/script>\n<script>__sandboxReact.run(${reactFiles(files)}, ${live})<\/script>` :
-    mode === 'module' ? `<script type="module">\n${keepInside(js)}\n<\/script>` :
+    mode === 'module' ? `<script type="module" onerror="console.error('Three.js could not be loaded. Check your internet connection, then run this again.')">window.__scope = (__code) => eval(__code);\n${keepInside(js)}\n<\/script>` :
     `<script>\n${keepInside(js)}\n<\/script>`
 
   const page = `<!DOCTYPE html>
@@ -98,7 +105,7 @@ ${LIBRARY[mode] ?? ''}
   window.addEventListener('message', async (e) => {
     if (e.source !== parent || typeof e.data?.__evaluate !== 'string') return;
     try {
-      const value = await (0, eval)(e.data.__evaluate);
+      const value = await (window.__scope ?? eval)(e.data.__evaluate);
       send({ type: 'console', level: 'result', text: inspect(value, 1) });
     } catch (err) { send({ type: 'console', level: 'error', text: String(err) }) }
   });
@@ -125,11 +132,21 @@ ${LIBRARY[mode] ?? ''}
     send({ type: 'width', width });
   });
 
+  // For tests of things that take a moment: waits until check() is true.
+  window.__until = async (check, ms = 3000) => {
+    const end = performance.now() + ms;
+    while (performance.now() < end) {
+      if (await check()) return true;
+      await new Promise(r => setTimeout(r, 50));
+    }
+    return false;
+  };
+
   // Called by every loop and function in the learner's code (see loopGuard.js).
   // The clock restarts whenever the browser gets control back, so timers,
   // animation frames and loops that await something are never cut off.
   window.__guard = (() => {
-    const LIMIT_MS = 1000;
+    const LIMIT_MS = ${guardLimit};
     let started = 0, calls = 0;
     const channel = new MessageChannel();
     channel.port1.onmessage = () => { started = 0 };
@@ -137,7 +154,7 @@ ${LIBRARY[mode] ?? ''}
       if (calls++ % 16) return;
       const now = performance.now();
       if (!started) { started = now; channel.port2.postMessage(0); return }
-      if (now - started > LIMIT_MS) throw new Error('Stopped at ' + where + ': this code kept running for over a second without finishing. Check that your loop can end.');
+      if (now - started > LIMIT_MS) throw new Error('Stopped at ' + where + ': this code kept running for over ' + LIMIT_MS / 1000 + ' s without finishing. Check that your loop can end.');
     };
   })();
   window.__compare = { inspect, same };
@@ -155,7 +172,7 @@ ${userScript}
     for (const t of tests) {
       try {
         await window.__sandboxReact?.beforeTest();
-        let v = (0, eval)(t.expr);
+        let v = (window.__scope ?? eval)(t.expr);
         if (v instanceof Promise) v = await v;
         results.push('equals' in t
           ? { id: t.id, pass: same(v, t.equals), got: inspect(v, 1), wanted: inspect(t.equals, 1) }
