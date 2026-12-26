@@ -22,7 +22,8 @@ const menu = [
   ['01', 'Courses', '/learn/git'],
   ['02', 'Playground', '/playground'],
   ['03', 'Practice', '/practice'],
-  ['04', 'AI Workflow', '/ai'],
+  ['04', 'Quizzes', '/quizzes'],
+  ['05', 'AI Workflow', '/ai'],
 ]
 
 function CommitGraph() {

@@ -9,6 +9,7 @@ const links = [
   { to: '/learn/git', label: 'Courses' },
   { to: '/playground', label: 'Playground' },
   { to: '/practice', label: 'Practice' },
+  { to: '/quizzes', label: 'Quizzes' },
   { to: '/ai', label: 'AI' },
 ]
 
@@ -46,7 +47,7 @@ export default function Navbar() {
       <nav className={`mx-auto flex max-w-7xl flex-wrap items-center justify-between px-4 transition-all duration-300 sm:px-6 ${scrolled ? 'py-2.5' : 'py-4'}`}>
         <Link to="/" className="group flex items-baseline gap-2">
           <span className="font-display text-lg font-700 tracking-tight text-accent">Immersive</span>
-          <span className="hidden font-mono text-[10px] uppercase tracking-[0.25em] text-fog sm:inline">Learning · V4</span>
+          <span className="hidden font-mono text-[10px] uppercase tracking-[0.25em] text-fog sm:inline md:hidden lg:inline">Learning · V4</span>
         </Link>
         <div className="flex items-center gap-3 font-mono text-xs sm:gap-5 sm:text-[13px]">
           {links.map((l, i) => (
@@ -58,7 +59,7 @@ export default function Navbar() {
                 `link-underline hidden items-baseline gap-1.5 py-1 transition-colors hover:text-accent md:inline-flex ${isActive ? 'is-active text-accent' : 'text-paper/70'}`
               }
             >
-              <span className="text-[10px] text-fog">0{i + 1}</span>{l.label}
+              <span className="hidden text-[10px] text-fog lg:inline">0{i + 1}</span>{l.label}
             </NavLink>
           ))}
           {dueCount > 0 && (

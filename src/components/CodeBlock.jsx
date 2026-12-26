@@ -18,6 +18,7 @@ export default function CodeBlock({ code, lang = 'code', file }) {
           {file ? `📄 ${file}` : `// ${lang}`}
         </span>
         <button
+          type="button"
           onClick={copy}
           className="rounded px-2 py-0.5 font-mono text-[11px] text-[#8a7d6b] transition-colors hover:bg-[#3a2f27] hover:text-[#ddd5c5]"
         >

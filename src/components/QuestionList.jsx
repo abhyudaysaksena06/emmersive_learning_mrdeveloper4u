@@ -1,3 +1,5 @@
+import CodeBlock from './CodeBlock.jsx'
+
 // `text in backticks` renders as inline code
 function Rich({ text }) {
   return text.split('`').map((part, i) => i % 2
@@ -5,14 +7,16 @@ function Rich({ text }) {
     : part)
 }
 
-// Multiple-choice questions, shared by the lesson quiz and the review page.
+// Multiple-choice questions, shared by the lesson quiz, the review page and the fun quizzes.
 // `reveal` also shows the right answer to questions that were missed.
-export default function QuestionList({ questions, options, picked, onPick, checked, reveal, renderNote }) {
+// `first` is the number of the first question. A question can show some `code`.
+export default function QuestionList({ questions, options, picked, onPick, checked, reveal, renderNote, first = 1 }) {
   return questions.map((q, qi) => {
     const right = picked[qi] === q.a[0]
     return (
       <fieldset key={qi} className="mt-6 min-w-0">
-        <legend className="font-semibold leading-relaxed">{qi + 1}. <Rich text={q.q} /></legend>
+        <legend className="font-semibold leading-relaxed">{qi + first}. <Rich text={q.q} /></legend>
+        {q.code && <CodeBlock code={q.code} lang={q.lang} />}
         <div className="mt-3 space-y-2">
           {options[qi].map(option => {
             const chosen = picked[qi] === option

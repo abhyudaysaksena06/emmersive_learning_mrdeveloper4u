@@ -1,5 +1,5 @@
 // In the quiz data the first answer is always the correct one, so shuffle for display.
-function shuffle(items) {
+export function shuffle(items) {
   const out = [...items]
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -8,4 +8,6 @@ function shuffle(items) {
   return out
 }
 
-export const shuffleAnswers = (questions) => questions.map(q => shuffle(q.a))
+// Two answers, like "Real" and "Made up", keep the same order from question to question.
+export const shuffleAnswers = (questions) => questions.map(q =>
+  q.a.length === 2 ? [...q.a].sort().reverse() : shuffle(q.a))
