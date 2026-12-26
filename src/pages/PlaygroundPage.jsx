@@ -7,6 +7,7 @@ import { initialRepo, upgradeRepo } from '../playground/gitEngine.js'
 import DomTreeViz from '../components/DomTreeViz.jsx'
 import EventLoopViz from '../components/EventLoopViz.jsx'
 import { useAccount } from '../lib/account.js'
+import { countOnce } from '../lib/usage.js'
 import { Terminal, RepoStateViz } from '../components/GitTerminal.jsx'
 
 const LANGS = { html: 'html', css: 'css', js: 'javascript', jsx: 'javascript' }
@@ -153,6 +154,12 @@ export default function PlaygroundPage() {
     const passed = mission.steps.slice(0, allPass ? state.step + 1 : state.step)
     setPaidSteps(recordSteps(passed.map(s => stepKey(mission, s))).steps)
   }, [mission, state.step, allPass])
+
+  // Which step people stop at. Only the step on screen counts, so work that
+  // arrives from the learner's account isn't counted again on a new device.
+  const countKey = stepKey(mission, step)
+  useEffect(() => { countOnce('step_opened', countKey) }, [countKey])
+  useEffect(() => { if (allPass) countOnce('step_passed', countKey) }, [allPass, countKey])
 
   const nextStep = () => {
     if (!allPass || isLastStep) return

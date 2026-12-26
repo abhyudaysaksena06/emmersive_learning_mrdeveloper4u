@@ -73,8 +73,18 @@ Refund from the Razorpay dashboard; a full refund ends the learner's access.
   account. Learners can edit that saved progress, so a determined one could still cheat.
 - **The lock on paid tracks is in the site only.** All lessons are in the public JavaScript, and in this
   repository while it is public. Someone who knows where to look can read them without paying.
-- **Reports**: open `report_lessons` (where learners stop, last 30 days) and `report_sales` in the
-  Supabase Table Editor. Visits are counted as anonymous daily totals.
+- **Reports**: open these in the Supabase Table Editor. Visits are counted as anonymous daily totals,
+  and only on the built site (not `npm run dev`).
+  - `report_lessons`: for each lesson, last 30 days, how many people opened it, passed the exercise,
+    opened the solution, failed the quiz and completed it.
+  - `report_playground`: how many people reached and passed each playground step.
+  - `report_sales`: checkouts, payments and refunds by day.
+
+## Testing with learners
+
+`supabase/reports/tester-journeys.sql` shows how far each person in a test group got and what they
+started but never passed. Run it in the Supabase SQL Editor, and only for people who agreed to it.
+Type their email addresses there. Never save them in this repository, because it is public.
 
 ## The three learning phases
 
