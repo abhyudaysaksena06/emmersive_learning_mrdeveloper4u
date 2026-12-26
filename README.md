@@ -16,7 +16,7 @@ npm test         # progress, XP and review rules
 | Route | What it is |
 |---|---|
 | `/` | 3D landing page (drag the floating course cubes) |
-| `/learn/:courseId` | 7 course tracks, 80+ lessons with theory, code, exercises, and a quiz that completes the lesson and earns XP |
+| `/learn/:courseId` | 7 course tracks, 120+ lessons with theory, code, exercises, and a quiz that completes the lesson and earns XP |
 | `/playground` | **Phase 1 sandbox**: 3-pane workspace — mission steps · Monaco editor · live sandboxed preview with console, DOM-tree and event-loop visualizers. Steps unlock only when auto-checked tests pass. |
 | `/review` | Quiz questions you missed, brought back three days later until you get them right |
 | `/practice` | **Phase 3**: guide to keeping exercise solutions in your own Git repo, with links to every exercise |
@@ -71,6 +71,15 @@ notifications, and the lesson JSON schema.
 `examples/job-tracker/` is the finished job application tracker that the JavaScript track ends in: a
 separate Vite and TypeScript app with its own tests. The project lessons quote its code, and `npm test`
 fails if the two drift apart, so change both together.
+
+## The Git track
+
+Git lessons, the terminal missions and their checks run on a simulator, so nothing touches the learner's computer:
+
+- `src/playground/git/` is the simulator, including a pretend GitHub with issues, pull requests and `gh`. `src/playground/gitEngine.js` is its entry.
+- A lesson exercise with `sim` (built with the helpers in `scenario.js`) gets a terminal, a commit graph and checks. `npm test` solves every one with its own solution.
+- `examples/team-glossary/` is the finished final project. The lessons quote its files, so change both together.
+- `public/practice/git-gym.sh` builds ten broken repositories for practising with real Git.
 
 ## Stack
 

@@ -13,12 +13,13 @@ const LANGS = { html: 'html', css: 'css', js: 'javascript', jsx: 'javascript' }
 const langOf = (name) => LANGS[name.split('.').pop()] ?? 'plaintext'
 
 const storeKey = (id) => `playground-${id}`
+const startingRepo = (mission) => mission.repo?.() ?? initialRepo()
 function loadMissionState(mission) {
   try {
     const saved = JSON.parse(localStorage.getItem(storeKey(mission.id)))
-    if (saved?.files || saved?.repo) return { ...saved, repo: upgradeRepo(saved.repo ?? initialRepo()) }
+    if (saved?.files || saved?.repo) return { ...saved, repo: saved.repo ? upgradeRepo(saved.repo) : startingRepo(mission) }
   } catch { /* fresh start */ }
-  return { files: { ...mission.files }, step: 0, repo: initialRepo() }
+  return { files: { ...mission.files }, step: 0, repo: startingRepo(mission) }
 }
 
 // Set while a run is in progress. If it is still there when a mission opens, the
@@ -156,7 +157,8 @@ export default function PlaygroundPage() {
 
   const nextStep = () => {
     if (!allPass || isLastStep) return
-    persist({ ...state, step: state.step + 1 })
+    const next = mission.steps[state.step + 1]
+    persist({ ...state, step: state.step + 1, repo: next.event?.(state.repo) ?? state.repo })
     setResults({})
   }
 
@@ -181,7 +183,7 @@ export default function PlaygroundPage() {
   const resetMission = () => {
     localStorage.removeItem(runningKey(mission.id))
     // saved rather than removed, so the reset reaches the learner's other devices
-    persist({ files: { ...mission.files }, step: 0, repo: initialRepo() })
+    persist({ files: { ...mission.files }, step: 0, repo: startingRepo(mission) })
     switchMission(mission)
   }
 
@@ -340,7 +342,7 @@ export default function PlaygroundPage() {
             </div>
           )}
           {isTerminal ? (
-            <RepoStateViz repo={state.repo} />
+            <RepoStateViz repo={state.repo} onRepo={onRepo} />
           ) : (
             <>
               <div className="min-h-0 flex-[3] bg-white">

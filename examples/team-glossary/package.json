@@ -1,0 +1,9 @@
+{
+  "name": "team-glossary",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npx serve site",
+    "test": "node --test"
+  }
+}

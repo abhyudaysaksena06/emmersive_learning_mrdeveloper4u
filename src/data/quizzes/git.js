@@ -1,4 +1,7 @@
+import more from './git-more.js'
+
 export default {
+  ...more,
   'what-is-git': [
     { q: 'What is the difference between Git and GitHub?',
       a: ['Git tracks history on your computer; GitHub hosts repositories online', 'Git is the paid version; GitHub is the free version', 'Git is for solo work; GitHub replaces it once you join a team', 'They are two names for the same website'],
