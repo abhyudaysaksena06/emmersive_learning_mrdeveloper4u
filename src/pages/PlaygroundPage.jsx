@@ -6,6 +6,7 @@ import { buildSrcDoc } from '../playground/sandbox.js'
 import { initialRepo, upgradeRepo } from '../playground/gitEngine.js'
 import DomTreeViz from '../components/DomTreeViz.jsx'
 import EventLoopViz from '../components/EventLoopViz.jsx'
+import TutorHint from '../components/TutorHint.jsx'
 import { useAccount } from '../lib/account.js'
 import { Terminal, RepoStateViz } from '../components/GitTerminal.jsx'
 
@@ -178,6 +179,13 @@ export default function PlaygroundPage() {
     persist({ ...state, files: { ...files, [activeFile]: value ?? '' } })
   }
 
+  const getWork = () => ({
+    task: `${step.title}\n${step.text}`,
+    files: Object.entries(files).map(([name, code]) => ({ name, code })),
+    checks: step.tests.map(t => ({ label: t.label, pass: results[t.id]?.pass })),
+    logs: logs.slice(-10).map(l => l.text),
+  })
+
   const resetMission = () => {
     localStorage.removeItem(runningKey(mission.id))
     // saved rather than removed, so the reset reaches the learner's other devices
@@ -264,6 +272,7 @@ export default function PlaygroundPage() {
                           )
                         })}
                       </div>
+                      {!isTerminal && <TutorHint key={stepKey(mission, s)} getWork={getWork} passed={allPass} written={s.hint} offerWritten />}
                     </>
                   )}
                 </li>
