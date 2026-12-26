@@ -83,6 +83,7 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
   // plain JavaScript exercises have nothing to look at, only console output
   const isReact = file.startsWith('app.')
   const hasPreview = file !== 'main.js' || !!ex.html
+  const is3d = ex.mode === 'module'
 
   return (
     <div className="mt-5">
@@ -101,7 +102,7 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
       <div className="overflow-hidden rounded-lg border border-[#3a2f27] bg-code">
         <p className="border-b border-[#3a2f27] bg-code2 px-4 py-2 font-mono text-xs text-[#ddd5c5]">📄 {file}</p>
         <Editor
-          height={isReact ? '380px' : '260px'}
+          height={is3d ? '420px' : isReact ? '380px' : '260px'}
           beforeMount={quietTypes}
           path={`${lessonKey}/${file}`}
           language={LANGS[file]}
@@ -148,7 +149,7 @@ export default function ExerciseRunner({ ex, lessonKey, color, isPassed, onPass 
         <iframe ref={frameRef} title="Exercise preview" sandbox={isReact ? 'allow-scripts allow-forms' : 'allow-scripts'} srcDoc={srcDoc}
           // React checks click and type for real, which only works in a frame that has the focus
           onLoad={e => { if (isReact) e.target.focus({ preventScroll: true }) }}
-          className={hasPreview ? 'mt-4 h-64 w-full rounded-lg border border-line bg-white' : 'h-0 w-full'} />
+          className={hasPreview ? `mt-4 ${is3d ? 'h-96' : 'h-64'} w-full rounded-lg border border-line bg-white` : 'h-0 w-full'} />
       )}
       {logs.length > 0 && (
         <div className="slim-scroll mt-4 max-h-48 overflow-y-auto rounded-lg border border-line bg-panel p-3 font-mono text-xs">

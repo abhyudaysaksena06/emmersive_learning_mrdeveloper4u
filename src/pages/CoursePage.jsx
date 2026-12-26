@@ -7,6 +7,7 @@ import { doneCount, lessonPath, rememberPlace, resumeLesson } from '../lib/next.
 import { reviewQueue } from '../lib/review.js'
 import { usePageTitle, useProgress } from '../lib/usePage.js'
 import CodeBlock from '../components/CodeBlock.jsx'
+import Demo from '../components/Demo.jsx'
 import ExerciseRunner from '../components/ExerciseRunner.jsx'
 import LessonMenu from '../components/LessonMenu.jsx'
 import LessonResources from '../components/LessonResources.jsx'
@@ -67,7 +68,7 @@ function ListItem({ text }) {
 }
 
 // text keeps to about 70 characters a line, code can use the full width
-function Block({ b }) {
+function Block({ b, color }) {
   switch (b.t) {
     case 'h': return <h2 className="mt-10 max-w-[70ch] font-display text-2xl font-bold">{b.text}</h2>
     case 'p': return <p className="mt-4 max-w-[70ch] text-[17px] leading-[1.7]"><Rich text={b.text} /></p>
@@ -86,6 +87,7 @@ function Block({ b }) {
         <figcaption className="mt-1.5 font-mono text-xs text-fog">{b.caption}</figcaption>
       </figure>
     )
+    case 'demo': return <Demo {...b} color={color} />
     case 'list': return (
       <ul className="mt-4 max-w-[70ch] space-y-2.5">
         {b.items.map((it, i) => (
@@ -252,7 +254,7 @@ export default function CoursePage() {
         <LessonParts lesson={current} exercisePassed={exercisePassed} isDone={isDone} />
 
         <div className="mt-6">
-          {current.blocks.map((b, i) => <Block key={i} b={b} />)}
+          {current.blocks.map((b, i) => <Block key={i} b={b} color={course.color} />)}
         </div>
 
         {current.exercise && (

@@ -174,6 +174,14 @@ such as `$.click('Save')` and `$.sees('Saved')`.
 
 `examples/club-site/` is the three-page website the HTML track ends in, and `examples/landing-page/` the
 landing page the CSS track ends in. Their lessons quote these files too, and `npm test` checks that they match.
+## The Three.js track
+
+`src/data/threejs/` holds one file per module. A lesson can contain a `demo` block, a live 3D scene that
+starts when the learner presses the button. Checks run inside the learner's own module, so they can use
+`scene` or `camera` by name, and `__until(check)` waits for something that takes a few frames.
+
+`examples/product-viewer/` is the finished final project, a 3D product page with its own tests. The project
+lessons quote its code, and `npm test` fails if the two drift apart, so change both together.
 
 ## Stack
 
