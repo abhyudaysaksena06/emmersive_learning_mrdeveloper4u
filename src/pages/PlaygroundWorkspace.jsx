@@ -22,7 +22,7 @@ import WithCode from '../components/playground/WithCode.jsx'
 import { button, mainButton } from '../components/playground/styles.js'
 
 const NO_TESTS = []
-const NEW_FILE = /^[A-Za-z][\w-]*\.(jsx|js|css)$/
+const NEW_FILE = /^[A-Za-z](\w|-)*\.(jsx|js|css)$/
 
 const tabClass = (on) => `px-3 py-2 font-mono text-xs transition ${on ? 'bg-panel font-bold text-js' : 'hover:bg-panel'}`
 
@@ -180,15 +180,21 @@ function Workspace({ item }) {
     logs: box.logs.slice(-10).map(l => l.text),
   })
 
+  // plain JavaScript tasks have nothing to look at, so the console gets the room
+  const hasPage = (item.mode ?? 'plain') !== 'plain' || 'index.html' in files
+
   // What the finished step looks like, for tasks with something to see.
   const goal = useMemo(() => {
     if (!step?.solution || step.noGoal) return null
-    if ((item.mode ?? 'plain') === 'plain' && !files['index.html'] && !step.solution['index.html']) return null
+    if (!hasPage) return null
     return buildSrcDoc({ files: { ...item.files, ...step.solution }, tests: [], runId: 'goal', mode: item.mode, live: true })
-  }, [item, step, files])
+  }, [item, step, hasPage])
 
   const next = finished || isProject ? nextItem(item, progress.steps) : null
-  const errorCount = box.problems.length + box.logs.filter(l => l.level === 'error').length
+  // the browser's own message about a mistake is left out when it is already explained
+  const broken = box.problems.find(p => /\.jsx?$/.test(p.file))
+  const logs = broken ? box.logs.filter(l => !/^(Uncaught SyntaxError|Syntax error)/.test(l.text)) : box.logs
+  const errorCount = box.problems.length + logs.filter(l => l.level === 'error').length
 
   const widen = {
     left: (change) => setWidths(w => ({ ...w, left: Math.min(45, Math.max(15, change(w.left))) })),
@@ -200,13 +206,13 @@ function Workspace({ item }) {
   const paneClass = (id) => (pane === id ? 'flex' : 'hidden lg:flex')
 
   return (
-    <div className="mx-auto max-w-[1700px] px-3 pb-24 pt-3 lg:px-4 lg:pb-4" style={{ '--left': `${widths.left}%`, '--center': `${widths.center}%` }}>
+    <div className="mx-auto flex h-[calc(100dvh-3.5rem)] min-h-[32rem] max-w-[1700px] flex-col px-3 pb-3 pt-3 lg:h-[calc(100vh-4rem)] lg:px-4" style={{ '--left': `${widths.left}%`, '--center': `${widths.center}%` }}>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-          <Link to="/playground" className="font-mono text-xs text-accent underline">← all practice</Link>
+          <Link to="/playground" className="font-mono text-xs text-accent underline">← all tasks</Link>
           {isProject
             ? <input value={state.name ?? ''} onChange={e => persist({ ...state, name: e.target.value })} aria-label="Project name" placeholder="Name your project" maxLength={60}
-                className="min-w-0 rounded border border-transparent bg-transparent px-1 font-display text-lg font-bold hover:border-line focus:border-js" />
+                className="w-72 min-w-0 max-w-full rounded border border-transparent bg-transparent px-1 font-display text-lg font-bold hover:border-line focus:border-js" />
             : <h1 className="font-display text-lg font-bold">{item.heading}</h1>}
           <span className="font-mono text-xs">{track.name}{item.level ? ` · ${LEVELS[item.level]}` : ''}</span>
         </div>
@@ -233,7 +239,7 @@ function Workspace({ item }) {
         ))}
       </div>
 
-      <div ref={panesRef} className="mt-3 h-[calc(100dvh-16.5rem)] min-h-96 lg:flex lg:h-[calc(100vh-9.5rem)]">
+      <div ref={panesRef} className="mt-3 min-h-0 flex-1 lg:flex">
         {/* ── the task ── */}
         <section aria-label={PANES[0][1]} className={`${paneClass('task')} h-full min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-panel lg:w-(--left) lg:shrink-0 lg:rounded-r-none`}>
           <div className="slim-scroll min-h-0 flex-1 overflow-y-auto p-4">
@@ -268,7 +274,7 @@ function Workspace({ item }) {
                         </p>
                         <h2 className="mt-1 font-display text-lg font-bold">{s.title}</h2>
                         <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed"><WithCode>{s.text}</WithCode></p>
-                        <Checks tests={s.tests} results={results} asked={asked && !isTerminal} />
+                        <Checks tests={s.tests} results={results} asked={asked && !isTerminal} broken={broken} />
                         <StepHelp key={stepKey(item, s)} step={s} files={files} passed={allPass} usedSolution={helped}
                           getWork={isTerminal ? null : getWork}
                           onInsert={insertStart} onReveal={revealSolution} onUse={isTerminal ? null : insertSolution} />
@@ -333,7 +339,7 @@ function Workspace({ item }) {
         <section aria-label={PANES[2][1]} className={`${paneClass('result')} h-full min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-line bg-panel lg:rounded-l-none`}>
           {isTerminal ? <RepoStateViz repo={state.repo} onRepo={onRepo} /> : (
             <>
-              <div className="min-h-0 flex-[3]">
+              <div className={hasPage ? 'min-h-0 flex-[3]' : 'h-0 overflow-hidden'}>
                 <Preview doc={box.docs?.preview} goal={goal} frameRef={box.previewRef} onReload={box.run}
                   message={box.paused
                     ? 'Paused, because the last run never finished. There is probably a loop that never ends. Fix it, then run your code again.'
@@ -345,7 +351,7 @@ function Workspace({ item }) {
                 ))}
               </div>
               <div className="min-h-0 flex-[2] overflow-hidden">
-                {infoTab === 'console' && <Console logs={box.logs} problems={box.problems} onJump={jump} onEvaluate={box.evaluate} onClear={box.clearLogs} />}
+                {infoTab === 'console' && <Console logs={logs} problems={box.problems} onJump={jump} onEvaluate={box.evaluate} onClear={box.clearLogs} />}
                 {infoTab === 'tree' && <DomTreeViz html={box.tree} />}
                 {infoTab === 'loop' && <EventLoopViz />}
               </div>
@@ -356,7 +362,7 @@ function Workspace({ item }) {
 
       {/* on phones the main action stays in reach */}
       {!isProject && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-panel p-3 lg:hidden">
+        <div className="pt-3 lg:hidden">
           <StepBar {...{ isTerminal, allPass, finished, checking: box.checking, asked, helped, next, item }}
             onCheck={check} onNext={() => goToStep(state.step + 1)} onAgain={startOver} onKeep={keepBuilding} />
         </div>

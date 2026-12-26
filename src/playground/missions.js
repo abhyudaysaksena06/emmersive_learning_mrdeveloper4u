@@ -182,7 +182,7 @@ const written = [
     type: 'code',
     mode: 'tailwind',
     heading: 'Mission 04 · Utility speed-run',
-    blurb: 'Tailwind loads from a CDN in the sandbox (needs internet). Style everything without writing a single CSS rule.',
+    blurb: 'Style everything without writing a single CSS rule.',
     files: {
       'index.html': `<!-- Style me with class="..." utilities only -->\n<h1>Tailwind speed-run</h1>\n<div id="card">\n  <p>A plain box, for now.</p>\n</div>\n`,
     },
@@ -232,7 +232,7 @@ const written = [
     type: 'code',
     mode: 'react',
     heading: 'Mission 05 · Think in components',
-    blurb: 'Real JSX compiled in the sandbox (needs internet). Build components, pass props, add state.',
+    blurb: 'Build components, pass props, add state.',
     files: {
       'index.html': `<div id="root"></div>\n\n<style>\n  /* preview styling so your components look like a real app */\n  html { background: #0f1117; }\n  body {\n    margin: 0; min-height: 100vh;\n    display: grid; place-items: center;\n    background: #0f1117; color: #e8ebf4;\n    font-family: system-ui, sans-serif;\n    text-align: center;\n  }\n  h1 { font-size: 2.2rem; margin: 0.3em 0; }\n  p { color: #9aa3b8; }\n  ul { list-style: none; padding: 0; }\n  li { background: #1a2032; margin: 6px auto; padding: 10px 22px; border-radius: 10px; width: fit-content; }\n  button {\n    background: #56d4dd; color: #0f1117; border: 0;\n    padding: 12px 26px; border-radius: 999px;\n    font-size: 1rem; font-weight: 700; cursor: pointer;\n  }\n  button:hover { transform: scale(1.05); }\n</style>\n`,
       'app.jsx': `// React & ReactDOM are already loaded — no imports needed here.\n// The preview re-runs automatically ~1s after you stop typing.\n\nfunction App() {\n  return <h1>⚛️ edit me in app.jsx</h1>\n}\n\nReactDOM.createRoot(document.getElementById('root')).render(<App />)\n`,
@@ -279,7 +279,7 @@ const written = [
     type: 'code',
     mode: 'module',
     heading: 'Mission 06 · Enter the third dimension',
-    blurb: 'Three.js imports from a CDN (needs internet). Build a live 3D scene step by step — assign window.scene so the checker can X-ray it.',
+    blurb: 'Build a live 3D scene step by step — assign window.scene so the checker can X-ray it.',
     files: {
       'index.html': `<!-- the canvas will be appended by your code -->\n<style>body { margin: 0; }</style>\n`,
       'main.js': `import * as THREE from 'three'\n\n// Step 1: scene, camera, renderer — and window.scene = scene\n`,

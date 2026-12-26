@@ -28,8 +28,8 @@ export default function Preview({ doc, goal, frameRef, message, onReload }) {
     <div ref={boxRef} className="flex h-full flex-col bg-panel2">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-2 py-1">
         {goal && (
-          <div role="group" aria-label="What to show" className="flex">
-            {[['yours', 'yours'], ['goal', 'goal'], ['both', 'on top of each other']].map(([id, label]) => (
+          <div role="group" aria-label="What to show: your page, the goal, or both on top of each other" className="flex">
+            {[['yours', 'yours'], ['goal', 'goal'], ['both', 'overlay']].map(([id, label]) => (
               <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)} className={tab(view === id)}>{label}</button>
             ))}
           </div>

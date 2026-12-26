@@ -9,13 +9,20 @@ function why(r) {
 
 // asked: the learner pressed "Check my code". Until then a check that doesn't pass yet is
 // simply still to do, so nobody is told off in the middle of typing.
-export default function Checks({ tests, results, asked }) {
+// broken: a mistake that stops the code from running at all, which makes the other reasons pointless.
+export default function Checks({ tests, results, asked, broken }) {
   return (
+    <>
+    {asked && broken && (
+      <p className="mt-3 rounded-lg border border-accent/50 bg-accent/10 p-3 text-sm">
+        <strong>Your code can't run yet.</strong> {broken.file}, line {broken.line}: {broken.message}
+      </p>
+    )}
     <ul className="mt-3 space-y-1.5">
       {tests.map(t => {
         const r = results[t.id]
         const failed = asked && r && !r.pass
-        const reason = failed && why(r)
+        const reason = failed && !broken && why(r)
         return (
           <li key={t.id} className={`flex gap-2 text-[13px] leading-snug ${failed ? 'font-bold text-accent' : r?.pass ? 'font-bold text-good' : ''}`}>
             <span aria-hidden="true" className="font-mono">{r?.pass ? '✓' : failed ? '✗' : '○'}</span>
@@ -28,5 +35,6 @@ export default function Checks({ tests, results, asked }) {
         )
       })}
     </ul>
+    </>
   )
 }

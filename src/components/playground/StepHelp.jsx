@@ -36,7 +36,7 @@ export default function StepHelp({ step, files, passed, usedSolution, getWork, o
             <>
               <p className="font-bold">{passed ? 'One way to do it' : 'The solution'}</p>
               {solution
-                ? <Solution solution={solution} files={files} onUse={passed ? null : onUse} />
+                ? <Solution solution={solution} files={files} onUse={passed || !onUse ? null : () => { setOpen(false); onUse() }} />
                 : <pre className="code-scroll mt-2 overflow-x-auto rounded-lg bg-code p-3 font-mono text-xs leading-relaxed text-[#d6cebd]">{cmd}</pre>}
               {!passed && <p className="mt-3">Read it until you can say what each new line does. Then close it and type it yourself: that is what makes it stick.</p>}
               <button type="button" onClick={() => setOpen(false)} className={`${button} mt-2`}>close it</button>

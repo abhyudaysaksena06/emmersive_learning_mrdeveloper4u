@@ -18,7 +18,8 @@ npm test         # progress, XP and review rules
 | `/` | 3D landing page (drag the floating course cubes) |
 | `/learn` | All courses in order, with the learner's progress and a button to carry on |
 | `/learn/:courseId` | Opens the lesson the learner is up to. 7 course tracks, 80+ lessons with theory, code, exercises, and a quiz that completes the lesson and earns XP |
-| `/playground` | **Phase 1 sandbox**: 3-pane workspace — mission steps · Monaco editor · live sandboxed preview with console, DOM-tree and event-loop visualizers. Steps unlock only when auto-checked tests pass. |
+| `/playground` | Hands-on practice: guided missions, one-off challenges and blank projects, by track |
+| `/playground/:id` | The workspace: task and checks, code editor or terminal, live preview with a console, the goal to compare with, and phone and tablet widths |
 | `/quizzes` | Ready-made quizzes to play for fun, one question at a time. They pay no XP |
 | `/review` | Quiz questions you missed, brought back three days later until you get them right |
 | `/practice` | **Phase 3**: guide to keeping exercise solutions in your own Git repo, with links to every exercise |
@@ -80,6 +81,20 @@ It runs on Groq's free plan, so it costs nothing.
 1. **Sandbox** (`/playground`) — zero setup, micro-steps, auto-graded in the browser.
 2. **Workspace** (`/learn/*`) — full courses with multi-file projects.
 3. **Local repo** (`/practice`) — real Git workflow in the learner's own repo.
+
+## How the playground works
+
+- `src/playground/catalog.js` lists everything that can be opened. Missions are in `missions.js` and the
+  files it imports, challenges in `src/playground/challenges/<track>.js`; both files describe their fields.
+- Help comes in steps: the `hint`, then `snippet` (a way to start), then `solution`. A solution holds whole
+  files. It is also what learners see as the goal, so it has to look right as well as pass.
+- The learner's code runs twice: in the preview, and in a hidden frame where the checks click and type
+  (`useSandbox.js`). That keeps the checks out of the learner's preview and console.
+- `diagnose.js` explains mistakes in plain words, including the HTML and CSS ones that browsers skip in silence.
+- `npm run build:sandbox` puts React, Tailwind and Three.js in `public/sandbox`, so missions need no CDN. Only the
+  code editor (Monaco) still comes from one; without it, and on phones, learners get a simpler editor.
+- After changing a task, run `npm run build && node scripts/check-playground.mjs`. It opens a browser and
+  proves that every solution passes its checks and that the starting code does not.
 
 ## How the playground stays safe
 

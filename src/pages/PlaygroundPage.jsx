@@ -70,8 +70,8 @@ export default function PlaygroundPage() {
   return (
     <div className="mx-auto max-w-6xl px-6 py-14">
       <Reveal>
-        <p className="font-mono text-sm text-js">// playground</p>
-        <h1 className="mt-3 font-display text-5xl font-bold leading-[1.02] tracking-tight sm:text-7xl">Practice</h1>
+        <p className="font-mono text-sm text-js">// practice</p>
+        <h1 className="mt-3 font-display text-5xl font-bold leading-[1.02] tracking-tight sm:text-7xl">Playground</h1>
       </Reveal>
       <p className="mt-6 max-w-2xl text-lg leading-relaxed">
         Write real code and see it work. Nothing to install, and your code is checked as you go.

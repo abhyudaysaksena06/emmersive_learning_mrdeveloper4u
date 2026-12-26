@@ -64,6 +64,7 @@ export default function CodeEditor({ id, file, value, onChange, onCheck, problem
   const [editor, setEditor] = useState(null)
   const [monaco, setMonaco] = useState(null)
   const check = useRef(onCheck)
+  const typed = useRef(new Set()) // what the editor has reported since `value` last caught up
   useEffect(() => { check.current = onCheck }, [onCheck])
 
   useEffect(() => {
@@ -72,6 +73,18 @@ export default function CodeEditor({ id, file, value, onChange, onCheck, problem
     loader.init().catch((err) => { if (!gone && err?.type !== 'cancelation') setSimple(true) })
     return () => { gone = true }
   }, [simple])
+
+  // The editor owns the text while someone types. During fast typing `value` lags a few keys
+  // behind, and putting that back would throw letters away, so only take over text that came
+  // from somewhere else, such as a solution or another device.
+  useEffect(() => {
+    if (!editor) return
+    if (editor.getValue() === value) typed.current.clear()
+    else if (!typed.current.has(value)) {
+      editor.executeEdits('replace', [{ range: editor.getModel().getFullModelRange(), text: value }])
+      editor.pushUndoStop()
+    }
+  }, [editor, file, value])
 
   useEffect(() => {
     const model = editor?.getModel()
@@ -98,8 +111,8 @@ export default function CodeEditor({ id, file, value, onChange, onCheck, problem
       height="100%"
       path={`${id}/${file}`}
       language={langOf(file)}
-      value={value}
-      onChange={(v) => onChange(v ?? '')}
+      defaultValue={value}
+      onChange={(v = '') => { typed.current.add(v); onChange(v) }}
       theme="vs-dark"
       beforeMount={setUp}
       onMount={(ed, m) => {
