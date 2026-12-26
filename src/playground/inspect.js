@@ -35,9 +35,9 @@ export const inspect = String.raw`
 
   const placeOf = (error, line) => {
     const stack = error?.stack ?? '';
-    // React files are compiled into functions, which adds two lines above the code
+    // React files run as scripts that carry the file's own name
     const own = [...stack.matchAll(/\b([\w-]+\.[jt]sx?):(\d+):\d+/g)].find(m => m[1] !== 'react.js');
-    if (own) return { file: own[1], line: own[2] - 2 };
+    if (own) return { file: own[1], line: Number(own[2]) };
     const at = Number(stack.match(/about:srcdoc:(\d+)/)?.[1] ?? line);
     const place = PLACES.find(p => at >= p.from && at < p.from + p.lines);
     return place && { file: place.file, line: at - place.from + 1 };

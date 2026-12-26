@@ -102,6 +102,8 @@ ${LIBRARY[mode] ?? ''}
 
   // __quiet is set while React checks restart the app, which would repeat every message
   window.addEventListener('error', e => window.__quiet || send({ type: 'console', level: 'error', text: e.message, ...placeOf(e.error, e.lineno) }));
+  // React reports errors this way; from our own script file they would read "Script error."
+  window.reportError = (e) => console.error(e);
   window.addEventListener('unhandledrejection', e => window.__quiet || send({ type: 'console', level: 'error', text: 'Uncaught (in promise) ' + e.reason, ...placeOf(e.reason) }));
 
   // code typed into the console

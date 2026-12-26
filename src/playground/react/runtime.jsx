@@ -17,6 +17,10 @@ import { transform } from 'sucrase'
 import { guardCode } from '../loopGuard.js'
 import { resetTests, runTests, vitest } from './vitestShim.js'
 
+// Testing Library wraps every click in React's act(), which leaves components that wait with
+// Suspense stuck. Outside a test runner React updates the page by itself, so it isn't needed.
+rtl.configure({ eventWrapper: (run) => run(), asyncWrapper: (run) => run() })
+
 // The iframe has no address bar and no storage of its own, so both are imitated.
 function RememberLocation() {
   const { pathname, search } = ReactRouter.useLocation()
@@ -92,8 +96,13 @@ function compile(name, source) {
 function load(name) {
   if (loaded[name]) return loaded[name].exports
   const module = loaded[name] = { exports: {} }
-  // sourceURL makes browser errors name the learner's file
-  new Function('require', 'exports', 'module', `${compile(name, files[name])}\n//# sourceURL=${name}`)(require, module.exports, module)
+  // An inline script, because the browser hides the messages of errors that come from code
+  // evaluated by this file ("Script error."). sourceURL names the learner's file in them.
+  const script = document.createElement('script')
+  script.textContent = `window.__module = function (require, exports, module) {${compile(name, files[name])}\n}\n//# sourceURL=${name}`
+  document.head.append(script)
+  script.remove()
+  window.__module(require, module.exports, module)
   return module.exports
 }
 
@@ -181,6 +190,7 @@ window.__sandboxReact = {
 async function reportTests() {
   const results = await runTests()
   const list = document.createElement('ul')
+  list.id = 'test-report'
   list.style.cssText = 'list-style:none;margin:0;padding:16px;font:14px/1.7 monospace'
   for (const { name, error } of results) {
     const item = document.createElement('li')
@@ -220,6 +230,7 @@ window.$ = {
   get source() { return files[entry] },
   get logs() { return window.__logs },
   module: (path) => require(path),
+  isLoaded: (name) => name in loaded,
   all: (selector) => [...rootElement().querySelectorAll(selector)],
   one: (selector) => rootElement().querySelector(selector),
   // each returns true or false, so a check can be a single call
@@ -244,8 +255,11 @@ window.$ = {
   choose: async (label, value) => { fireEvent.change(field(label), { target: { value } }); await settle(); return true },
   // the learner's tests pass as they are
   testsPass: async (atLeast = 1) => {
+    document.getElementById('test-report')?.remove() // or their queries find it
     const results = await runTests()
-    return results.length >= atLeast && results.every(r => !r.error)
+    const failed = results.find(r => r.error)
+    if (failed) throw new Error(`"${failed.name}": ${failed.error}`)
+    return results.length >= atLeast
   },
   // …and at least one fails once a bug is put into the file they test
   testsCatch: async (name, code, bug) => {
