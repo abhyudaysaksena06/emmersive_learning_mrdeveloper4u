@@ -35,6 +35,7 @@ const matchers = {
   toBeDefined: (a) => a !== undefined,
   toBeGreaterThan: (a, b) => a > b,
   toBeLessThan: (a, b) => a < b,
+  toBeCloseTo: (a, b, digits = 2) => Math.abs(a - b) < 10 ** -digits / 2,
   toHaveLength: (a, n) => a.length === n,
   toContain: (a, b) => a.includes(b),
   toMatch: (a, b) => matches(a, b),
@@ -113,19 +114,21 @@ export const vitest = {
 
 export const resetTests = () => { suite = { tests: [], before: [], after: [] }; prefix = '' }
 
-// → [{ name, error }], error is null when the test passed
-export async function runTests() {
+// → [{ name, error }], error is null when the test passed.
+// `fixtures` makes what each test receives, such as Playwright's { page }.
+export async function runTests(fixtures = () => undefined) {
   const { tests, before, after } = suite
   const results = []
   for (const { name, run } of tests) {
     let error = null
+    const given = fixtures()
     try {
-      for (const f of before) await f()
-      await run()
+      for (const f of before) await f(given)
+      await run(given)
     } catch (err) {
       error = err.message.split('\n')[0]
     }
-    for (const f of after) await f()
+    for (const f of after) await f(given)
     cleanup()
     results.push({ name, error })
   }

@@ -7,6 +7,10 @@
 //   tailwind — adds the Tailwind v4 browser build
 //   react    — React 19 with real imports; see react/runtime.jsx. The other script files can be
 //              imported by app.jsx (or app.tsx), and its default export is shown
+//   program  — plain JavaScript or TypeScript in the same runtime as react: real imports, storage
+//              that works, an address bar, and answers from `server` instead of the network.
+//              `entry` is the file the learner writes. main.js or main.ts starts the page if
+//              there is one; test files for Vitest and Playwright run as tests
 //   module   — main.js runs as an ES module with an import map for three.js
 //
 // Names declared in a module are invisible to other scripts, so module mode adds
@@ -30,9 +34,10 @@ const LIBRARY = {
 // "<" is escaped so that code containing a closing script tag stays inside the script
 const inScript = (value) => JSON.stringify(value).replaceAll('<', '\\u003c')
 
-function reactFiles(files) {
-  const scripts = Object.fromEntries(Object.entries(files).filter(([name]) => /\.[jt]sx?$/.test(name)))
-  return `${inScript(scripts)}, ${inScript('app.tsx' in files ? 'app.tsx' : 'app.jsx')}`
+function runtimeCall({ files, entry, live, mode, server }) {
+  const scripts = Object.fromEntries(Object.entries(files).filter(([name]) => /\.([jt]sx?|json)$/.test(name)))
+  const options = mode === 'program' ? { live, program: true, server } : { live }
+  return `__sandboxReact.run(${inScript(scripts)}, ${inScript(entry)}, ${inScript(options)})`
 }
 
 // a closing tag inside a string would end the learner's script early
@@ -48,20 +53,26 @@ const skipOwnFiles = (html) => html
 const defaultMode = (files) => ('app.jsx' in files || 'app.tsx' in files ? 'react' : 'plain')
 
 // live: the preview runs while the learner types, so the checks must not move the focus
-export function buildSrcDoc({ files, tests, runId, live = false, mode = defaultMode(files) }) {
-  const html = skipOwnFiles(guardHtml(files['index.html'] ?? '', 'index.html'))
+export function buildSrcDoc({
+  files, tests, runId, live = false, mode = defaultMode(files), server,
+  entry = 'app.tsx' in files ? 'app.tsx' : 'app.jsx',
+}) {
+  const usesRuntime = mode === 'react' || mode === 'program'
+  const given = skipOwnFiles(guardHtml(files['index.html'] ?? '', 'index.html'))
+  // the runtime puts the page back to this between checks
+  const html = mode === 'program' ? `<div id="root" style="display:contents">${given}</div>` : given
   const css = files['styles.css'] ?? ''
   const js = guardCode(files['main.js'] ?? '', { file: 'main.js', module: mode === 'module' })
 
   const testPayload = inScript(tests.map(({ id, expr, equals }) => ({ id, expr, equals })))
   // Tailwind and Three.js need a moment to compile or draw before tests can assert anything.
-  const testDelay = mode === 'plain' || mode === 'react' ? 60 : 600
+  const testDelay = mode === 'plain' || usesRuntime ? 60 : 600
 
   // the first 3D frame can take seconds on a slow device without anything being wrong
   const guardLimit = mode === 'module' ? 5000 : 1000
 
   const userScript =
-    mode === 'react' ? `<script src="/sandbox/react.js"><\/script>\n<script>__sandboxReact.run(${reactFiles(files)}, ${live})<\/script>` :
+    usesRuntime ? `<script src="/sandbox/react.js"><\/script>\n<script>${runtimeCall({ files, entry, live, mode, server })}<\/script>` :
     mode === 'module' ? `<script type="module" onerror="console.error('Three.js could not be loaded. Check your internet connection, then run this again.')">window.__scope = (__code) => eval(__code);\n${keepInside(js)}\n<\/script>` :
     `<script>\n${keepInside(js)}\n<\/script>`
 
@@ -203,7 +214,7 @@ ${userScript}
   // Browsers count lines from the top of the whole document, so note where each file starts.
   const lineOf = (text) => (text.trim() ? page.slice(0, page.indexOf(text)).split('\n').length : 0)
   const places = [
-    { file: 'main.js', from: mode === 'react' ? 0 : lineOf(userScript) + 1, lines: js.split('\n').length },
+    { file: 'main.js', from: usesRuntime ? 0 : lineOf(userScript) + 1, lines: js.split('\n').length },
     { file: 'index.html', from: lineOf(html), lines: html.split('\n').length },
   ].filter(p => p.from)
   return page.replace('__PLACES__', () => JSON.stringify(places))

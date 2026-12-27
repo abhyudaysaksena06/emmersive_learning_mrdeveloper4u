@@ -1,5 +1,28 @@
 // Final project. Code blocks marked with a file come from examples/job-tracker,
-// which has the full tested app. `npm run check:lessons` fails if they drift apart.
+// which has the full tested app. `npm test` fails if they drift apart.
+import { appFiles, appHtml, browserTest, server } from './projectFiles.js'
+
+// A starting point is the finished file with some parts taken out.
+function without(source, ...parts) {
+  for (const [part, replacement] of parts) {
+    if (!source.includes(part)) throw new Error(`Not in the finished file: ${part}`)
+    source = source.replace(part, () => replacement)
+  }
+  return `${source}\n`
+}
+
+// Every exercise is one file of the app; the rest of the app is there and runs with it.
+const appExercise = (file, { solution = appFiles[file], source = `src/${file}`, ...exercise }) => ({
+  ...exercise,
+  mode: 'program',
+  file,
+  source,
+  html: appHtml,
+  files: Object.fromEntries(Object.entries(appFiles).filter(([name]) => name !== file)),
+  server,
+  solution,
+})
+
 export const projectPlan = {
   id: 'project-plan',
   title: 'Plan & set up the project',
@@ -47,37 +70,23 @@ git init -b main
 git add .
 git commit -m "Start from the Vite template"` },
     { t: 'p', text: 'Create an empty public repo on GitHub, connect it with git remote add origin and its address, then push. From here on, main only changes through pull requests. That gives you a history that shows how you work, and employers do look at it.' },
-    { t: 'h', text: 'Split the work into issues' },
-    { t: 'p', text: 'Open one GitHub issue per milestone: data and rules, the interface, loading and accessibility, and tests and publishing. Close each one from its pull request by writing "Closes #2" in the description.' },
-    { t: 'h', text: 'The finished example' },
-    { t: 'p', text: "A complete version, with all its tests, is in this site's GitHub repo, in the folder examples/job-tracker:" },
-    { t: 'code', lang: 'text', code: `https://github.com/abhyudaysaksena06/emmersive_learning_mrdeveloper4u/tree/main/examples/job-tracker` },
-    { t: 'tip', text: 'Build each part yourself first, then compare. You will be asked about this code in interviews, so it has to be yours.' },
-  ],
-  exercise: {
-    task: "Set up the project, push it to a public GitHub repo, and open your four issues. Then, on a branch, delete the template's demo code, add src/types.ts and the test settings below, and merge it with your first pull request.",
-    hint: 'git switch -c setup makes the branch. The solution shows every settings file, so compare yours line by line.',
-    solution: `// ──── package.json ────
-  "scripts": {
+    { t: 'p', text: 'Three settings files need a change. Put these in place, then delete the demo code of the template.' },
+    { t: 'code', file: 'package.json', code: `  "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "lint": "oxlint",
     "test": "vitest run",
     "test:e2e": "playwright test"
-  }
-
-// ──── vite.config.ts ────
-import { defineConfig } from 'vitest/config'
+  }` },
+    { t: 'code', file: 'vite.config.ts', code: `import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   test: {
     include: ['src/**/*.test.ts'], // leave e2e/ to Playwright
   },
-})
-
-// ──── playwright.config.ts ────
-import { defineConfig, devices } from '@playwright/test'
+})` },
+    { t: 'code', file: 'playwright.config.ts', code: `import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: 'e2e',
@@ -92,36 +101,40 @@ export default defineConfig({
     url: 'http://localhost:4173',
     reuseExistingServer: !process.env.CI,
   },
-})
-
-// ──── src/types.ts ────
-export const STATUSES = ['applied', 'interview', 'offer', 'rejected'] as const
-export type Status = (typeof STATUSES)[number]
-
-export type Application = {
-  id: string
-  company: string
-  role: string
-  status: Status
-  appliedOn: string // YYYY-MM-DD
-  link: string
-  notes: string
-}
-
-// what the form produces: everything except the id
-export type Draft = Omit<Application, 'id'>
+})`, explain: [
+      'testDir — browser tests live in the e2e folder',
+      'projects — every test runs twice, at desktop and at phone size',
+      'webServer — builds and starts the app before the tests, so nobody has to remember it',
+    ]},
+    { t: 'h', text: 'Split the work into issues' },
+    { t: 'p', text: 'Open one GitHub issue per milestone: data and rules, the interface, loading and accessibility, and tests and publishing. Close each one from its pull request by writing "Closes #2" in the description.' },
+    { t: 'h', text: 'The finished example' },
+    { t: 'p', text: "A complete version, with all its tests, is in this site's GitHub repo, in the folder examples/job-tracker:" },
+    { t: 'code', lang: 'text', code: `https://github.com/abhyudaysaksena06/emmersive_learning_mrdeveloper4u/tree/main/examples/job-tracker` },
+    { t: 'h', text: 'How the exercises work' },
+    { t: 'p', text: 'In each milestone you write one important file of the app here in the browser. The rest of the app is there too, so you see your file working in the real thing. Then you copy it to your own project and build the parts around it.' },
+    { t: 'tip', text: 'Build each part yourself first, then compare. You will be asked about this code in interviews, so it has to be yours.' },
+  ],
+  exercise: appExercise('types.ts', {
+    task: 'Write src/types.ts, the file that everything else builds on. Status comes from the STATUSES list, so that there is only one place to change. An Application has seven fields. A Draft is an Application without its id. LoadState is a union: loading, error with a message, or ready. Then do the same in your own project, and merge it with your first pull request.',
+    hint: 'The lesson has the first half. For Draft, look up the TypeScript helper Omit. For LoadState, write one object shape per state, each with a different kind, as in the lesson on unions.',
+    starter: `export const STATUSES = [] as const
 
 export type Filters = {
   search: string
   status: Status | 'all'
   sort: 'newest' | 'oldest' | 'company'
 }
-
-export type LoadState =
-  | { kind: 'loading' }
-  | { kind: 'error'; message: string }
-  | { kind: 'ready' }`,
-  },
+`,
+    tests: [
+      { id: 'project-plan-1', label: 'STATUSES has the four statuses, in order', expr: `$.exports.STATUSES`, equals: ['applied', 'interview', 'offer', 'rejected'] },
+      { id: 'project-plan-2', label: 'Status is made from STATUSES, not typed out again', expr: `/export\\s+type\\s+Status\\s*=\\s*\\(?\\s*typeof\\s+STATUSES\\s*\\)?\\s*\\[\\s*number\\s*\\]/.test($.source) && /\\]\\s*as\\s+const/.test($.source)` },
+      { id: 'project-plan-3', label: 'Application has its seven fields, and status is a Status', expr: `(() => { const body = $.source.match(/export\\s+(?:type\\s+Application\\s*=|interface\\s+Application)\\s*\\{([^}]*)\\}/)?.[1] ?? ''; return ['id', 'company', 'role', 'appliedOn', 'link', 'notes'].every(f => new RegExp('\\\\b' + f + '\\\\s*:\\\\s*string').test(body)) && /\\bstatus\\s*:\\s*Status\\b/.test(body) })()` },
+      { id: 'project-plan-4', label: 'Draft is made from Application, without the id', expr: `/export\\s+type\\s+Draft\\s*=\\s*Omit<\\s*Application\\s*,\\s*['"]id['"]\\s*>/.test($.source)` },
+      { id: 'project-plan-5', label: 'LoadState has three kinds, and only the error has a message', expr: `(() => { const parts = ($.source.match(/export\\s+type\\s+LoadState\\s*=([^]*)/)?.[1] ?? '').match(/\\{[^}]*\\}/g) ?? []; const kind = (k) => parts.find(p => new RegExp('kind\\\\s*:\\\\s*[\\'"]' + k + '[\\'"]').test(p)); return !!kind('loading') && !!kind('ready') && /message\\s*:\\s*string/.test(kind('error')) && !/message/.test(kind('loading') + kind('ready')) })()` },
+      { id: 'project-plan-6', label: 'the app starts with your file', expr: `$.sees('Showing 4 of 4 applications')` },
+    ],
+  }),
 }
 
 export const projectData = {
@@ -148,185 +161,67 @@ export function isRealDate(value: string): boolean {
 }` },
     { t: 'p', text: 'If the data is not a list at all, something is badly wrong, so it throws. If one item is damaged, the others are still worth showing, so it is dropped.' },
     { t: 'h', text: 'Changing the list' },
-    { t: 'p', text: 'Every change returns a new list and leaves the old one alone.' },
-    { t: 'code', file: 'src/list.ts', code: `export function updateApplication(list: Application[], id: string, draft: Draft): Application[] {
-  return list.map((item) => (item.id === id ? { ...draft, id } : item))
-}
-
-export function removeApplication(list: Application[], id: string): Application[] {
-  return list.filter((item) => item.id !== id)
-}` },
-    { t: 'p', text: "Draft is an application without an id, which is exactly what the form produces: type Draft = Omit<Application, 'id'>." },
+    { t: 'p', text: "Adding, updating and removing are three small functions. Each one returns a new list and leaves the old one alone, as in the lesson on copies. The form gives you a Draft, which is an application without an id, so the caller hands the id in." },
+    { t: 'code', lang: 'ts', code: `addApplication(list, draft, 'a1')      // a longer list
+updateApplication(list, 'a1', draft)   // same length, one item replaced
+removeApplication(list, 'a1')          // a shorter list` },
+    { t: 'p', text: 'Why pass the id in instead of making it inside? A function that makes a random id gives a different answer each time, and that is hard to test.' },
     { t: 'h', text: 'Searching, filtering and sorting' },
-    { t: 'code', file: 'src/list.ts', code: `export function visibleApplications(list: Application[], filters: Filters): Application[] {
-  const search = filters.search.trim().toLowerCase()
-  return list
-    .filter((item) => filters.status === 'all' || item.status === filters.status)
-    .filter((item) => \`\${item.company} \${item.role}\`.toLowerCase().includes(search))
-    .toSorted((a, b) => {
-      if (filters.sort === 'company') return a.company.localeCompare(b.company)
-      const byDate = a.appliedOn.localeCompare(b.appliedOn)
-      return filters.sort === 'oldest' ? byDate : -byDate
-    })
-}`, explain: [
-      `filters.status === 'all' || … — with "all" chosen, every item passes`,
-      '.includes(search) — every text includes the empty text, so an empty search shows everything',
-      'a.appliedOn.localeCompare(b.appliedOn) — ISO dates sort correctly as text',
-      '-byDate — turns the order round for newest first',
+    { t: 'p', text: 'One function decides what is on the screen: visibleApplications(list, filters). It works in steps, and each step passes a shorter or reordered list to the next.' },
+    { t: 'list', items: [
+      'Status: with "all" chosen, every item passes. Otherwise the status has to match',
+      'Search: look in the company and the job title together, in small letters, without outer spaces. Every text includes the empty text, so an empty search shows everything',
+      'Sort: ISO dates such as 2026-03-01 sort correctly as text, so localeCompare is enough. Use toSorted, because sort would change the original list',
     ]},
+    { t: 'p', text: 'countByStatus(list) feeds the summary at the top. Start all four counts at 0, so that a status with no applications says 0 and not undefined.' },
     { t: 'h', text: 'Test the edges' },
+    { t: 'code', file: 'src/list.test.ts', code: `const make = (values: Partial<Application>): Application => ({
+  id: '1', company: 'Acme', role: 'Developer', status: 'applied',
+  appliedOn: '2026-01-01', link: '', notes: '', ...values,
+})`, explain: [
+      'Partial<Application> — an application of which any field may be missing',
+      '...values — comes last, so the fields you give win; each test only mentions what it is about',
+    ]},
     { t: 'p', text: 'Write the tests as you go, not at the end. Good ones for this milestone are a date that does not exist, a link that starts with javascript:, a search with capital letters and spaces, a filter that matches nothing, and a check that the original list has not changed.' },
+    { t: 'h', text: 'Now in your own project' },
+    { t: 'p', text: 'You write list.ts in the exercise below. Copy it to your project, build src/validate.ts, and give both a test file. Open a pull request when npm test and npx tsc both pass.' },
     { t: 'tip', text: 'Name each test after the rule, not the function: "searches company and role, ignoring case". When it fails in six months, the name tells you what broke.' },
   ],
-  exercise: {
-    task: 'Build src/validate.ts and src/list.ts with their tests. Cover adding, updating, removing, searching, filtering by status, sorting and counting by status. Open a pull request when npm test and npx tsc both pass.',
-    hint: 'Write a small make() helper in your tests that returns a complete application and lets you override single fields. It keeps every test to a few lines.',
-    solution: `// ──── src/validate.ts ────
-import { STATUSES, type Application, type Draft, type Status } from './types'
-
-export function isStatus(value: unknown): value is Status {
-  return STATUSES.some((status) => status === value)
-}
-
-// "2026-02-31" matches the pattern but is not a real day, so check both.
-export function isRealDate(value: string): boolean {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false
-  const date = new Date(\`\${value}T00:00:00Z\`)
-  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value)
-}
-
-export function isSafeLink(value: string): boolean {
-  if (value === '') return true
-  try {
-    return ['http:', 'https:'].includes(new URL(value).protocol)
-  } catch {
-    return false
-  }
-}
-
-function isApplication(value: unknown): value is Application {
-  if (typeof value !== 'object' || value === null) return false
-  const item = value as Record<string, unknown>
-  return (
-    typeof item.id === 'string' &&
-    typeof item.company === 'string' &&
-    typeof item.role === 'string' &&
-    isStatus(item.status) &&
-    typeof item.appliedOn === 'string' && isRealDate(item.appliedOn) &&
-    typeof item.link === 'string' && isSafeLink(item.link) &&
-    typeof item.notes === 'string'
-  )
-}
-
-// Data from an API or from storage is unknown until it has been checked.
-export function parseApplications(data: unknown): Application[] {
-  if (!Array.isArray(data)) throw new Error('Expected a list of applications')
-  return data.filter(isApplication)
-}
-
-export type Errors = Partial<Record<keyof Draft, string>>
-
-export function validateDraft(draft: Draft): Errors {
-  const errors: Errors = {}
-  if (!draft.company.trim()) errors.company = 'Enter the company name.'
-  if (!draft.role.trim()) errors.role = 'Enter the job title.'
-  if (!isRealDate(draft.appliedOn)) errors.appliedOn = 'Enter the date you applied.'
-  if (!isSafeLink(draft.link)) errors.link = 'Enter a full link starting with https://'
-  return errors
-}
-
-// ──── src/list.ts ────
-import { STATUSES, type Application, type Draft, type Filters, type Status } from './types'
+  exercise: appExercise('list.ts', {
+    task: 'Write the five functions of src/list.ts: add, update, remove, visibleApplications and countByStatus. None of them may change the list it receives. The app below uses your file, so you can try the search and the filters as soon as it works.',
+    hint: 'Spread, map and filter do the first three. Chain two filters and a toSorted for the fourth. For the counts, start with an object that has a 0 for every status, then loop.',
+    starter: `import { STATUSES, type Application, type Draft, type Filters, type Status } from './types'
 
 export function addApplication(list: Application[], draft: Draft, id: string): Application[] {
-  return [...list, { ...draft, id }]
+  return list
 }
 
 export function updateApplication(list: Application[], id: string, draft: Draft): Application[] {
-  return list.map((item) => (item.id === id ? { ...draft, id } : item))
+  return list
 }
 
 export function removeApplication(list: Application[], id: string): Application[] {
-  return list.filter((item) => item.id !== id)
+  return list
 }
 
 export function visibleApplications(list: Application[], filters: Filters): Application[] {
-  const search = filters.search.trim().toLowerCase()
   return list
-    .filter((item) => filters.status === 'all' || item.status === filters.status)
-    .filter((item) => \`\${item.company} \${item.role}\`.toLowerCase().includes(search))
-    .toSorted((a, b) => {
-      if (filters.sort === 'company') return a.company.localeCompare(b.company)
-      const byDate = a.appliedOn.localeCompare(b.appliedOn)
-      return filters.sort === 'oldest' ? byDate : -byDate
-    })
 }
 
 export function countByStatus(list: Application[]): Record<Status, number> {
-  const counts = Object.fromEntries(STATUSES.map((s) => [s, 0])) as Record<Status, number>
-  for (const item of list) counts[item.status]++
-  return counts
+  return { applied: 0, interview: 0, offer: 0, rejected: 0 }
 }
-
-// ──── src/list.test.ts ────
-import { describe, expect, it } from 'vitest'
-import { addApplication, countByStatus, removeApplication, updateApplication, visibleApplications } from './list'
-import type { Application, Filters } from './types'
-
-const make = (values: Partial<Application>): Application => ({
-  id: '1', company: 'Acme', role: 'Developer', status: 'applied',
-  appliedOn: '2026-01-01', link: '', notes: '', ...values,
-})
-
-const list = [
-  make({ id: 'a', company: 'Zebra', appliedOn: '2026-01-05' }),
-  make({ id: 'b', company: 'Acme', appliedOn: '2026-03-01', status: 'offer' }),
-  make({ id: 'c', company: 'Mint', role: 'Designer', appliedOn: '2026-02-01' }),
-]
-const all: Filters = { search: '', status: 'all', sort: 'newest' }
-const ids = (filters: Partial<Filters>) =>
-  visibleApplications(list, { ...all, ...filters }).map((item) => item.id)
-
-describe('visibleApplications', () => {
-  it('puts the newest first by default', () => {
-    expect(ids({})).toEqual(['b', 'c', 'a'])
-  })
-
-  it('sorts by oldest and by company', () => {
-    expect(ids({ sort: 'oldest' })).toEqual(['a', 'c', 'b'])
-    expect(ids({ sort: 'company' })).toEqual(['b', 'c', 'a'])
-  })
-
-  it('searches company and role, ignoring case and outer spaces', () => {
-    expect(ids({ search: '  ZEB ' })).toEqual(['a'])
-    expect(ids({ search: 'design' })).toEqual(['c'])
-  })
-
-  it('combines search and status', () => {
-    expect(ids({ status: 'offer', search: 'acme' })).toEqual(['b'])
-    expect(ids({ status: 'offer', search: 'mint' })).toEqual([])
-  })
-
-  it('does not change the original list', () => {
-    ids({ sort: 'company' })
-    expect(list.map((item) => item.id)).toEqual(['a', 'b', 'c'])
-  })
-})
-
-describe('changing the list', () => {
-  it('adds, updates and removes without touching the original', () => {
-    const { id: _, ...draft } = make({ company: 'New' })
-    expect(addApplication(list, draft, 'd')).toHaveLength(4)
-    expect(updateApplication(list, 'a', draft)[0]).toEqual({ ...draft, id: 'a' })
-    expect(removeApplication(list, 'a').map((item) => item.id)).toEqual(['b', 'c'])
-    expect(list).toHaveLength(3)
-  })
-
-  it('counts every status, including the ones with none', () => {
-    expect(countByStatus(list)).toEqual({ applied: 2, interview: 0, offer: 1, rejected: 0 })
-  })
-})`,
-  },
+`,
+    tests: [
+      { id: 'project-data-1', label: 'adds, updates and removes', expr: `(() => { const item = (values) => ({ id: '1', company: 'Acme', role: 'Developer', status: 'applied', appliedOn: '2026-01-01', link: '', notes: '', ...values }); const list = [item({ id: 'a', company: 'Zebra', appliedOn: '2026-01-05' }), item({ id: 'b', appliedOn: '2026-03-01', status: 'offer' }), item({ id: 'c', company: 'Mint', role: 'Designer', appliedOn: '2026-02-01' })]; const { id: _, ...draft } = item({ company: 'New' }); const e = $.exports; return e.addApplication(list, draft, 'd')[3].id === 'd' && e.addApplication(list, draft, 'd')[3].company === 'New' && e.updateApplication(list, 'a', draft)[0].company === 'New' && e.updateApplication(list, 'a', draft)[0].id === 'a' && e.updateApplication(list, 'a', draft).length === 3 && e.removeApplication(list, 'a').map(i => i.id).join('') === 'bc' })()` },
+      { id: 'project-data-2', label: 'never changes the list it receives', expr: `(() => { const item = (values) => ({ id: '1', company: 'Acme', role: 'Developer', status: 'applied', appliedOn: '2026-01-01', link: '', notes: '', ...values }); const list = [item({ id: 'a', company: 'Zebra', appliedOn: '2026-01-05' }), item({ id: 'b', appliedOn: '2026-03-01', status: 'offer' }), item({ id: 'c', company: 'Mint', role: 'Designer', appliedOn: '2026-02-01' })]; const { id: _, ...draft } = item({ company: 'New' }); const before = JSON.stringify(list); const e = $.exports; const results = [e.addApplication(list, draft, 'd'), e.updateApplication(list, 'a', draft), e.removeApplication(list, 'a'), e.visibleApplications(list, { search: '', status: 'all', sort: 'company' })]; return JSON.stringify(list) === before && results.every(r => r !== list) })()` },
+      { id: 'project-data-3', label: 'sorts by newest, oldest and company', expr: `(() => { const item = (values) => ({ id: '1', company: 'Acme', role: 'Developer', status: 'applied', appliedOn: '2026-01-01', link: '', notes: '', ...values }); const list = [item({ id: 'a', company: 'Zebra', appliedOn: '2026-01-05' }), item({ id: 'b', appliedOn: '2026-03-01', status: 'offer' }), item({ id: 'c', company: 'Mint', role: 'Designer', appliedOn: '2026-02-01' })]; const { id: _, ...draft } = item({ company: 'New' }); const ids = (f) => $.exports.visibleApplications(list, { search: '', status: 'all', sort: 'newest', ...f }).map(i => i.id).join(''); return [ids({}), ids({ sort: 'oldest' }), ids({ sort: 'company' })] })()`, equals: ['bca', 'acb', 'bca'] },
+      { id: 'project-data-4', label: 'searches company and job title, ignoring capitals and outer spaces', expr: `(() => { const item = (values) => ({ id: '1', company: 'Acme', role: 'Developer', status: 'applied', appliedOn: '2026-01-01', link: '', notes: '', ...values }); const list = [item({ id: 'a', company: 'Zebra', appliedOn: '2026-01-05' }), item({ id: 'b', appliedOn: '2026-03-01', status: 'offer' }), item({ id: 'c', company: 'Mint', role: 'Designer', appliedOn: '2026-02-01' })]; const { id: _, ...draft } = item({ company: 'New' }); const ids = (f) => $.exports.visibleApplications(list, { search: '', status: 'all', sort: 'newest', ...f }).map(i => i.id).join(''); return [ids({ search: '  ZEB ' }), ids({ search: 'design' }), ids({ search: 'xyz' })] })()`, equals: ['a', 'c', ''] },
+      { id: 'project-data-5', label: 'filters by status, together with the search', expr: `(() => { const item = (values) => ({ id: '1', company: 'Acme', role: 'Developer', status: 'applied', appliedOn: '2026-01-01', link: '', notes: '', ...values }); const list = [item({ id: 'a', company: 'Zebra', appliedOn: '2026-01-05' }), item({ id: 'b', appliedOn: '2026-03-01', status: 'offer' }), item({ id: 'c', company: 'Mint', role: 'Designer', appliedOn: '2026-02-01' })]; const { id: _, ...draft } = item({ company: 'New' }); const ids = (f) => $.exports.visibleApplications(list, { search: '', status: 'all', sort: 'newest', ...f }).map(i => i.id).join(''); return [ids({ status: 'offer' }), ids({ status: 'offer', search: 'acme' }), ids({ status: 'offer', search: 'mint' })] })()`, equals: ['b', 'b', ''] },
+      { id: 'project-data-6', label: 'counts every status, including the ones with none', expr: `(() => { const item = (values) => ({ id: '1', company: 'Acme', role: 'Developer', status: 'applied', appliedOn: '2026-01-01', link: '', notes: '', ...values }); const list = [item({ id: 'a', company: 'Zebra', appliedOn: '2026-01-05' }), item({ id: 'b', appliedOn: '2026-03-01', status: 'offer' }), item({ id: 'c', company: 'Mint', role: 'Designer', appliedOn: '2026-02-01' })]; const { id: _, ...draft } = item({ company: 'New' }); return $.exports.countByStatus(list) })()`, equals: { applied: 2, interview: 0, offer: 1, rejected: 0 } },
+      { id: 'project-data-7', label: 'the search in the app works', expr: `(async () => { await $.sees('Showing 4 of 4'); await $.fill('Search', 'health'); return await $.sees('Showing 1 of 4') && $.all('#list li').length === 1 })()` },
+    ],
+  }),
 }
 
 export const projectInterface = {
@@ -363,6 +258,7 @@ export const projectInterface = {
       'Object.assign(…, props) — sets properties such as className and href',
       'node.append(...children) — adds elements, and adds text as text, never as HTML',
     ]},
+    { t: 'p', text: "With it, one line makes a heading: el('h2', {}, item.role). And children can be made by el too, so the code has the same shape as the HTML it builds." },
     { t: 'h', text: 'One form for adding and editing' },
     { t: 'p', text: 'Use a dialog element with one form inside. editingId remembers which one you are doing: null means adding. When the form is submitted, read it, check it, and either show the errors or save.' },
     { t: 'code', file: 'src/main.ts', code: `editor.addEventListener('submit', (event) => {
@@ -400,443 +296,27 @@ export const projectInterface = {
     { t: 'code', file: 'src/style.css', code: `#list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));` },
+    { t: 'h', text: 'Now in your own project' },
+    { t: 'p', text: 'You write the cards in the exercise. Then build the page around them: start with a fixed list in the code and get render() working, add the filters, then the dialog, and saving last. Delete should ask first. Open "the other files" in the exercise when you want to compare.' },
     { t: 'tip', text: 'Open two pull requests here instead of one: first the list with filters, then the form. Small pull requests get better reviews, and mistakes are easier to find.' },
   ],
-  exercise: {
-    task: 'Build the page: the list, the summary, the search and filters, and the form for adding and editing. Delete should ask first. Try a company called <b>Acme</b> and check that it appears exactly as typed.',
-    hint: 'Start with a fixed list in the code and get render() working. Add the filters next, then the dialog, and saving last.',
-    solution: `// ──── index.html ────
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Keep track of the jobs you have applied for." />
-    <title>Job application tracker</title>
-  </head>
-  <body>
-    <header>
-      <h1>Job applications</h1>
-      <button type="button" id="add">Add application</button>
-    </header>
-
-    <main>
-      <p id="summary"></p>
-
-      <form id="filters" role="search">
-        <label>Search <input type="search" name="search" autocomplete="off" /></label>
-        <label>Status
-          <select name="status">
-            <option value="all">All</option>
-            <option value="applied">Applied</option>
-            <option value="interview">Interview</option>
-            <option value="offer">Offer</option>
-            <option value="rejected">Rejected</option>
-          </select>
-        </label>
-        <label>Sort
-          <select name="sort">
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-            <option value="company">Company A to Z</option>
-          </select>
-        </label>
-      </form>
-
-      <p id="message" role="status"></p>
-      <button type="button" id="retry" hidden>Try again</button>
-      <ul id="list"></ul>
-    </main>
-
-    <dialog id="dialog" aria-labelledby="dialog-title">
-      <form id="editor" novalidate>
-        <h2 id="dialog-title">Add application</h2>
-
-        <label for="company">Company</label>
-        <input id="company" name="company" aria-describedby="company-error" />
-        <p class="error" id="company-error"></p>
-
-        <label for="role">Job title</label>
-        <input id="role" name="role" aria-describedby="role-error" />
-        <p class="error" id="role-error"></p>
-
-        <label for="status">Status</label>
-        <select id="status" name="status">
-          <option value="applied">Applied</option>
-          <option value="interview">Interview</option>
-          <option value="offer">Offer</option>
-          <option value="rejected">Rejected</option>
-        </select>
-
-        <label for="appliedOn">Date applied</label>
-        <input id="appliedOn" name="appliedOn" type="date" aria-describedby="appliedOn-error" />
-        <p class="error" id="appliedOn-error"></p>
-
-        <label for="link">Link to the job post (optional)</label>
-        <input id="link" name="link" type="url" aria-describedby="link-error" />
-        <p class="error" id="link-error"></p>
-
-        <label for="notes">Notes (optional)</label>
-        <textarea id="notes" name="notes" rows="3"></textarea>
-
-        <div class="actions">
-          <button type="submit">Save</button>
-          <button type="button" id="cancel">Cancel</button>
-        </div>
-      </form>
-    </dialog>
-
-    <script type="module" src="/src/main.ts"></script>
-  </body>
-</html>
-
-// ──── src/filters.ts ────
-import type { Filters } from './types'
-import { isStatus } from './validate'
-
-// Anyone can type anything into the address bar, so unknown values fall back.
-export function filtersFromUrl(query: string): Filters {
-  const params = new URLSearchParams(query)
-  const status = params.get('status')
-  const sort = params.get('sort')
-  return {
-    search: params.get('search') ?? '',
-    status: isStatus(status) ? status : 'all',
-    sort: sort === 'oldest' || sort === 'company' ? sort : 'newest',
-  }
-}
-
-export function filtersToUrl(filters: Filters): string {
-  const params = new URLSearchParams()
-  if (filters.search.trim()) params.set('search', filters.search.trim())
-  if (filters.status !== 'all') params.set('status', filters.status)
-  if (filters.sort !== 'newest') params.set('sort', filters.sort)
-  return params.size > 0 ? \`?\${params}\` : ''
-}
-
-// ──── src/view.ts ────
-import { countByStatus } from './list'
-import { STATUSES, type Application, type LoadState, type Status } from './types'
-
-export const statusLabels: Record<Status, string> = {
-  applied: 'Applied',
-  interview: 'Interview',
-  offer: 'Offer',
-  rejected: 'Rejected',
-}
-
-const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' })
-
-// Small helper: make an element, set its properties, add its children.
-// append() turns strings into text, never into HTML, so user input is safe.
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  props: Partial<HTMLElementTagNameMap[K]> = {},
-  ...children: (Node | string)[]
-): HTMLElementTagNameMap[K] {
-  const node = Object.assign(document.createElement(tag), props)
-  node.append(...children)
-  return node
-}
-
-function actionButton(action: string, text: string, item: Application): HTMLButtonElement {
-  const button = el('button', { type: 'button' }, text)
-  button.dataset.action = action
-  button.dataset.id = item.id
-  button.setAttribute('aria-label', \`\${text} \${item.role} at \${item.company}\`)
-  return button
-}
-
-export function applicationCard(item: Application): HTMLLIElement {
-  const card = el(
-    'li',
-    { className: 'card' },
-    el('h2', {}, item.role),
-    el('p', {}, item.company),
-    el(
-      'p',
-      { className: 'meta' },
-      el('span', { className: \`badge \${item.status}\` }, statusLabels[item.status]),
-      \` Applied \${dateFormat.format(new Date(item.appliedOn))}\`,
-    ),
-  )
-  if (item.notes) card.append(el('p', {}, item.notes))
-  if (item.link) {
-    card.append(el('p', {}, el('a', { href: item.link, target: '_blank', rel: 'noopener' }, 'View job post')))
-  }
-  card.append(el('p', { className: 'actions' }, actionButton('edit', 'Edit', item), actionButton('delete', 'Delete', item)))
-  return card
-}
-
-export function summaryText(list: Application[]): string {
-  const counts = countByStatus(list)
-  return STATUSES.map((s) => \`\${statusLabels[s]}: \${counts[s]}\`).join(' · ')
-}
-
-export function messageFor(state: LoadState, total: number, shown: number): string {
-  switch (state.kind) {
-    case 'loading':
-      return 'Loading applications…'
-    case 'error':
-      return \`Could not load applications. \${state.message}\`
-    case 'ready':
-      if (total === 0) return 'No applications yet. Add your first one.'
-      if (shown === 0) return 'No applications match your filters.'
-      return \`Showing \${shown} of \${total} applications\`
-  }
-}
-
-// ──── src/storage.ts ────
-import type { Application } from './types'
-import { parseApplications } from './validate'
-
-const KEY = 'job-tracker-v1'
-
-// null means "nothing usable saved", which is different from an empty list.
-export function loadSaved(): Application[] | null {
-  try {
-    const text = localStorage.getItem(KEY)
-    return text === null ? null : parseApplications(JSON.parse(text))
-  } catch {
-    return null
-  }
-}
-
-export function save(list: Application[]): boolean {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(list))
-    return true
-  } catch {
-    return false // storage is full or blocked
-  }
-}
-
-// ──── src/main.ts ────
-import './style.css'
-import { fetchApplications } from './api'
-import { filtersFromUrl, filtersToUrl } from './filters'
-import { addApplication, removeApplication, updateApplication, visibleApplications } from './list'
-import { loadSaved, save } from './storage'
-import type { Application, Draft, LoadState } from './types'
-import { isStatus, validateDraft } from './validate'
-import { applicationCard, messageFor, summaryText } from './view'
-
-function find<T extends Element>(selector: string): T {
-  const element = document.querySelector<T>(selector)
-  if (!element) throw new Error(\`Missing element: \${selector}\`)
-  return element
-}
-
-const list = find<HTMLUListElement>('#list')
-const message = find<HTMLParagraphElement>('#message')
-const summary = find<HTMLParagraphElement>('#summary')
-const retry = find<HTMLButtonElement>('#retry')
-const addButton = find<HTMLButtonElement>('#add')
-const filterForm = find<HTMLFormElement>('#filters')
-const dialog = find<HTMLDialogElement>('#dialog')
-const editor = find<HTMLFormElement>('#editor')
-
-// ── state: everything on screen is drawn from these ──
-let applications: Application[] = []
-let filters = filtersFromUrl(location.search)
-let state: LoadState = { kind: 'loading' }
-let editingId: string | null = null
-
-function render() {
-  const shown = visibleApplications(applications, filters)
-  list.replaceChildren(...shown.map(applicationCard))
-  message.textContent = messageFor(state, applications.length, shown.length)
-  summary.textContent = state.kind === 'ready' ? summaryText(applications) : ''
-  retry.hidden = state.kind !== 'error'
-  addButton.disabled = state.kind !== 'ready'
-}
-
-function change(next: Application[]) {
-  applications = next
-  render()
-  if (!save(applications)) message.textContent = 'Your changes could not be saved in this browser.'
-}
-
-// ── loading ──
-async function load() {
-  const saved = loadSaved()
-  if (saved) {
-    applications = saved
-    state = { kind: 'ready' }
-    return render()
-  }
-  state = { kind: 'loading' }
-  render()
-  try {
-    applications = await fetchApplications(AbortSignal.timeout(8000))
-    state = { kind: 'ready' }
-  } catch (err) {
-    const timedOut = err instanceof DOMException && err.name === 'TimeoutError'
-    state = {
-      kind: 'error',
-      message: timedOut ? 'It took too long.' : 'Check your connection and try again.',
-    }
-    console.error(err)
-  }
-  render()
-}
-
-retry.addEventListener('click', load)
-
-// ── search and filters, kept in the URL ──
-function showFilters() {
-  for (const [name, value] of Object.entries(filters)) {
-    const field = filterForm.elements.namedItem(name)
-    if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) field.value = value
-  }
-}
-
-filterForm.addEventListener('input', () => {
-  const query = new URLSearchParams()
-  for (const [name, value] of new FormData(filterForm)) query.set(name, String(value))
-  filters = filtersFromUrl(query.toString())
-  history.replaceState(null, '', location.pathname + filtersToUrl(filters))
-  render()
-})
-
-filterForm.addEventListener('submit', (event) => event.preventDefault())
-
-// ── add and edit ──
-function today(): string {
-  const now = new Date()
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return \`\${now.getFullYear()}-\${pad(now.getMonth() + 1)}-\${pad(now.getDate())}\`
-}
-
-function showErrors(errors: Partial<Record<string, string>>) {
-  for (const box of editor.querySelectorAll('.error')) {
-    const name = box.id.replace('-error', '')
-    box.textContent = errors[name] ?? ''
-    editor.querySelector(\`#\${name}\`)?.setAttribute('aria-invalid', String(name in errors))
-  }
-  editor.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-}
-
-function openEditor(item?: Application) {
-  editingId = item?.id ?? null
-  editor.reset()
-  showErrors({})
-  const values = item ?? { appliedOn: today() }
-  for (const [name, value] of Object.entries(values)) {
-    const field = editor.elements.namedItem(name)
-    if (
-      field instanceof HTMLInputElement ||
-      field instanceof HTMLSelectElement ||
-      field instanceof HTMLTextAreaElement
-    ) field.value = value
-  }
-  find('#dialog-title').textContent = item ? 'Edit application' : 'Add application'
-  dialog.showModal()
-}
-
-function readDraft(): Draft {
-  const data = new FormData(editor)
-  const text = (name: string) => String(data.get(name) ?? '').trim()
-  const status = text('status')
-  return {
-    company: text('company'),
-    role: text('role'),
-    status: isStatus(status) ? status : 'applied',
-    appliedOn: text('appliedOn'),
-    link: text('link'),
-    notes: text('notes'),
-  }
-}
-
-addButton.addEventListener('click', () => openEditor())
-find('#cancel').addEventListener('click', () => dialog.close())
-
-editor.addEventListener('submit', (event) => {
-  event.preventDefault()
-  const draft = readDraft()
-  const errors = validateDraft(draft)
-  showErrors(errors)
-  if (Object.keys(errors).length > 0) return
-
-  const id = editingId
-  dialog.close()
-  change(id
-    ? updateApplication(applications, id, draft)
-    : addApplication(applications, draft, crypto.randomUUID()))
-  // render() replaced the button that opened the dialog, so put focus back
-  if (id) list.querySelector<HTMLElement>(\`[data-action="edit"][data-id="\${CSS.escape(id)}"]\`)?.focus()
-})
-
-// one listener for every card, including ones added later
-list.addEventListener('click', (event) => {
-  if (!(event.target instanceof Element)) return
-  const button = event.target.closest<HTMLButtonElement>('button[data-action]')
-  const item = applications.find((a) => a.id === button?.dataset.id)
-  if (!button || !item) return
-
-  if (button.dataset.action === 'edit') openEditor(item)
-  if (button.dataset.action === 'delete' && confirm(\`Delete \${item.role} at \${item.company}?\`)) {
-    change(removeApplication(applications, item.id))
-    addButton.focus()
-  }
-})
-
-showFilters()
-load()
-
-// ──── src/style.css ────
-:root {
-  color-scheme: light dark;
-  --accent: light-dark(#1d4ed8, #93b4ff);
-  --line: light-dark(#d4d4d8, #3f3f46);
-  --error: light-dark(#b91c1c, #fca5a5);
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
-}
-
-* { box-sizing: border-box; }
-
-body { max-width: 60rem; margin: 0 auto; padding: 1rem; }
-
-header, #filters, .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
-header { justify-content: space-between; align-items: center; }
-#filters label { display: grid; flex: 1 1 10rem; }
-
-button, input, select, textarea {
-  font: inherit;
-  min-height: 2.75rem; /* big enough for a thumb */
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-}
-input, select, textarea { width: 100%; }
-button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-[aria-invalid='true'] { border-color: var(--error); }
-
-#list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-  gap: 1rem;
-  padding: 0;
-  list-style: none;
-}
-.card { border: 1px solid var(--line); border-radius: 0.75rem; padding: 1rem; overflow-wrap: anywhere; }
-.card h2 { margin: 0; font-size: 1.125rem; }
-.card p { margin: 0.5rem 0 0; }
-.badge { border: 1px solid currentcolor; border-radius: 99rem; padding: 0.1rem 0.6rem; font-size: 0.875rem; }
-.badge.offer { color: light-dark(#15803d, #86efac); }
-.badge.interview { color: var(--accent); }
-.badge.rejected { color: var(--error); }
-
-dialog { width: min(100% - 2rem, 32rem); border: 1px solid var(--line); border-radius: 0.75rem; }
-dialog::backdrop { background: rgb(0 0 0 / 0.5); }
-dialog label { display: block; margin-top: 0.75rem; }
-dialog .actions { margin-top: 1rem; }
-.error { margin: 0.25rem 0 0; color: var(--error); }
-.error:empty { display: none; }`,
-  },
+  exercise: appExercise('view.ts', {
+    task: 'Build the cards in src/view.ts. applicationCard gives back an li with class card: the job title in an h2, the company, a badge with the status and the date, then the notes and the link if there are any, and the Edit and Delete buttons. actionButton makes one button, with data-action, data-id and an accessible name such as "Edit Web Developer at Acme". summaryText gives "Applied: 1 · Interview: 0 · Offer: 2 · Rejected: 0". When it works, add a company called <b>Acme</b> in the app below. It has to appear exactly as typed.',
+    hint: 'Use el for every element and pass text as a child, never as innerHTML. The badge has two classes: badge and the status. The link opens in a new tab and says "View job post". dateFormat already knows how to write the date.',
+    starter: without(appFiles['view.ts'],
+      [appFiles['view.ts'].match(/  const button = el\([^]*?return button\n/)[0], "  return el('button', { type: 'button' }, text)\n"],
+      [appFiles['view.ts'].match(/  const card = el\([^]*?return card\n/)[0], "  const card = el('li', { className: 'card' }, item.role)\n  return card\n"],
+      [appFiles['view.ts'].match(/  const counts = countByStatus[^]*?join\(' · '\)\n/)[0], "  return ''\n"]),
+    tests: [
+      { id: 'project-interface-1', label: 'a card shows the job title in an h2, the company and the date', expr: `(() => { const item = (values) => ({ id: 'x1', company: 'Acme', role: 'Web Developer', status: 'offer', appliedOn: '2026-03-01', link: '', notes: '', ...values }); const card = (values) => $.exports.applicationCard(item(values)); const c = card({}); return c.matches('li.card') && c.querySelector('h2').textContent === 'Web Developer' && c.textContent.includes('Acme') && c.textContent.includes('Mar 1, 2026') })()` },
+      { id: 'project-interface-2', label: 'the badge has the class and the label of its status', expr: `(() => { const item = (values) => ({ id: 'x1', company: 'Acme', role: 'Web Developer', status: 'offer', appliedOn: '2026-03-01', link: '', notes: '', ...values }); const card = (values) => $.exports.applicationCard(item(values)); return card({}).querySelector('.badge.offer').textContent === 'Offer' && card({ status: 'interview' }).querySelector('.badge.interview').textContent === 'Interview' })()` },
+      { id: 'project-interface-3', label: 'what people type is shown as text, never as HTML', expr: `(() => { const item = (values) => ({ id: 'x1', company: 'Acme', role: 'Web Developer', status: 'offer', appliedOn: '2026-03-01', link: '', notes: '', ...values }); const card = (values) => $.exports.applicationCard(item(values)); const c = card({ company: '<b>Acme</b>', role: '<i>Dev</i>', notes: '<img src=x>' }); return !c.querySelector('b, i, img') && ['<b>Acme</b>', '<i>Dev</i>', '<img src=x>'].every(t => c.textContent.includes(t)) })()` },
+      { id: 'project-interface-4', label: 'notes and the link appear only when there are any', expr: `(() => { const item = (values) => ({ id: 'x1', company: 'Acme', role: 'Web Developer', status: 'offer', appliedOn: '2026-03-01', link: '', notes: '', ...values }); const card = (values) => $.exports.applicationCard(item(values)); const bare = card({}); const full = card({ notes: 'Call back', link: 'https://example.com/1' }); const a = full.querySelector('a'); return !bare.querySelector('a') && a.href === 'https://example.com/1' && a.target === '_blank' && a.textContent.trim() === 'View job post' && full.textContent.includes('Call back') && [...bare.querySelectorAll('p')].every(p => p.textContent.trim()) })()` },
+      { id: 'project-interface-5', label: 'both buttons have data-action, data-id and a full name', expr: `(() => { const item = (values) => ({ id: 'x1', company: 'Acme', role: 'Web Developer', status: 'offer', appliedOn: '2026-03-01', link: '', notes: '', ...values }); const card = (values) => $.exports.applicationCard(item(values)); const c = card({}); return ['edit', 'delete'].every(action => { const b = c.querySelector('button[data-action="' + action + '"]'); return b.type === 'button' && b.dataset.id === 'x1' && b.getAttribute('aria-label').toLowerCase() === action + ' web developer at acme' }) })()` },
+      { id: 'project-interface-6', label: 'summaryText counts every status', expr: `(() => { const item = (values) => ({ id: 'x1', company: 'Acme', role: 'Web Developer', status: 'offer', appliedOn: '2026-03-01', link: '', notes: '', ...values }); const card = (values) => $.exports.applicationCard(item(values)); return $.exports.summaryText([item({}), item({}), item({ status: 'applied' })]) })()`, equals: 'Applied: 1 · Interview: 0 · Offer: 2 · Rejected: 0' },
+      { id: 'project-interface-7', label: 'editing and deleting work in the app', expr: `(async () => { await $.sees('Showing 4 of 4'); await $.click('Edit Web Developer at Bluebird Health'); await $.fill($.one('#company'), 'Redbird'); await $.click('Save'); if (!await $.sees('Redbird')) return false; await $.click('Delete Web Developer at Redbird'); return $.sees('Showing 3 of 3') })()` },
+    ],
+  }),
 }
 
 export const projectLoading = {
@@ -881,7 +361,12 @@ export const projectLoading = {
     ]},
     { t: 'h', text: 'Keep hold of the focus' },
     { t: 'p', text: 'render() replaces every card, including the button that was just used. When that button disappears, the focus is lost, and a keyboard user is thrown back to the top of the page. After an edit, put the focus on the new Edit button for the same job. After a delete, move it to the Add button.' },
+    { t: 'code', lang: 'ts', code: `list.querySelector<HTMLElement>(\`[data-id="\${CSS.escape(id)}"]\`)?.focus()`, explain: [
+      'CSS.escape(id) — makes any id safe to use inside a selector',
+      '?.focus() — the card may be hidden by a filter now, and then there is nothing to focus',
+    ]},
     { t: 'h', text: 'Check it yourself' },
+    { t: 'p', text: 'When the exercise works, copy the code to your project and go through this list. To see the error state there, rename applications.json for a moment and reload in a private window, where nothing has been saved yet.' },
     { t: 'list', items: [
       'Do everything with the keyboard only: add, search, edit, delete, and close the dialog with Escape',
       'Set the Network tab to slow, then to offline, and reload in a private window',
@@ -891,27 +376,26 @@ export const projectLoading = {
     ]},
     { t: 'tip', text: 'Write down what you found and fixed in the pull request. "I tested with a screen reader and fixed two problems" is a strong line in an interview.' },
   ],
-  exercise: {
-    task: 'Load the sample applications on the first visit, with loading, error and empty states and a Try again button. Then go through the five checks above and fix what you find.',
-    hint: 'To see the error state, rename applications.json for a moment and reload in a private window, where nothing has been saved yet.',
-    solution: `// ──── public/applications.json ────
-[
-  { "id": "sample-1", "company": "Northwind Studio", "role": "Junior Frontend Developer", "status": "interview", "appliedOn": "2026-11-24", "link": "https://example.com/jobs/1", "notes": "Second call with the team lead." },
-  { "id": "sample-2", "company": "Bluebird Health", "role": "Web Developer", "status": "applied", "appliedOn": "2026-12-02", "link": "https://example.com/jobs/2", "notes": "" },
-  { "id": "sample-3", "company": "Copperline", "role": "JavaScript Developer", "status": "rejected", "appliedOn": "2026-11-10", "link": "", "notes": "Asked for feedback." },
-  { "id": "sample-4", "company": "Tidewater Apps", "role": "Frontend Intern", "status": "offer", "appliedOn": "2026-10-28", "link": "https://example.com/jobs/4", "notes": "Reply by Friday." }
-]
+  exercise: appExercise('main.ts', {
+    task: 'Finish src/main.ts. In load(), use the saved list if there is one. Otherwise show the loading state, fetch the applications and give up after eight seconds. When it fails, the message is "It took too long." after a timeout and "Check your connection and try again." for anything else. Then look for the two places marked with focus and put the focus where it belongs after an edit and after a delete.',
+    hint: 'Every path has to end with render(). loadSaved gives null when nothing is saved. Set the state before you draw. After an edit, the old button is gone, so look up the new one by its data-action and data-id.',
+    starter: without(appFiles['main.ts'],
+      [appFiles['main.ts'].match(/  const saved = loadSaved\(\)[^]*?\n  render\(\)\n\}\n\nretry/)[0], `  // saved list, loading, ready or error
+  render()
+}
 
-// ──── src/api.ts ────
-import type { Application } from './types'
-import { parseApplications } from './validate'
-
-export async function fetchApplications(signal: AbortSignal): Promise<Application[]> {
-  const res = await fetch(\`\${import.meta.env.BASE_URL}applications.json\`, { signal })
-  if (!res.ok) throw new Error(\`The server answered with \${res.status}\`)
-  return parseApplications(await res.json())
-}`,
-  },
+retry`],
+      [appFiles['main.ts'].match(/  \/\/ render\(\) replaced[^]*?\.focus\(\)\n/)[0], '  // focus: render() replaced the Edit button that was used\n'],
+      ['    addButton.focus()\n', '    // focus: the deleted card had it\n']),
+    tests: [
+      { id: 'project-loading-1', label: 'a first visit says that it is loading, then shows the samples', expr: `(async () => { const opening = $.reload(); const first = $.one('#message').textContent; await opening; return first === 'Loading applications…' && $.sees('Showing 4 of 4 applications') })()` },
+      { id: 'project-loading-2', label: 'a broken server gives a clear message, and Try again works', expr: `(async () => { $.server['/applications.json'] = 500; await $.reload(); if (!await $.sees('Could not load applications. Check your connection and try again.')) return false; $.server['/applications.json'] = []; await $.click('Try again'); return await $.sees('No applications yet') && $.one('#retry').hidden })()` },
+      { id: 'project-loading-3', label: 'waiting too long gives its own message', expr: `(async () => { const real = AbortSignal.timeout; let asked; AbortSignal.timeout = (ms) => { asked = ms; return AbortSignal.abort(new DOMException('late', 'TimeoutError')) }; try { await $.reload(); return await $.sees('It took too long.') && asked === 8000 } finally { AbortSignal.timeout = real } })()` },
+      { id: 'project-loading-4', label: 'a saved list is used without asking the server', expr: `(async () => { localStorage.setItem('job-tracker-v1', JSON.stringify([{ id: 'x', company: 'Acme', role: 'Developer', status: 'applied', appliedOn: '2026-01-01', link: '', notes: '' }])); $.offline = true; await $.reload(); return $.sees('Showing 1 of 1 applications') })()` },
+      { id: 'project-loading-5', label: 'after an edit, the focus is on the Edit button of the same job', expr: `(async () => { await $.sees('Showing 4 of 4'); await $.click('Edit Web Developer at Bluebird Health'); await $.click('Save'); return document.activeElement.getAttribute('aria-label') === 'Edit Web Developer at Bluebird Health' })()` },
+      { id: 'project-loading-6', label: 'after a delete, the focus is on Add application', expr: `(async () => { await $.sees('Showing 4 of 4'); await $.click('Delete Web Developer at Bluebird Health'); return await $.sees('Showing 3 of 3') && document.activeElement.id === 'add' })()` },
+    ],
+  }),
 }
 
 export const projectShip = {
@@ -963,82 +447,43 @@ export const projectShip = {
       'A board with one column per status, which also works from the keyboard',
       'A real backend, so your list follows you to other devices',
     ]},
+    { t: 'h', text: 'Watch someone use it' },
+    { t: 'p', text: 'Ask one person to add three applications while you watch and say nothing. That is harder than it sounds. Fix the first thing that confuses them, and write it down: "I watched someone use it and changed this" is a story worth telling.' },
     { t: 'h', text: 'Talk about it' },
     { t: 'p', text: 'Prepare a two-minute answer to "tell me about this project": the problem, one thing that was hard, how you solved it, and what you would do differently. Then practise explaining any function in the repo, because an interviewer may point at one and ask.' },
     { t: 'p', text: 'This track covers a large share of what junior frontend adverts ask for in JavaScript. Most also ask for HTML, CSS, Git and React, so take those tracks next if you have not yet.' },
     { t: 'tip', text: 'Fill the live version with made-up companies. Your real applications stay in your own browser, and they should never be in the repo.' },
   ],
-  exercise: {
-    task: 'Finish the project: write the main browser test, get the checks green, publish it, write the README and add two features of your own. Then ask one person to use it while you watch in silence, and fix the first thing that confuses them.',
-    hint: 'If the tests pass on your computer but fail on GitHub, open the failed run and read the first red step. A missing npx playwright install is the usual cause.',
-    solution: `// ──── e2e/tracker.spec.ts ────
-import { expect, test } from '@playwright/test'
+  exercise: appExercise('tracker.spec.ts', {
+    source: 'e2e/tracker.spec.ts',
+    solution: browserTest,
+    task: 'Write the browser tests that guard the whole app. The first follows the main journey: add an application, search for it, reload, edit it and delete it. The second makes the server fail, checks the message and then uses Try again. The checker runs your tests on the working app and then breaks the app in five ways. When every check is green, put the file in your own project, publish the app, write the README and add two features of your own.',
+    hint: 'Company and Status appear more than once on the page, so use exact: true, and first() or last() when two still match. The confirm question needs page.on("dialog", …) before you click Delete. After each step, check something that a person would see.',
+    starter: `import { expect, test } from '@playwright/test'
 
-test('add, find, edit and delete an application with the keyboard', async ({ page }) => {
+test('add, find, edit and delete an application', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('status')).toHaveText('Showing 4 of 4 applications')
 
-  // add
-  await page.getByRole('button', { name: 'Add application' }).press('Enter')
-  await page.getByLabel('Company', { exact: true }).fill('Acme <b>Ltd</b>')
-  await page.getByLabel('Company', { exact: true }).press('Enter')
-  await expect(page.getByText('Enter the job title.')).toBeVisible()
-  await expect(page.getByLabel('Job title')).toBeFocused()
-  await page.getByLabel('Job title').fill('Frontend Developer')
-  await page.getByLabel('Job title').press('Enter')
-  await expect(page.getByText('Acme <b>Ltd</b>')).toBeVisible()
+  await page.getByRole('button', { name: 'Add application' }).click()
+  // fill in the form and save
 
-  // find: the search is in the URL and survives a reload
-  await page.getByLabel('Search').fill('acme')
-  await expect(page.getByRole('status')).toHaveText('Showing 1 of 5 applications')
-  await page.reload()
-  await expect(page.getByLabel('Search')).toHaveValue('acme')
-  await expect(page.getByRole('listitem')).toHaveCount(1)
+  // search, then reload: is the search still there?
 
-  // edit
-  const edit = page.getByRole('button', { name: 'Edit Frontend Developer at Acme' })
-  await edit.press('Enter')
-  await page.getByLabel('Status', { exact: true }).last().selectOption('interview')
-  await page.getByRole('button', { name: 'Save' }).press('Enter')
-  await expect(page.getByRole('listitem')).toContainText('Interview')
-  await expect(edit).toBeFocused()
+  // edit the status
 
   // delete
-  page.on('dialog', (dialog) => dialog.accept())
-  await page.getByRole('button', { name: 'Delete Frontend Developer at Acme' }).press('Enter')
-  await expect(page.getByRole('status')).toHaveText('No applications match your filters.')
 })
 
-test('shows an error and recovers when loading fails', async ({ page }) => {
-  await page.route('**/applications.json', (route) => route.fulfill({ status: 500 }))
-  await page.goto('/')
-  await expect(page.getByRole('status')).toContainText('Could not load applications.')
-
-  await page.unroute('**/applications.json')
-  await page.getByRole('button', { name: 'Try again' }).click()
-  await expect(page.getByRole('listitem')).toHaveCount(4)
-})
-
-// ──── .github/workflows/ci.yml ────
-name: CI
-on:
-  push:
-    branches: [main]
-  pull_request:
-
-jobs:
-  check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm test
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e`,
-  },
+// a second test: loading fails, and Try again recovers
+`,
+    tests: [
+      { id: 'project-ship-1', label: 'you have at least two tests, and they pass on the working app', expr: `$.testsPass(2)` },
+      { id: 'project-ship-2', label: 'they notice when the search finds everything', expr: `$.testsCatch('list.ts', '.includes(search)', ".includes('')")` },
+      { id: 'project-ship-3', label: 'they notice when changes are not saved', expr: `$.testsCatch('main.ts', 'if (!save(applications))', 'if (false)')` },
+      { id: 'project-ship-4', label: 'they notice when an edit is lost', expr: `$.testsCatch('main.ts', 'updateApplication(applications, id, draft)', 'applications')` },
+      { id: 'project-ship-5', label: 'they notice when Delete does nothing', expr: `$.testsCatch('main.ts', 'change(removeApplication(applications, item.id))', 'change(applications)')` },
+      { id: 'project-ship-6', label: 'they notice when Try again does nothing', expr: `$.testsCatch('main.ts', "retry.addEventListener('click', load)", '')` },
+    ],
+  }),
 }

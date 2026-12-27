@@ -1,17 +1,32 @@
 import { useEffect, useRef, useState } from 'react'
 import Editor, { loader } from '@monaco-editor/react'
 
-const LANGS = { html: 'html', css: 'css', js: 'javascript', jsx: 'javascript', ts: 'typescript', tsx: 'typescript' }
+const LANGS = { html: 'html', css: 'css', js: 'javascript', jsx: 'javascript', ts: 'typescript', tsx: 'typescript', json: 'json' }
 const langOf = (name) => LANGS[name.split('.').pop()] ?? 'plaintext'
 
 // Each open file counts as part of one program for the editor, so names used in two
 // missions would clash, and it knows no types for React or Three.js. Keep only its
 // syntax checks; diagnose.js explains the rest.
-const setUp = (monaco) => {
+// The TypeScript lessons are the exception: seeing type errors is their point, and each is one
+// .ts file next to files that are `given`.
+const setUp = (monaco, id, file, given) => {
   const ts = monaco.typescript ?? monaco.languages.typescript
+  const showTypes = /(?<!\.(spec|test))\.ts$/.test(file) // test libraries come without types here
   for (const defaults of [ts?.javascriptDefaults, ts?.typescriptDefaults]) {
-    defaults?.setDiagnosticsOptions({ noSemanticValidation: true, noSuggestionDiagnostics: true })
+    defaults?.setDiagnosticsOptions({ noSemanticValidation: !showTypes, noSuggestionDiagnostics: true })
   }
+  if (!showTypes || !ts) return
+  ts.typescriptDefaults.setCompilerOptions({
+    strict: true, noEmit: true, allowNonTsExtensions: true, moduleDetection: 3, // every file is a module
+    target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.NodeJs,
+  })
+  ts.typescriptDefaults.setExtraLibs([
+    { filePath: 'file:///lesson-types.d.ts', content: `
+      declare module '*.css'
+      interface ImportMeta { env: Record<string, string> }` },
+    ...Object.entries(given ?? {}).filter(([name]) => name.endsWith('.ts'))
+      .map(([name, content]) => ({ content, filePath: monaco.Uri.parse(`${id}/${name}`).toString() })),
+  ])
 }
 
 const isTouch = () => window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 1024
@@ -59,7 +74,8 @@ function SimpleEditor({ value, onChange, label, jumpTo }) {
 }
 
 // jumpTo: { line } moves the cursor there; pass a new object to jump again.
-export default function CodeEditor({ id, file, value, onChange, onCheck, problems, jumpTo, onReady }) {
+// given: { name: code } of files that the learner's TypeScript file imports.
+export default function CodeEditor({ id, file, value, onChange, onCheck, problems, jumpTo, onReady, given }) {
   const [simple, setSimple] = useState(isTouch)
   const [editor, setEditor] = useState(null)
   const [monaco, setMonaco] = useState(null)
@@ -114,7 +130,7 @@ export default function CodeEditor({ id, file, value, onChange, onCheck, problem
       defaultValue={value}
       onChange={(v = '') => { typed.current.add(v); onChange(v) }}
       theme="vs-dark"
-      beforeMount={setUp}
+      beforeMount={(m) => setUp(m, id, file, given)}
       onMount={(ed, m) => {
         setEditor(ed)
         setMonaco(m)

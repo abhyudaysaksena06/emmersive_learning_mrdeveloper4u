@@ -141,6 +141,8 @@ screens. An `img` block shows a picture from `public/`.
   code editor (Monaco) still comes from one; without it, and on phones, learners get a simpler editor.
 - After changing a task, run `npm run build && node scripts/check-playground.mjs`. It opens a browser and
   proves that every solution passes its checks and that the starting code does not.
+- After changing a lesson exercise, run `npm run build && node scripts/check-lessons.mjs javascript` (or another
+  course). It tries every starting point and solution in the same way.
 
 ## How the playground stays safe
 
